@@ -1,0 +1,330 @@
+[
+ {
+  "id": "aztec",
+  "nombre": "Mexica",
+  "lugar": "Centro de México",
+  "continente": "América",
+  "mexico": true,
+  "constelaciones": 5
+ },
+ {
+  "id": "maya",
+  "nombre": "Maya",
+  "lugar": "Sureste de México y Centroamérica",
+  "continente": "América",
+  "mexico": true,
+  "constelaciones": 14
+ },
+ {
+  "id": "seri",
+  "nombre": "Seri (comca'ac)",
+  "lugar": "Costa de Sonora, México",
+  "continente": "América",
+  "mexico": true,
+  "constelaciones": 15
+ },
+ {
+  "id": "tikuna",
+  "nombre": "Tikuna",
+  "lugar": "Alto Amazonas",
+  "continente": "América",
+  "mexico": false,
+  "constelaciones": 4
+ },
+ {
+  "id": "tukano",
+  "nombre": "Tukano",
+  "lugar": "Noroeste de la Amazonia",
+  "continente": "América",
+  "mexico": false,
+  "constelaciones": 11
+ },
+ {
+  "id": "tupi",
+  "nombre": "Tupí",
+  "lugar": "Brasil",
+  "continente": "América",
+  "mexico": false,
+  "constelaciones": 7
+ },
+ {
+  "id": "northern_andes",
+  "nombre": "Andes del norte",
+  "lugar": "Imbabura, Ecuador",
+  "continente": "América",
+  "mexico": false,
+  "constelaciones": 5
+ },
+ {
+  "id": "navajo",
+  "nombre": "Navajo",
+  "lugar": "Suroeste de Estados Unidos",
+  "continente": "América",
+  "mexico": false,
+  "constelaciones": 8
+ },
+ {
+  "id": "potawatomi",
+  "nombre": "Potawatomi",
+  "lugar": "Grandes Lagos, Norteamérica",
+  "continente": "América",
+  "mexico": false,
+  "constelaciones": 18
+ },
+ {
+  "id": "inuit",
+  "nombre": "Inuit",
+  "lugar": "Ártico de Norteamérica",
+  "continente": "América",
+  "mexico": false,
+  "constelaciones": 14
+ },
+ {
+  "id": "chinese",
+  "nombre": "China",
+  "lugar": "China",
+  "continente": "Asia",
+  "mexico": false,
+  "constelaciones": 312
+ },
+ {
+  "id": "japanese",
+  "nombre": "Japonesa",
+  "lugar": "Japón",
+  "continente": "Asia",
+  "mexico": false,
+  "constelaciones": 373
+ },
+ {
+  "id": "korean",
+  "nombre": "Coreana",
+  "lugar": "Corea",
+  "continente": "Asia",
+  "mexico": false,
+  "constelaciones": 312
+ },
+ {
+  "id": "mongolian",
+  "nombre": "Mongola",
+  "lugar": "Mongolia",
+  "continente": "Asia",
+  "mexico": false,
+  "constelaciones": 4
+ },
+ {
+  "id": "tibetan",
+  "nombre": "Tibetana",
+  "lugar": "Tíbet",
+  "continente": "Asia",
+  "mexico": false,
+  "constelaciones": 18
+ },
+ {
+  "id": "indian",
+  "nombre": "India",
+  "lugar": "India",
+  "continente": "Asia",
+  "mexico": false,
+  "constelaciones": 49
+ },
+ {
+  "id": "russian_siberian",
+  "nombre": "Siberiana",
+  "lugar": "Siberia",
+  "continente": "Asia",
+  "mexico": false,
+  "constelaciones": 3
+ },
+ {
+  "id": "babylonian_mulapin",
+  "nombre": "Babilónica (MUL.APIN)",
+  "lugar": "Mesopotamia",
+  "continente": "Asia",
+  "mexico": false,
+  "constelaciones": 58
+ },
+ {
+  "id": "arabic_al-sufi",
+  "nombre": "Árabe (al-Sufi)",
+  "lugar": "Mundo islámico medieval",
+  "continente": "Asia",
+  "mexico": false,
+  "constelaciones": 51
+ },
+ {
+  "id": "modern",
+  "nombre": "Occidental",
+  "lugar": "Unión Astronómica Internacional",
+  "continente": "Europa",
+  "mexico": false,
+  "constelaciones": 88
+ },
+ {
+  "id": "norse_edda",
+  "nombre": "Nórdica (Edda)",
+  "lugar": "Escandinavia e Islandia",
+  "continente": "Europa",
+  "mexico": false,
+  "constelaciones": 19
+ },
+ {
+  "id": "sami",
+  "nombre": "Sami",
+  "lugar": "Norte de Escandinavia",
+  "continente": "Europa",
+  "mexico": false,
+  "constelaciones": 10
+ },
+ {
+  "id": "belarusian",
+  "nombre": "Bielorrusa",
+  "lugar": "Bielorrusia",
+  "continente": "Europa",
+  "mexico": false,
+  "constelaciones": 20
+ },
+ {
+  "id": "romanian",
+  "nombre": "Rumana",
+  "lugar": "Rumania",
+  "continente": "Europa",
+  "mexico": false,
+  "constelaciones": 39
+ },
+ {
+  "id": "macedonian",
+  "nombre": "Macedonia",
+  "lugar": "Macedonia del Norte",
+  "continente": "Europa",
+  "mexico": false,
+  "constelaciones": 19
+ },
+ {
+  "id": "sardinian",
+  "nombre": "Sarda",
+  "lugar": "Cerdeña",
+  "continente": "Europa",
+  "mexico": false,
+  "constelaciones": 12
+ },
+ {
+  "id": "maori",
+  "nombre": "Maorí",
+  "lugar": "Nueva Zelanda",
+  "continente": "Oceanía",
+  "mexico": false,
+  "constelaciones": 6
+ },
+ {
+  "id": "boorong",
+  "nombre": "Boorong",
+  "lugar": "Victoria, Australia",
+  "continente": "Oceanía",
+  "mexico": false,
+  "constelaciones": 29
+ },
+ {
+  "id": "hawaiian_starlines",
+  "nombre": "Hawaiana",
+  "lugar": "Hawái",
+  "continente": "Oceanía",
+  "mexico": false,
+  "constelaciones": 13
+ },
+ {
+  "id": "samoan",
+  "nombre": "Samoana",
+  "lugar": "Samoa",
+  "continente": "Oceanía",
+  "mexico": false,
+  "constelaciones": 14
+ },
+ {
+  "id": "tongan",
+  "nombre": "Tongana",
+  "lugar": "Tonga",
+  "continente": "Oceanía",
+  "mexico": false,
+  "constelaciones": 11
+ },
+ {
+  "id": "ruanui_sky_tahiti_and_society_islands",
+  "nombre": "Tahitiana (Ruanui)",
+  "lugar": "Tahití e islas de la Sociedad",
+  "continente": "Oceanía",
+  "mexico": false,
+  "constelaciones": 19
+ },
+ {
+  "id": "anutan",
+  "nombre": "Anutana",
+  "lugar": "Isla Anuta, Islas Salomón",
+  "continente": "Oceanía",
+  "mexico": false,
+  "constelaciones": 11
+ },
+ {
+  "id": "vanuatu_netwar",
+  "nombre": "Netwar",
+  "lugar": "Isla Tanna, Vanuatu",
+  "continente": "Oceanía",
+  "mexico": false,
+  "constelaciones": 10
+ },
+ {
+  "id": "zulu",
+  "nombre": "Zulú",
+  "lugar": "Sudáfrica",
+  "continente": "África",
+  "mexico": false,
+  "constelaciones": 5
+ },
+ {
+  "id": "xhosa",
+  "nombre": "Xhosa",
+  "lugar": "Sudáfrica",
+  "continente": "África",
+  "mexico": false,
+  "constelaciones": 5
+ },
+ {
+  "id": "khoi-san",
+  "nombre": "Khoi y san",
+  "lugar": "Sur de África",
+  "continente": "África",
+  "mexico": false,
+  "constelaciones": 6
+ },
+ {
+  "id": "huave",
+  "nombre": "Huave (ikoots)",
+  "lugar": "San Mateo del Mar, Oaxaca, México",
+  "continente": "América",
+  "mexico": true,
+  "constelaciones": 17
+ },
+ {
+  "id": "kumiai",
+  "nombre": "Kumiai",
+  "lugar": "Baja California y California",
+  "continente": "América",
+  "mexico": true,
+  "constelaciones": 19
+ },
+ {
+  "id": "raramuri",
+  "nombre": "Rarámuri",
+  "lugar": "Sierra de Chihuahua, México",
+  "continente": "América",
+  "mexico": true,
+  "constelaciones": 1
+ },
+ {
+  "id": "tepehuana",
+  "nombre": "Tepehuana",
+  "lugar": "Chihuahua y Durango, México",
+  "continente": "América",
+  "mexico": true,
+  "constelaciones": 2
+ }
+]

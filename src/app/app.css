@@ -1,0 +1,41 @@
+:host { --tinta: #f3ede0; --suave: #b9c3cf; --sobre: #f3ede0; --sobre-suave: #b4bec9; --lista: #101a28; --halo: #0d1628; display: block; position: fixed; inset: 0; overflow: hidden; color: var(--sobre); }
+/* --tinta va arriba, sobre las estrellas; --sobre va abajo, sobre el suelo. */
+:host([data-estilo='cianotipia']) { --tinta: #f4f8f6; --suave: #cfdee8; --sobre: #0f3565; --sobre-suave: #2f5681; --lista: #e2e9e8; --halo: #10356a; }
+:host([data-estilo='papel']) { --tinta: #fff0d6; --suave: #f3cfad; --sobre: #fff0d6; --sobre-suave: #e0b796; --lista: #34110c; --halo: #5a1c12; }
+
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+header { position: absolute; top: 28px; left: 36px; color: var(--tinta); text-shadow: 0 0 5px var(--halo), 0 0 5px var(--halo), 0 0 2px var(--halo); }
+h1 { font-size: 34px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; }
+header p { margin-top: 6px; color: var(--suave); }
+
+.abajo { position: absolute; inset: auto 0 0 0; padding: 0 36px 26px; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; pointer-events: none; }
+.abajo > * { pointer-events: auto; }
+.ficha { max-width: 350px; }
+h2 { font-size: 30px; line-height: 1.05; font-weight: 700; }
+.lugar { margin-top: 2px; color: var(--sobre-suave); }
+.aviso { margin-top: 8px; font-size: 16px; line-height: 1.3; text-wrap: pretty; }
+.error { align-self: center; }
+
+.controles { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+label { display: flex; align-items: center; gap: 10px; color: var(--sobre-suave); }
+select { height: 44px; min-width: 190px; padding: 0 12px; color: var(--sobre); background: transparent; border: 1px solid currentColor; border-radius: 6px; cursor: pointer; }
+select option, select optgroup { background: var(--lista); color: var(--sobre); }
+.estilos { display: flex; gap: 18px; }
+.estilos button { min-height: 44px; padding: 0 2px; background: none; border: 0; color: var(--sobre-suave); cursor: pointer; text-decoration: underline transparent 2px; text-underline-offset: 7px; }
+.estilos button:hover { color: var(--sobre); }
+.estilos button[aria-pressed='true'] { color: var(--sobre); font-weight: 500; text-decoration-color: currentColor; }
+:is(button, select):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+@media (max-width: 699px) {
+  header { top: 18px; left: 20px; right: 20px; }
+  h1 { font-size: 28px; }
+  header p { margin-top: 4px; font-size: 16px; }
+  .abajo { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px 20px 12px; }
+  .ficha { max-width: none; }
+  h2 { font-size: 25px; }
+  .aviso { font-size: 15px; }
+  .controles { align-items: stretch; gap: 2px; }
+  select { flex: 1; min-width: 0; }
+  .estilos { justify-content: space-between; gap: 8px; font-size: 16px; }
+}

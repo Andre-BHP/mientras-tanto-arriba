@@ -1,0 +1,255 @@
+/** Arma cada cuadro: pasa las figuras a la pantalla, llama al estilo y acomoda los nombres. No depende de Angular. */
+import { aplicar, RAD, Vector } from '../coordenadas';
+import { Cultura, Figura } from '../cultura';
+import { Catalogo, Firmamento } from '../firmamento';
+import { Camara, proyector, Proyector } from '../proyeccion';
+import { Escena, Estilo, FiguraVisible, iluminarZona, Lienzo, Pto, radioEstrella, ViaLactea } from './base';
+
+export interface Pedido {
+  firmamento: Firmamento;
+  catalogo: Catalogo;
+  via: ViaLactea;
+  cultura: Cultura;
+  estilo: Estilo;
+  camara: Camara;
+  /** Color del trazo propio de la cultura. */
+  color: string;
+  /** Rectángulos de la interfaz, en pixeles: ahí no se escriben nombres. */
+  ocupado: Caja[];
+}
+
+export interface Caja {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const NOMBRES_PLANETAS: Record<string, string> = { mercurio: 'Mercurio', venus: 'Venus', marte: 'Marte', jupiter: 'Júpiter', saturno: 'Saturno' };
+const RUMBOS = ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'];
+
+/** Letra de cada escritura. La japonesa, la china y la coreana dibujan distinto el mismo carácter: cada una usa la suya. */
+const ESCRITURA: Record<string, string> = {
+  chinese: '"Noto china"',
+  japanese: '"Noto japonesa"',
+  korean: '"Noto coreana", "Noto china"',
+  tibetan: '"Noto tibetana"',
+  indian: '"Noto devanagari", "Noto latina"',
+  'arabic_al-sufi': '"Noto arabe"',
+  babylonian_mulapin: '"Noto cuneiforme"',
+};
+export const familia = (id: string): string => [`"Alegreya Sans"`, ESCRITURA[id], 'sans-serif'].filter(Boolean).join(', ');
+
+const chocan = (a: Caja, b: Caja): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/** Parte el tramo entre dos estrellas en pasos cortos, para que siga la curva de la bóveda, y lo corta en el horizonte. */
+function proyectarTramo(a: Vector, b: Vector, p: Proyector): Pto[] {
+  if (a[2] < 0 && b[2] < 0) return [];
+  const angulo = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
+  const pasos = Math.max(1, Math.ceil(angulo / (3 * RAD))), salida: Pto[] = [], s = Math.sin(angulo) || 1;
+  for (let i = 0; i <= pasos; i++) {
+    const t = i / pasos, ka = Math.sin((1 - t) * angulo) / s, kb = Math.sin(t * angulo) / s;
+    const v: Vector = angulo < 1e-6 ? a : [ka * a[0] + kb * b[0], ka * a[1] + kb * b[1], ka * a[2] + kb * b[2]];
+    if (v[2] < 0) continue;
+    const q = p.aPantalla(...v);
+    if (q) salida.push(q);
+  }
+  return salida;
+}
+
+function proyectarFigura(figura: Figura, e: Pick<Escena, 'f' | 'p'>): FiguraVisible {
+  const m = e.f.momento.deJ2000;
+  const puntos = (vs: Vector[]): Pto[] =>
+    vs.map((v) => aplicar(m, v)).filter((v) => v[2] > 0).map((v) => e.p.aPantalla(...v)).filter((q) => q !== null);
+  const trazos: Pto[][] = [];
+  for (const trazo of figura.trazos) {
+    const vs = trazo.map((v) => aplicar(m, v));
+    for (let i = 1; i < vs.length; i++) {
+      const t = proyectarTramo(vs[i - 1], vs[i], e.p);
+      if (t.length > 1) trazos.push(t);
+    }
+  }
+  return { figura, trazos, sueltas: puntos(figura.sueltas), zona: puntos(figura.zona) };
+}
+
+/** Orilla del horizonte: todos los rumbos a altura cero, cerrada por abajo. */
+function orillaHorizonte(e: Escena): Path2D {
+  const r = new Path2D(), c = e.p.camara;
+  for (let d = -110, primero = true; d <= 110; d += 2) {
+    const a = (c.acimut + d) * RAD, q = e.p.aPantalla(Math.sin(a), Math.cos(a), 0);
+    if (!q) continue;
+    if (primero) r.moveTo(q[0], q[1]);
+    else r.lineTo(q[0], q[1]);
+    primero = false;
+  }
+  r.lineTo(e.ancho + 4000, e.alto + 4000);
+  r.lineTo(-4000, e.alto + 4000);
+  r.closePath();
+  return r;
+}
+
+export function pintar(ctx: Lienzo, pedido: Pedido): void {
+  const { camara, estilo, cultura } = pedido, p = proyector(camara);
+  const e: Escena = {
+    ctx, p, ancho: camara.ancho, alto: camara.alto, f: pedido.firmamento, catalogo: pedido.catalogo, via: pedido.via, figuras: [], color: pedido.color,
+  };
+  e.figuras = cultura.figuras.map((f) => proyectarFigura(f, e)).filter((v) => v.trazos.length || v.sueltas.length || v.zona.length);
+  estilo.fondo(e);
+  for (const v of e.figuras) iluminarZona(e, v.zona, estilo.zona.color ?? e.color, estilo.zona.fuerza);
+  // Los trazos se detienen antes de la interfaz, para que no crucen las letras.
+  ctx.save();
+  const libre = new Path2D();
+  libre.rect(0, 0, e.ancho, e.alto);
+  for (const b of pedido.ocupado) libre.rect(b.x, b.y, b.w, b.h);
+  ctx.clip(libre, 'evenodd');
+  // Primero las dudosas, para que las firmes queden encima.
+  for (const v of [...e.figuras].sort((a, b) => Number(b.figura.debate) - Number(a.figura.debate))) estilo.figura(e, v);
+  ctx.restore();
+  estilo.estrellas(e);
+  estilo.suelo(e, orillaHorizonte(e));
+  escribirNombres(e, estilo, familia(cultura.ficha.id), pedido.ocupado);
+}
+
+interface Letrero {
+  lineas: { texto: string; letra: string; alto: number; color: string }[];
+  /** Puntos de la figura: el nombre se pone cerca de ellos sin taparlos. */
+  puntos: Pto[];
+  alfa: number;
+}
+
+function escribirNombres(e: Escena, estilo: Estilo, letra: string, ocupado: Caja[]): void {
+  const { ctx } = e, chico = e.ancho < 600, k = chico ? 0.9 : 1;
+  const puestos: Caja[] = [...ocupado];
+  const tinta: Pto[] = e.figuras.flatMap((v) => [...v.trazos.flatMap((t) => conIntermedios(t)), ...v.sueltas, ...v.zona]);
+
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'center';
+  ctx.lineJoin = 'round';
+
+  // Planetas y Luna, pegados a su punto. Los nombres de las figuras los esquivan.
+  for (const a of [...e.f.planetas, e.f.luna]) {
+    const q = a.v[2] > 0.02 && e.p.aPantalla(...a.v);
+    if (!q || a.magnitud > 3 || q[0] < 8 || q[0] > e.ancho - 8 || q[1] < 8) continue;
+    const r = a === e.f.luna ? 12 : radioEstrella(a.magnitud, e.p.camara.escala) + 4;
+    const l: Letrero = { lineas: [{ texto: NOMBRES_PLANETAS[a.nombre] ?? a.nombre, letra: `${14 * k}px ${letra}`, alto: 16 * k, color: estilo.tintaSuave }], puntos: [[q[0] - r, q[1] - r], [q[0] + r, q[1] + r]], alfa: 1 };
+    puestos.push({ x: q[0] - r, y: q[1] - r, w: 2 * r, h: 2 * r });
+    colocar(e, estilo, l, puestos, tinta);
+  }
+
+  // Figuras: primero las firmes y las más grandes.
+  const extension = (v: FiguraVisible) => {
+    const c = caja([...v.trazos.flat(), ...v.sueltas, ...v.zona]);
+    return c.w + c.h;
+  };
+  const orden = e.figuras
+    .filter((v) => v.figura.nombre && !v.figura.orientacion)
+    .sort((a, b) => Number(a.figura.debate) - Number(b.figura.debate) || extension(b) - extension(a));
+  for (const v of orden) {
+    const dentro = [...v.trazos.flatMap((t) => conIntermedios(t)), ...v.sueltas, ...v.zona].filter((q) => q[0] > 0 && q[0] < e.ancho && q[1] > 0 && q[1] < e.alto);
+    // Si casi toda la figura quedó fuera de la pantalla, su nombre confundiría.
+    const total = v.trazos.reduce((s, t) => s + conIntermedios(t).length, 0) + v.sueltas.length + v.zona.length;
+    if (dentro.length < total * 0.4) continue;
+    const d = v.figura.debate;
+    const lineas = [{ texto: v.figura.nombre, letra: `500 ${(d ? 16 : 20) * k}px ${letra}`, alto: (d ? 18 : 22) * k, color: estilo.tinta }];
+    if (v.figura.traduccion) lineas.push({ texto: v.figura.traduccion, letra: `${(d ? 14 : 15.5) * k}px ${letra}`, alto: (d ? 16 : 18) * k, color: estilo.tintaSuave });
+    if (d) lineas.push({ texto: 'ubicación en debate', letra: `italic ${13 * k}px ${letra}`, alto: 15 * k, color: estilo.tintaSuave });
+    colocar(e, estilo, { lineas, puntos: dentro, alfa: d ? 0.88 : 1 }, puestos, tinta);
+  }
+
+  // Rumbos, sobre la orilla del horizonte.
+  RUMBOS.forEach((rumbo, i) => {
+    const a = i * 45 * RAD, q = e.p.aPantalla(Math.sin(a), Math.cos(a), 0);
+    if (!q || q[0] < 34 || q[0] > e.ancho - 34 || q[1] > e.alto) return;
+    const l: Letrero['lineas'][0] = { texto: rumbo, letra: `${15 * k}px ${letra}`, alto: 16, color: estilo.tintaSuave };
+    ctx.font = l.letra;
+    // La orilla se curva: se sube el letrero hasta que quepa entero sobre el horizonte.
+    const w = ctx.measureText(rumbo).width, b: Caja = { x: q[0] - w / 2, y: q[1] - 22, w, h: 16 };
+    while (bajoElHorizonte(e, b) && b.y > 0) b.y -= 3;
+    if (puestos.some((o) => chocan(o, b))) return;
+    puestos.push(b);
+    escribir(ctx, estilo, l, q[0], b.y + 12, 1);
+  });
+}
+
+/** Puntos cada 12 pixeles a lo largo del trazo. */
+function conIntermedios(t: Pto[]): Pto[] {
+  const r: Pto[] = [];
+  for (let i = 1; i < t.length; i++) {
+    const n = Math.max(1, Math.min(60, Math.ceil(Math.hypot(t[i][0] - t[i - 1][0], t[i][1] - t[i - 1][1]) / 12)));
+    for (let j = 0; j <= n; j++) r.push([t[i - 1][0] + ((t[i][0] - t[i - 1][0]) * j) / n, t[i - 1][1] + ((t[i][1] - t[i - 1][1]) * j) / n]);
+  }
+  return r;
+}
+
+function caja(q: Pto[]): Caja {
+  const x = q.map((a) => a[0]), y = q.map((a) => a[1]);
+  const x0 = Math.min(...x), y0 = Math.min(...y);
+  return { x: x0, y: y0, w: Math.max(...x) - x0, h: Math.max(...y) - y0 };
+}
+
+/** Prueba lugares alrededor de la figura y toma el que tape menos trazos. Si no cabe en ninguno, no se escribe. */
+function colocar(e: Escena, estilo: Estilo, l: Letrero, puestos: Caja[], tinta: Pto[]): void {
+  const { ctx } = e;
+  let w = 0, h = 0;
+  for (const x of l.lineas) {
+    preparar(ctx, x);
+    w = Math.max(w, ctx.measureText(x.texto).width);
+    h += x.alto;
+  }
+  const c = caja(l.puntos), cx = c.x + c.w / 2, cy = c.y + c.h / 2, m = 11;
+  const lugares: [number, number][] = [
+    [cx - w / 2, c.y + c.h + m], [c.x + c.w + m, cy - h / 2], [c.x - w - m, cy - h / 2], [cx - w / 2, c.y - h - m], [cx - w / 2, cy - h / 2],
+  ];
+  // En figuras grandes también sirve quedar junto a cualquiera de sus puntos.
+  const salto = Math.max(1, Math.floor(l.puntos.length / 14));
+  for (let i = 0; i < l.puntos.length; i += salto) {
+    const [x, y] = l.puntos[i];
+    lugares.push([x + m + 4, y - h / 2], [x - w - m - 4, y - h / 2], [x - w / 2, y + m], [x - w / 2, y - h - m]);
+  }
+  let mejor: Caja | null = null, menor = Infinity;
+  lugares.forEach(([x, y], i) => {
+    const b: Caja = { x, y, w, h };
+    if (x < 10 || x + w > e.ancho - 10 || y < 10 || y + h > e.alto - 10) return;
+    const aire = { x: x - 6, y: y - 3, w: w + 12, h: h + 6 };
+    if (puestos.some((o) => chocan(o, aire)) || bajoElHorizonte(e, b)) return;
+    // Cuesta alejarse de la figura y cuesta tapar trazos; lo que tape mucho no sirve.
+    const lejos = Math.min(...l.puntos.map(([a, o]) => Math.hypot(Math.max(x - a, 0, a - x - w), Math.max(y - o, 0, o - y - h))));
+    let tapados = 0;
+    for (const [tx, ty] of tinta) if (tx > aire.x && tx < aire.x + aire.w && ty > aire.y && ty < aire.y + aire.h) tapados++;
+    if (tapados > 5) return;
+    const costo = i * 0.12 + lejos * 0.12 + tapados * 3;
+    if (costo < menor) {
+      menor = costo;
+      mejor = b;
+    }
+  });
+  if (!mejor) return;
+  const b = mejor as Caja;
+  puestos.push(b);
+  let y = b.y;
+  for (const x of l.lineas) {
+    y += x.alto;
+    escribir(ctx, estilo, x, b.x + b.w / 2, y - x.alto * 0.24, l.alfa);
+  }
+}
+
+const bajoElHorizonte = (e: Escena, b: Caja): boolean =>
+  [b.x, b.x + b.w].some((x) => e.p.aDireccion(x, b.y + b.h + 6)[2] < 0);
+
+/** Alegreya Sans encima el apóstrofo con la letra que sigue (Xk’ub’): con un espaciado mínimo el navegador apaga esa unión. */
+function preparar(ctx: Lienzo, l: Letrero['lineas'][0]): void {
+  ctx.font = l.letra;
+  ctx.fontKerning = l.texto.includes('’') ? 'none' : 'auto';
+  ctx.letterSpacing = l.texto.includes('’') ? '0.8px' : '0px';
+}
+
+function escribir(ctx: Lienzo, estilo: Estilo, l: Letrero['lineas'][0], x: number, y: number, alfa: number): void {
+  preparar(ctx, l);
+  ctx.globalAlpha = alfa;
+  ctx.strokeStyle = estilo.halo;
+  ctx.lineWidth = 3.5;
+  ctx.strokeText(l.texto, x, y);
+  ctx.fillStyle = l.color;
+  ctx.fillText(l.texto, x, y);
+  ctx.globalAlpha = 1;
+}

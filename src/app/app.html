@@ -1,0 +1,49 @@
+<canvas #lienzo role="img" [attr.aria-label]="cultura() ? 'Estrellas sobre ' + lugar + ' con las constelaciones de la cultura ' + cultura()!.ficha.nombre : 'Cargando las estrellas'"></canvas>
+
+<header data-ocupa>
+  <h1>Mientras tanto, arriba</h1>
+  <p>{{ lugar }}, {{ cuando }}, {{ hora }}</p>
+  @if (deDia()) {
+    <p>Era de día. Estas estrellas estaban detrás de la luz.</p>
+  }
+</header>
+
+<div class="abajo">
+  @if (cultura(); as c) {
+    <section class="ficha" data-ocupa aria-live="polite">
+      <h2>{{ c.ficha.nombre }}</h2>
+      @if (c.ficha.lugar !== c.ficha.nombre) {
+        <p class="lugar">{{ c.ficha.lugar }}</p>
+      }
+      @if (c.ficha.aviso) {
+        <p class="aviso">{{ c.ficha.aviso }}</p>
+      } @else if (c.ficha.cuando) {
+        <p class="aviso">{{ c.ficha.cuando }}</p>
+      }
+    </section>
+  }
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (base()) {
+    <div class="controles" data-ocupa>
+      <label>
+        <span>Cultura</span>
+        <select [value]="cultura()?.ficha?.id" (change)="elegirCultura($any($event.target).value)">
+          @for (g of grupos(); track g.nombre) {
+            <optgroup [label]="g.nombre">
+              @for (k of g.culturas; track k.id) {
+                <option [value]="k.id" [selected]="k.id === cultura()?.ficha?.id">{{ k.nombre }}</option>
+              }
+            </optgroup>
+          }
+        </select>
+      </label>
+      <div class="estilos" role="group" aria-label="Estilo, temporal">
+        @for (e of estilos; track e.id) {
+          <button type="button" [attr.aria-pressed]="e === estilo()" (click)="estilo.set(e)">{{ e.nombre }}</button>
+        }
+      </div>
+    </div>
+  }
+</div>

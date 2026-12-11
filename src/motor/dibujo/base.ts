@@ -1,0 +1,231 @@
+/** Piezas que comparten los tres estilos. */
+import { Figura } from '../cultura';
+import { aplicar, Matriz, RAD, Vector } from '../coordenadas';
+import { Catalogo, Firmamento } from '../firmamento';
+import { Proyector } from '../proyeccion';
+
+export type Lienzo = CanvasRenderingContext2D;
+export type RGB = readonly [number, number, number];
+export type Pto = readonly [number, number];
+
+export interface ViaLactea {
+  ancho: number;
+  alto: number;
+  brillo: Uint8Array;
+}
+
+/** Una figura ya pasada a la pantalla. */
+export interface FiguraVisible {
+  figura: Figura;
+  trazos: Pto[][];
+  sueltas: Pto[];
+  zona: Pto[];
+}
+
+/** Todo lo que un estilo necesita para pintar un cuadro. */
+export interface Escena {
+  ctx: Lienzo;
+  ancho: number;
+  alto: number;
+  f: Firmamento;
+  catalogo: Catalogo;
+  via: ViaLactea;
+  p: Proyector;
+  figuras: FiguraVisible[];
+  color: string;
+}
+
+export interface Estilo {
+  id: string;
+  nombre: string;
+  tinta: string;
+  tintaSuave: string;
+  /** Borde que separa el nombre de lo que tenga detrás. */
+  halo: string;
+  /** Luz sobre las zonas sin líneas. Sin color, usa el de la cultura. */
+  zona: { color?: string; fuerza: number };
+  fondo(e: Escena): void;
+  figura(e: Escena, v: FiguraVisible): void;
+  estrellas(e: Escena): void;
+  suelo(e: Escena, orilla: Path2D): void;
+}
+
+/** Números que parecen al azar pero siempre salen iguales. Solo para la textura del papel, nunca para estrellas. */
+export function sorteo(semilla: number): () => number {
+  let s = semilla;
+  return () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function crearLienzo(ancho: number, alto: number): Lienzo {
+  const c = document.createElement('canvas');
+  c.width = ancho;
+  c.height = alto;
+  return c.getContext('2d')!;
+}
+
+/** Guarda el último resultado mientras la clave no cambie. */
+export function recordar<T>(): (clave: string, hacer: () => T) => T {
+  let ultima: string | null = null, valor: T;
+  return (clave, hacer) => {
+    if (clave !== ultima) {
+      valor = hacer();
+      ultima = clave;
+    }
+    return valor;
+  };
+}
+
+/** Clave que cambia con la cámara y con el instante. */
+export const claveVista = (e: Escena): string => {
+  const c = e.p.camara;
+  return [c.acimut, c.altura, c.escala, c.ancho, c.alto, e.f.momento.dj, e.f.momento.latitud, e.f.momento.longitud].join();
+};
+
+/**
+ * Pinta una imagen chica preguntando el color de cada dirección y la estira a toda la pantalla.
+ * `hacia` recibe la dirección en el horizonte y el brillo de la Vía Láctea ahí (0 a 1).
+ */
+export function pintarBoveda(e: Escena, paso: number, hacia: (v: Vector, via: number, salida: Uint8ClampedArray, i: number) => void): HTMLCanvasElement {
+  const w = Math.ceil(e.ancho / paso) + 1, h = Math.ceil(e.alto / paso) + 1;
+  const ctx = crearLienzo(w, h), img = ctx.createImageData(w, h);
+  const m = e.f.momento.deJ2000;
+  // La inversa de un giro es la misma matriz volteada: del horizonte de vuelta al año 2000.
+  const vuelta: Matriz = [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]];
+  for (let y = 0, i = 0; y < h; y++)
+    for (let x = 0; x < w; x++, i += 4) {
+      const v = e.p.aDireccion(x * paso, y * paso);
+      hacia(v, brilloVia(e.via, aplicar(vuelta, v)), img.data, i);
+    }
+  ctx.putImageData(img, 0, 0);
+  return ctx.canvas;
+}
+
+function brilloVia(via: ViaLactea, v: Vector): number {
+  const x = ((Math.atan2(v[1], v[0]) / RAD + 540) % 360) / 360 * via.ancho - 0.5;
+  const y = Math.max(0, Math.min(via.alto - 1.001, (90 - Math.asin(Math.max(-1, Math.min(1, v[2]))) / RAD) / 180 * via.alto - 0.5));
+  const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+  const en = (a: number, b: number) => via.brillo[b * via.ancho + ((a + via.ancho) % via.ancho)];
+  return ((en(x0, y0) * (1 - fx) + en(x0 + 1, y0) * fx) * (1 - fy) + (en(x0, y0 + 1) * (1 - fx) + en(x0 + 1, y0 + 1) * fx) * fy) / 255;
+}
+
+export const mezclar = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+export const rgb = (c: RGB, alfa = 1): string => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${alfa})`;
+
+/**
+ * Índice de color B-V -> temperatura (fórmula de Ballesteros, 2012) -> color de un cuerpo a esa temperatura.
+ * Azul si la estrella es más caliente que el Sol, naranja si es más fría.
+ */
+export function colorEstrella(bv: number): RGB {
+  const b = Math.max(-0.4, Math.min(2, bv));
+  const t = 4600 * (1 / (0.92 * b + 1.7) + 1 / (0.92 * b + 0.62)) / 100;
+  const lim = (x: number) => Math.max(0, Math.min(255, x));
+  return [
+    t <= 66 ? 255 : lim(329.7 * (t - 60) ** -0.1332),
+    t <= 66 ? lim(99.47 * Math.log(t) - 161.12) : lim(288.12 * (t - 60) ** -0.0755),
+    t >= 66 ? 255 : t <= 19 ? 0 : lim(138.52 * Math.log(t - 10) - 305.04),
+  ];
+}
+
+/** Radio en pixeles según la magnitud. Cada magnitud menos brilla 2.5 veces más; el radio crece más despacio. */
+export const radioEstrella = (mag: number, escala: number): number => Math.max(0.42, 4.1 * 10 ** (-0.125 * (mag + 1.46))) * Math.min(1.5, Math.sqrt(escala / 480));
+
+/** Recorre las estrellas que se ven: sobre el horizonte, dentro de la pantalla y más brillantes que `limite`. */
+export function cadaEstrella(e: Escena, limite: number, hacer: (x: number, y: number, mag: number, bv: number) => void): void {
+  const { estrellas } = e.f, { mag, bv, total } = e.catalogo;
+  for (let i = 0; i < total && mag[i] <= limite; i++) {
+    const z = estrellas[i * 3 + 2];
+    if (z < 0) continue;
+    const q = e.p.aPantalla(estrellas[i * 3], estrellas[i * 3 + 1], z);
+    if (q && q[0] > -20 && q[0] < e.ancho + 20 && q[1] > -20 && q[1] < e.alto + 20) hacer(q[0], q[1], mag[i], bv[i]);
+  }
+}
+
+/** Acorta un trazo en sus dos puntas para que no toque la estrella. */
+export function recortarTrazo(t: Pto[], hueco: number): Pto[] {
+  if (t.length < 2) return [];
+  const largo = t.reduce((s, q, i) => (i ? s + Math.hypot(q[0] - t[i - 1][0], q[1] - t[i - 1][1]) : 0), 0);
+  const g = Math.min(hueco, largo * 0.28), r = t.slice();
+  for (const desde of [0, 1]) {
+    if (desde) r.reverse();
+    let falta = g;
+    while (r.length > 1) {
+      const d = Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]);
+      if (d > falta) {
+        r[0] = [r[0][0] + ((r[1][0] - r[0][0]) * falta) / d, r[0][1] + ((r[1][1] - r[0][1]) * falta) / d];
+        break;
+      }
+      falta -= d;
+      r.shift();
+    }
+  }
+  return r.reverse();
+}
+
+export function seguir(ctx: Lienzo, t: readonly Pto[]): void {
+  ctx.beginPath();
+  t.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])));
+}
+
+/** Estrellas sin línea: un solo anillo para las que van juntas, como las Pléyades; uno chico si acompaña a una figura con trazos. */
+export function rodearSueltas(ctx: Lienzo, v: FiguraVisible): void {
+  const grupos: Pto[][] = [];
+  for (const q of v.sueltas) {
+    const g = grupos.find((x) => x.some((o) => Math.hypot(o[0] - q[0], o[1] - q[1]) < 26));
+    if (g) g.push(q);
+    else grupos.push([q]);
+  }
+  for (const g of grupos) {
+    const x = g.reduce((s, q) => s + q[0], 0) / g.length, y = g.reduce((s, q) => s + q[1], 0) / g.length;
+    const lejos = Math.max(...g.map((q) => Math.hypot(q[0] - x, q[1] - y)));
+    ctx.beginPath();
+    ctx.arc(x, y, lejos + (v.trazos.length ? 4.5 : 8.5), 0, 2 * Math.PI);
+    ctx.stroke();
+  }
+}
+
+/** Luz pareja y de orilla suave sobre una zona sin líneas: se pinta en chico y se estira, así los círculos se funden en una sola mancha. */
+export function iluminarZona(e: Escena, zona: Pto[], color: string, fuerza: number): void {
+  if (!zona.length) return;
+  const n = 14, c = crearLienzo(Math.ceil(e.ancho / n) + 2, Math.ceil(e.alto / n) + 2), radio = Math.min(40, e.p.camara.escala * 0.11);
+  c.fillStyle = color;
+  for (const [x, y] of zona) {
+    c.beginPath();
+    c.arc(x / n + 1, y / n + 1, radio / n, 0, 2 * Math.PI);
+    c.fill();
+  }
+  e.ctx.save();
+  e.ctx.globalAlpha = fuerza;
+  e.ctx.imageSmoothingQuality = 'high';
+  e.ctx.drawImage(c.canvas, -n, -n, c.canvas.width * n, c.canvas.height * n);
+  e.ctx.restore();
+}
+
+/** Luna con su fase real. La parte encendida mira al Sol. */
+export function dibujarLuna(e: Escena, radio: number, clara: string, oscura: string): void {
+  const { luna, sol } = e.f;
+  if (luna.v[2] < -0.005) return;
+  const q = e.p.aPantalla(...luna.v);
+  if (!q) return;
+  // Hacia dónde queda el Sol: se da un paso corto desde la Luna en su dirección.
+  const paso = e.p.aPantalla(...(luna.v.map((x, i) => x + (sol.v[i] - x) * 0.02) as unknown as [number, number, number])) ?? [q[0] + 1, q[1]];
+  const { ctx } = e;
+  ctx.save();
+  ctx.translate(q[0], q[1]);
+  ctx.rotate(Math.atan2(paso[1] - q[1], paso[0] - q[0]));
+  ctx.fillStyle = oscura;
+  ctx.beginPath();
+  ctx.arc(0, 0, radio, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.fillStyle = clara;
+  ctx.beginPath();
+  ctx.arc(0, 0, radio, -Math.PI / 2, Math.PI / 2);
+  const k = 1 - 2 * luna.iluminada; // 1 nueva, 0 media, -1 llena
+  ctx.ellipse(0, 0, Math.abs(k) * radio, radio, 0, Math.PI / 2, -Math.PI / 2, k > 0);
+  ctx.fill();
+  ctx.restore();
+}

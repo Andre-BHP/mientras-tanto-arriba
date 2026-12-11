@@ -1,0 +1,567 @@
+[
+ {
+  "nombre": "Guadalajara, sin horario de verano (después de 2022)",
+  "zona": "America/Mexico_City",
+  "fecha": [
+   2026,
+   7,
+   14,
+   21,
+   0
+  ],
+  "latitud": 20.6767,
+  "longitud": -103.3475,
+  "utc": 1784084400000,
+  "estrellas": [
+   {
+    "hip": 7588,
+    "nombre": "Achernar",
+    "altura": -47.45727,
+    "acimut": 156.34325
+   },
+   {
+    "hip": 11767,
+    "nombre": "Polar",
+    "altura": 20.05389,
+    "acimut": 0.09594
+   },
+   {
+    "hip": 24436,
+    "nombre": "Rigel",
+    "altura": -63.39928,
+    "acimut": 294.48373
+   },
+   {
+    "hip": 24608,
+    "nombre": "Capela",
+    "altura": -19.54792,
+    "acimut": 341.8427
+   },
+   {
+    "hip": 27989,
+    "nombre": "Betelgeuse",
+    "altura": -45.96879,
+    "acimut": 306.07063
+   },
+   {
+    "hip": 30438,
+    "nombre": "Canopo",
+    "altura": -44.87349,
+    "acimut": 214.49738
+   },
+   {
+    "hip": 32349,
+    "nombre": "Sirio",
+    "altura": -45.52057,
+    "acimut": 266.8268
+   },
+   {
+    "hip": 69673,
+    "nombre": "Arturo",
+    "altura": 70.73994,
+    "acimut": 268.699
+   },
+   {
+    "hip": 71683,
+    "nombre": "Alfa Centauri",
+    "altura": 7.56161,
+    "acimut": 186.93913
+   },
+   {
+    "hip": 91262,
+    "nombre": "Vega",
+    "altura": 47.59174,
+    "acimut": 54.54302
+   }
+  ],
+  "astros": [
+   {
+    "nombre": "Sol",
+    "altura": -17.91986,
+    "acimut": 302.29699
+   },
+   {
+    "nombre": "Luna",
+    "altura": -9.71321,
+    "acimut": 297.44387
+   },
+   {
+    "nombre": "mercurio",
+    "altura": -23.61377,
+    "acimut": 300.60226
+   },
+   {
+    "nombre": "venus",
+    "altura": 16.2323,
+    "acimut": 275.23672
+   },
+   {
+    "nombre": "marte",
+    "altura": -44.7411,
+    "acimut": 339.80512
+   },
+   {
+    "nombre": "jupiter",
+    "altura": -9.57818,
+    "acimut": 295.60772
+   },
+   {
+    "nombre": "saturno",
+    "altura": -43.74354,
+    "acimut": 63.14259
+   }
+  ]
+ },
+ {
+  "nombre": "Ciudad de México, con horario de verano (antes de 2022)",
+  "zona": "America/Mexico_City",
+  "fecha": [
+   2015,
+   7,
+   14,
+   21,
+   0
+  ],
+  "latitud": 19.4326,
+  "longitud": -99.1332,
+  "utc": 1436925600000,
+  "estrellas": [
+   {
+    "hip": 7588,
+    "nombre": "Achernar",
+    "altura": -49.76307,
+    "acimut": 164.20667
+   },
+   {
+    "hip": 11767,
+    "nombre": "Polar",
+    "altura": 18.7559,
+    "acimut": 0.00932
+   },
+   {
+    "hip": 24436,
+    "nombre": "Rigel",
+    "altura": -53.98316,
+    "acimut": 283.20908
+   },
+   {
+    "hip": 24608,
+    "nombre": "Capela",
+    "altura": -16.9015,
+    "acimut": 334.76079
+   },
+   {
+    "hip": 27989,
+    "nombre": "Betelgeuse",
+    "altura": -37.76182,
+    "acimut": 296.49962
+   },
+   {
+    "hip": 30438,
+    "nombre": "Canopo",
+    "altura": -37.72321,
+    "acimut": 217.4749
+   },
+   {
+    "hip": 32349,
+    "nombre": "Sirio",
+    "altura": -35.08302,
+    "acimut": 262.79346
+   },
+   {
+    "hip": 69673,
+    "nombre": "Arturo",
+    "altura": 81.13296,
+    "acimut": 269.44616
+   },
+   {
+    "hip": 71683,
+    "nombre": "Alfa Centauri",
+    "altura": 9.62233,
+    "acimut": 181.62971
+   },
+   {
+    "hip": 91262,
+    "nombre": "Vega",
+    "altura": 38.35889,
+    "acimut": 55.37423
+   }
+  ],
+  "astros": [
+   {
+    "nombre": "Sol",
+    "altura": -9.71742,
+    "acimut": 297.1454
+   },
+   {
+    "nombre": "Luna",
+    "altura": -22.91349,
+    "acimut": 299.79185
+   },
+   {
+    "nombre": "mercurio",
+    "altura": -17.64773,
+    "acimut": 303.67269
+   },
+   {
+    "nombre": "venus",
+    "altura": 19.27713,
+    "acimut": 274.50561
+   },
+   {
+    "nombre": "marte",
+    "altura": -16.22434,
+    "acimut": 302.98206
+   },
+   {
+    "nombre": "jupiter",
+    "altura": 17.07351,
+    "acimut": 279.46083
+   },
+   {
+    "nombre": "saturno",
+    "altura": 50.51262,
+    "acimut": 159.8539
+   }
+  ]
+ },
+ {
+  "nombre": "Sídney, hemisferio sur",
+  "zona": "Australia/Sydney",
+  "fecha": [
+   2000,
+   1,
+   1,
+   3,
+   30
+  ],
+  "latitud": -33.8688,
+  "longitud": 151.2093,
+  "utc": 946657800000,
+  "estrellas": [
+   {
+    "hip": 7588,
+    "nombre": "Achernar",
+    "altura": 16.64075,
+    "acimut": 211.07318
+   },
+   {
+    "hip": 11767,
+    "nombre": "Polar",
+    "altura": -33.99521,
+    "acimut": 359.12979
+   },
+   {
+    "hip": 24436,
+    "nombre": "Rigel",
+    "altura": 29.5893,
+    "acimut": 280.57253
+   },
+   {
+    "hip": 24608,
+    "nombre": "Capela",
+    "altura": -6.05248,
+    "acimut": 323.12971
+   },
+   {
+    "hip": 27989,
+    "nombre": "Betelgeuse",
+    "altura": 27.52493,
+    "acimut": 301.65501
+   },
+   {
+    "hip": 30438,
+    "nombre": "Canopo",
+    "altura": 54.59267,
+    "acimut": 224.82214
+   },
+   {
+    "hip": 32349,
+    "nombre": "Sirio",
+    "altura": 52.63253,
+    "acimut": 287.94391
+   },
+   {
+    "hip": 69673,
+    "nombre": "Arturo",
+    "altura": 0.72658,
+    "acimut": 66.15461
+   },
+   {
+    "hip": 71683,
+    "nombre": "Alfa Centauri",
+    "altura": 33.10973,
+    "acimut": 144.85988
+   },
+   {
+    "hip": 91262,
+    "nombre": "Vega",
+    "altura": -58.32848,
+    "acimut": 69.58082
+   }
+  ],
+  "astros": [
+   {
+    "nombre": "Sol",
+    "altura": -22.54541,
+    "acimut": 142.19413
+   },
+   {
+    "nombre": "Luna",
+    "altura": 16.11528,
+    "acimut": 87.98022
+   },
+   {
+    "nombre": "mercurio",
+    "altura": -16.23304,
+    "acimut": 135.44639
+   },
+   {
+    "nombre": "venus",
+    "altura": 1.73739,
+    "acimut": 110.88631
+   },
+   {
+    "nombre": "marte",
+    "altura": -41.46079,
+    "acimut": 195.05762
+   },
+   {
+    "nombre": "jupiter",
+    "altura": -25.08574,
+    "acimut": 263.34837
+   },
+   {
+    "nombre": "saturno",
+    "altura": -14.87044,
+    "acimut": 275.39146
+   }
+  ]
+ },
+ {
+  "nombre": "Quito, ecuador",
+  "zona": "America/Guayaquil",
+  "fecha": [
+   1999,
+   8,
+   11,
+   19,
+   15
+  ],
+  "latitud": -0.1807,
+  "longitud": -78.4678,
+  "utc": 934416900000,
+  "estrellas": [
+   {
+    "hip": 7588,
+    "nombre": "Achernar",
+    "altura": -23.98947,
+    "acimut": 157.19278
+   },
+   {
+    "hip": 11767,
+    "nombre": "Polar",
+    "altura": -0.84236,
+    "acimut": 0.3423
+   },
+   {
+    "hip": 24436,
+    "nombre": "Rigel",
+    "altura": -74.29434,
+    "acimut": 237.43728
+   },
+   {
+    "hip": 24608,
+    "nombre": "Capela",
+    "altura": -42.59226,
+    "acimut": 346.93509
+   },
+   {
+    "hip": 27989,
+    "nombre": "Betelgeuse",
+    "altura": -65.49505,
+    "acimut": 287.69043
+   },
+   {
+    "hip": 30438,
+    "nombre": "Canopo",
+    "altura": -31.24751,
+    "acimut": 201.20632
+   },
+   {
+    "hip": 32349,
+    "nombre": "Sirio",
+    "altura": -50.72695,
+    "acimut": 242.72937
+   },
+   {
+    "hip": 69673,
+    "nombre": "Arturo",
+    "altura": 53.62565,
+    "acimut": 303.95396
+   },
+   {
+    "hip": 71683,
+    "nombre": "Alfa Centauri",
+    "altura": 26.29305,
+    "acimut": 193.4861
+   },
+   {
+    "hip": 91262,
+    "nombre": "Vega",
+    "altura": 40.14337,
+    "acimut": 34.6994
+   }
+  ],
+  "astros": [
+   {
+    "nombre": "Sol",
+    "altura": -13.54697,
+    "acimut": 285.5641
+   },
+   {
+    "nombre": "Luna",
+    "altura": -7.51271,
+    "acimut": 284.06471
+   },
+   {
+    "nombre": "mercurio",
+    "altura": -31.22955,
+    "acimut": 291.33628
+   },
+   {
+    "nombre": "venus",
+    "altura": -3.89428,
+    "acimut": 274.30344
+   },
+   {
+    "nombre": "marte",
+    "altura": 62.29524,
+    "acimut": 227.2686
+   },
+   {
+    "nombre": "jupiter",
+    "altura": -55.80899,
+    "acimut": 68.94591
+   },
+   {
+    "nombre": "saturno",
+    "altura": -65.4054,
+    "acimut": 53.28161
+   }
+  ]
+ },
+ {
+  "nombre": "Ciudad de México en 1950",
+  "zona": "America/Mexico_City",
+  "fecha": [
+   1950,
+   3,
+   21,
+   5,
+   0
+  ],
+  "latitud": 19.4326,
+  "longitud": -99.1332,
+  "utc": -624290400000,
+  "estrellas": [
+   {
+    "hip": 7588,
+    "nombre": "Achernar",
+    "altura": -47.63995,
+    "acimut": 160.10199
+   },
+   {
+    "hip": 11767,
+    "nombre": "Polar",
+    "altura": 18.53837,
+    "acimut": 0.38881
+   },
+   {
+    "hip": 24436,
+    "nombre": "Rigel",
+    "altura": -59.93768,
+    "acimut": 287.78716
+   },
+   {
+    "hip": 24608,
+    "nombre": "Capela",
+    "altura": -19.51891,
+    "acimut": 339.02595
+   },
+   {
+    "hip": 27989,
+    "nombre": "Betelgeuse",
+    "altura": -43.23168,
+    "acimut": 301.27391
+   },
+   {
+    "hip": 30438,
+    "nombre": "Canopo",
+    "altura": -41.16549,
+    "acimut": 215.74848
+   },
+   {
+    "hip": 32349,
+    "nombre": "Sirio",
+    "altura": -41.10999,
+    "acimut": 264.53029
+   },
+   {
+    "hip": 69673,
+    "nombre": "Arturo",
+    "altura": 75.04301,
+    "acimut": 272.66938
+   },
+   {
+    "hip": 71683,
+    "nombre": "Alfa Centauri",
+    "altura": 9.51903,
+    "acimut": 185.03345
+   },
+   {
+    "hip": 91262,
+    "nombre": "Vega",
+    "altura": 43.23755,
+    "acimut": 54.62581
+   }
+  ],
+  "astros": [
+   {
+    "nombre": "Sol",
+    "altura": -38.17236,
+    "acimut": 73.77397
+   },
+   {
+    "nombre": "Luna",
+    "altura": -51.31698,
+    "acimut": 34.03161
+   },
+   {
+    "nombre": "mercurio",
+    "altura": -35.05619,
+    "acimut": 81.22939
+   },
+   {
+    "nombre": "venus",
+    "altura": -2.56105,
+    "acimut": 102.70789
+   },
+   {
+    "nombre": "marte",
+    "altura": 42.43181,
+    "acimut": 254.32992
+   },
+   {
+    "nombre": "jupiter",
+    "altura": -12.21623,
+    "acimut": 100.582
+   },
+   {
+    "nombre": "saturno",
+    "altura": 28.78264,
+    "acimut": 268.52784
+   }
+  ]
+ }
+]

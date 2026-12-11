@@ -1,0 +1,378 @@
+{
+ "id": "huave",
+ "region": "Central America",
+ "classification": [
+  "ethnographic"
+ ],
+ "fuente": "Alessandro Lupo, «Conoscenze astronomiche e concezioni cosmologiche dei Huave di San Mateo del Mar (Oaxaca, Messico)», p. 280 y figura 3, p. 282. https://rosa.uniroma1.it/rosa03/uomo/article/download/15958/15356/30935",
+ "cuando": "Trabajo de campo de 1979 y 1980 en San Mateo del Mar, Oaxaca.",
+ "licencia": "Datos con su cita. El artículo tiene derechos y no se incluye.",
+ "nota": "Las estrellas salen de la lista de la página 280 y los trazos, de la figura 3. Cuando el dibujo pasa por una estrella que la lista no nombra, el trazo sigue de largo.",
+ "sin_lugar": {
+  "texto": "De estas nueve, Lupo recogió el nombre pero ya nadie supo decirle dónde estaban.",
+  "lista": [
+   {
+    "native": "areh okas",
+    "es": "Tres estrellas"
+   },
+   {
+    "native": "col",
+    "es": "Garza"
+   },
+   {
+    "native": "kwak",
+    "es": "Araña"
+   },
+   {
+    "native": "lïw",
+    "es": "Jaguar"
+   },
+   {
+    "native": "neoel",
+    "es": "Muñeca"
+   },
+   {
+    "native": "omal wakïš",
+    "es": "Cabeza de toro"
+   },
+   {
+    "native": "pišaw",
+    "es": "Pato"
+   },
+   {
+    "native": "wïil",
+    "es": "Zorra"
+   },
+   {
+    "native": "čïplïw",
+    "es": "Tarántula"
+   }
+  ]
+ },
+ "constellations": [
+  {
+   "id": "CON huave 01",
+   "lines": [
+    [
+     17702
+    ],
+    [
+     17847
+    ],
+    [
+     17499
+    ],
+    [
+     17573
+    ],
+    [
+     17608
+    ],
+    [
+     17531
+    ]
+   ],
+   "common_name": {
+    "native": "šikip"
+   },
+   "es": "Las Pléyades"
+  },
+  {
+   "id": "CON huave 02",
+   "lines": [
+    [
+     21421,
+     20894,
+     20205,
+     20455,
+     20889
+    ]
+   ],
+   "common_name": {
+    "native": "mahcoy"
+   },
+   "es": "Pelícano"
+  },
+  {
+   "id": "CON huave 03",
+   "lines": [
+    [
+     25930,
+     25281,
+     26727
+    ],
+    [
+     25930,
+     26311,
+     26727
+    ],
+    [
+     26727,
+     26220,
+     "DSO:M42"
+    ]
+   ],
+   "common_name": {
+    "native": "roob"
+   },
+   "es": "Instrumento sagrado o candelabro",
+   "nota": "En la figura, la hilera de la nebulosa cuelga del trazo entre η y ζ."
+  },
+  {
+   "id": "CON huave 04",
+   "lines": [
+    [
+     32349
+    ]
+   ],
+   "common_name": {
+    "native": "miwïil roob"
+   },
+   "es": "Cola de roob"
+  },
+  {
+   "id": "CON huave 05",
+   "lines": [
+    [
+     36850,
+     37826
+    ]
+   ],
+   "common_name": {
+    "native": "mankwerna"
+   },
+   "es": "Yunta de bueyes"
+  },
+  {
+   "id": "CON huave 06",
+   "lines": [
+    [
+     43813,
+     42799,
+     42402,
+     42313,
+     43109
+    ],
+    [
+     43234
+    ]
+   ],
+   "common_name": {
+    "native": "kïnč"
+   },
+   "es": "Cangrejo"
+  },
+  {
+   "id": "CON huave 07",
+   "lines": [
+    [
+     42806,
+     "DSO:M44",
+     42911
+    ]
+   ],
+   "common_name": {
+    "native": "pilaw"
+   },
+   "es": "Cangrejo",
+   "nota": "La fuente la marca como dudosa."
+  },
+  {
+   "id": "CON huave 08",
+   "lines": [
+    [
+     49669,
+     49583,
+     50583,
+     50335,
+     48455,
+     47908,
+     49583
+    ]
+   ],
+   "common_name": {
+    "native": "nepep"
+   },
+   "es": "Tirador, cazador"
+  },
+  {
+   "id": "CON huave 09",
+   "lines": [
+    [
+     61359,
+     60965,
+     59803,
+     59316,
+     61359
+    ]
+   ],
+   "common_name": {
+    "native": "markesand"
+   },
+   "es": "Marquesina, adorno sagrado"
+  },
+  {
+   "id": "CON huave 10",
+   "lines": [
+    [
+     79374,
+     78820,
+     78401,
+     78265,
+     78104
+    ],
+    [
+     78401,
+     80112,
+     80763,
+     81266,
+     82396,
+     82514,
+     82729,
+     84143,
+     86228,
+     87073,
+     86670,
+     85927
+    ]
+   ],
+   "common_name": {
+    "native": "napïp"
+   },
+   "es": "Escorpión"
+  },
+  {
+   "id": "CON huave 11",
+   "lines": [
+    [
+     93506,
+     92041,
+     90496,
+     89931,
+     90185,
+     93506
+    ]
+   ],
+   "common_name": {
+    "native": "šikwïw"
+   },
+   "es": "Venado"
+  },
+  {
+   "id": "CON huave 12",
+   "lines": [
+    [
+     60718,
+     61084
+    ],
+    [
+     62434,
+     59747
+    ]
+   ],
+   "common_name": {
+    "native": "krus okas"
+   },
+   "es": "Cruz de estrellas"
+  },
+  {
+   "id": "CON huave 13",
+   "lines": [
+    [
+     42913,
+     45238
+    ],
+    [
+     41037,
+     45556
+    ]
+   ],
+   "common_name": {
+    "native": "krus nimeeč"
+   },
+   "es": "Cruz del diablo"
+  },
+  {
+   "id": "CON huave 14",
+   "lines": [
+    [
+     71683,
+     68702
+    ]
+   ],
+   "common_name": {
+    "native": "eskalera"
+   },
+   "es": "Escalera"
+  },
+  {
+   "id": "CON huave 15",
+   "lines": [
+    [
+     6686,
+     4427,
+     746,
+     3179,
+     3821,
+     4427
+    ],
+    [
+     6686,
+     13268,
+     14328,
+     15863,
+     17358,
+     17529,
+     18532,
+     18614,
+     18246
+    ]
+   ],
+   "common_name": {
+    "native": "ndïik"
+   },
+   "es": "Serpiente",
+   "nota": "La lista no dice de qué constelación son α γ δ ε ζ η ν ξ. La figura 3 muestra que son de Perseo."
+  },
+  {
+   "id": "CON huave 16",
+   "lines": [
+    [
+     11767,
+     75097
+    ],
+    [
+     72607,
+     79822
+    ]
+   ],
+   "common_name": {
+    "native": "krus okas am kalïy"
+   },
+   "es": "Cruz de estrellas del norte"
+  },
+  {
+   "id": "CON huave 17",
+   "lines": [
+    [
+     41704,
+     46733,
+     48319,
+     46853,
+     44127,
+     45688,
+     49593,
+     45860,
+     45688
+    ],
+    [
+     44471
+    ]
+   ],
+   "common_name": {
+    "native": "pilmïik"
+   },
+   "es": "Caballito de mar"
+  }
+ ]
+}

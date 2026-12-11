@@ -1,0 +1,56 @@
+{
+ "id": "tepehuana",
+ "region": "Northern America",
+ "classification": [
+  "ethnographic"
+ ],
+ "fuente": "Carl Lumholtz, Unknown Mexico, vol. 1, 1902. Dominio público, Proyecto Gutenberg 16426. Capítulo XXIII.",
+ "cuando": "Viajes de Lumholtz en la década de 1890, publicados en 1902.",
+ "licencia": "Dominio público",
+ "nota": "El relato no da nombres en tepehuano.",
+ "constellations": [
+  {
+   "id": "CON tepehuana 01",
+   "lines": [
+    [
+     17702
+    ],
+    [
+     17847
+    ],
+    [
+     17499
+    ],
+    [
+     17573
+    ],
+    [
+     17608
+    ],
+    [
+     17531
+    ]
+   ],
+   "common_name": {},
+   "es": "Las mujeres",
+   "historia": "Vivían con un hombre que les llevaba comida. Un día no halló nada, se sacó sangre de la pierna y les dijo que era de venado. Cuando lo descubrieron, se enojaron y subieron al firmamento. Él quiso alcanzarlas trepando por sus fajas amarradas; la mayor pidió que lo soltaran, y se volvió coyote."
+  },
+  {
+   "id": "CON tepehuana 02",
+   "lines": [
+    [
+     25930
+    ],
+    [
+     26311
+    ],
+    [
+     26727
+    ]
+   ],
+   "common_name": {},
+   "es": "Los tres venados",
+   "historia": "Lumholtz solo anotó esto: las tres estrellas del cinturón de Orión son venados."
+  }
+ ]
+}

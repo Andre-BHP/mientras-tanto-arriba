@@ -1,0 +1,27 @@
+{
+ "id": "raramuri",
+ "region": "Northern America",
+ "classification": [
+  "ethnographic"
+ ],
+ "fuente": "Carl Lumholtz, Unknown Mexico, vol. 1, 1902. Dominio público, Proyecto Gutenberg 16426. Apartado «Star Legend».",
+ "cuando": "Viajes de Lumholtz en la década de 1890, publicados en 1902.",
+ "licencia": "Dominio público",
+ "nota": "El relato no da nombres en rarámuri.",
+ "constellations": [
+  {
+   "id": "CON raramuri 01",
+   "lines": [
+    [
+     25930,
+     26311,
+     26727
+    ]
+   ],
+   "common_name": {},
+   "es": "Las tres mujeres",
+   "nota": "La línea une a las tres porque el relato dice que subían tomadas de la mano.",
+   "historia": "Tres mujeres huyeron de un hombre y subieron al firmamento tomadas de la mano. Él les disparó flechas y las dejó clavadas ahí: son las tres estrellas del cinturón de Orión. El hombre se quedó en la tierra y se volvió coyote."
+  }
+ ]
+}
