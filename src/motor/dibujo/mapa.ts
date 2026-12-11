@@ -1,0 +1,245 @@
+/** Mapa del mundo para elegir cultura: costas y fronteras de Natural Earth, territorios de Stellarium. Sin librería de mapas. */
+
+export interface DatosMapa {
+  fuente: string;
+  /** Anillos en centésimas de grado: [lon, lat, lon, lat, ...]. */
+  tierra: number[][];
+  fronteras: number[][];
+  culturas: Record<string, { territorio?: number[][]; punto?: { lugar: [number, number]; fuente: string }; original?: string }>;
+}
+
+export interface Vista {
+  /** Caja en grados: oeste, sur, este, norte. */
+  caja: [number, number, number, number];
+}
+
+export const MUNDO: Vista = { caja: [-180, -58, 180, 84] };
+export const MEXICO: Vista = { caja: [-119, 13.5, -85, 33.5] };
+/** Meridiano del centro. 150° E deja el corte en medio del Atlántico (30° O): así Oceanía no se parte en dos. */
+const CENTRO = 150;
+
+/**
+ * Proyección Equal Earth (Šavrič, Patterson y Jenny, 2018): conserva las áreas y se ve como una Tierra redonda.
+ * Devuelve x, y en unidades del mapa (y hacia arriba). `lon` ya viene restada del centro y entre -180 y 180.
+ */
+function equalEarth(lon: number, lat: number): [number, number] {
+  const A1 = 1.340264, A2 = -0.081106, A3 = 0.000893, A4 = 0.003796, M = Math.sqrt(3) / 2;
+  const r = Math.PI / 180, t = Math.asin(M * Math.sin(lat * r)), t2 = t * t, t6 = t2 * t2 * t2;
+  const x = (2 * Math.sqrt(3) * lon * r * Math.cos(t)) / (3 * (9 * A4 * t6 * t2 + 7 * A3 * t6 + 3 * A2 * t2 + A1));
+  const y = t * (A1 + A2 * t2 + t6 * (A3 + A4 * t2));
+  return [x, y];
+}
+
+const relativa = (lon: number): number => ((((lon - CENTRO) % 360) + 540) % 360) - 180;
+
+export interface Proyeccion {
+  ancho: number;
+  alto: number;
+  aPantalla(lon: number, lat: number): [number, number];
+  /** Anillo -> camino, con las longitudes seguidas (sin saltar de un borde al otro). */
+  camino(anillo: number[], cerrado: boolean): Path2D;
+}
+
+export function proyeccion(ancho: number, alto: number, vista: Vista, margen = 12): Proyeccion {
+  const [o, s, e, n] = vista.caja;
+  const mundo = o <= -180 && e >= 180;
+  // Caja en unidades del mapa: para el mundo, el borde de la elipse; para una región, sus cuatro esquinas y el centro de cada lado.
+  const muestras: [number, number][] = mundo
+    ? [equalEarth(-180, 0), equalEarth(180, 0), equalEarth(0, n), equalEarth(0, s)]
+    : [[o, s], [o, n], [e, s], [e, n], [(o + e) / 2, n], [(o + e) / 2, s]].map(([a, b]) => equalEarth(relativa(a), b));
+  const xs = muestras.map((m) => m[0]), ys = muestras.map((m) => m[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const k = Math.min((ancho - 2 * margen) / (x1 - x0), (alto - 2 * margen) / (y1 - y0));
+  const dx = (ancho - (x1 - x0) * k) / 2 - x0 * k, dy = (alto - (y1 - y0) * k) / 2 + y1 * k;
+  const aPantalla = (lon: number, lat: number): [number, number] => {
+    const [x, y] = equalEarth(lon, lat);
+    return [dx + x * k, dy - y * k];
+  };
+  return {
+    ancho,
+    alto,
+    aPantalla: (lon, lat) => aPantalla(relativa(lon), lat),
+    camino(anillo, cerrado) {
+      const r = new Path2D();
+      // Las longitudes se siguen sin brincar: si un anillo cruza el corte, se dibuja también del otro lado.
+      const lons: number[] = [];
+      let previa = 0;
+      for (let i = 0; i < anillo.length; i += 2) {
+        let l = relativa(anillo[i] / 100);
+        if (i) while (l - previa > 180) l -= 360;
+        if (i) while (previa - l > 180) l += 360;
+        lons.push((previa = l));
+      }
+      const min = Math.min(...lons), max = Math.max(...lons);
+      for (const c of [0, max > 180 ? -360 : 0, min < -180 ? 360 : 0].filter((v, i) => i === 0 || v !== 0)) {
+        for (let j = 0; j < lons.length; j++) {
+          const lon = Math.max(-180, Math.min(180, lons[j] + c));
+          const [x, y] = aPantalla(lon, anillo[j * 2 + 1] / 100);
+          if (j) r.lineTo(x, y);
+          else r.moveTo(x, y);
+        }
+        if (cerrado) r.closePath();
+      }
+      return r;
+    },
+  };
+}
+
+export interface Marca {
+  id: string;
+  color: string;
+  /** Territorio ya pasado a la pantalla, o nada si la cultura solo tiene un punto. */
+  zona: Path2D | null;
+  punto: [number, number] | null;
+  /** Tamaño aproximado del territorio, para que al tocar gane el más chico. */
+  area: number;
+  /** Centro de la caja del territorio, o el punto. */
+  centro: [number, number] | null;
+}
+
+export interface Paleta {
+  mar: string;
+  tierra: string;
+  frontera: string;
+  orilla: string;
+  halo: string;
+  texto: string;
+}
+
+/** Pinta el mapa y devuelve las marcas de cada cultura, para saber qué se tocó. */
+export function pintarMapa(
+  ctx: CanvasRenderingContext2D,
+  datos: DatosMapa,
+  vista: Vista,
+  colores: Record<string, string>,
+  paleta: Paleta,
+  elegida: string | null,
+  encima: string | null,
+  /** Nombres para escribir junto a cada marca. Solo en vistas acercadas: en el mundo no caben. */
+  nombres: Record<string, string> = {},
+  letra = 'sans-serif',
+): { p: Proyeccion; marcas: Marca[] } {
+  const { width, height } = ctx.canvas, d = ctx.getTransform().a || 1, ancho = width / d, alto = height / d;
+  const p = proyeccion(ancho, alto, vista);
+  ctx.clearRect(0, 0, ancho, alto);
+  // El contorno de la Tierra.
+  const borde = new Path2D();
+  for (let lat = -90; lat <= 90; lat += 3) borde.lineTo(...p.aPantalla(CENTRO - 179.999, lat));
+  for (let lat = 90; lat >= -90; lat -= 3) borde.lineTo(...p.aPantalla(CENTRO + 179.999, lat));
+  borde.closePath();
+  ctx.save();
+  ctx.fillStyle = paleta.mar;
+  ctx.fill(borde);
+  ctx.clip(borde);
+  ctx.fillStyle = paleta.tierra;
+  for (const a of datos.tierra) ctx.fill(p.camino(a, true));
+  ctx.strokeStyle = paleta.frontera;
+  ctx.lineWidth = vista === MUNDO ? 0.5 : 0.8;
+  for (const a of datos.fronteras) ctx.stroke(p.camino(a, false));
+
+  const marcas: Marca[] = Object.entries(datos.culturas).map(([id, c]) => {
+    let zona: Path2D | null = null, area = Infinity, centro: [number, number] | null = null;
+    if (c.territorio?.length) {
+      zona = new Path2D();
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const a of c.territorio) {
+        zona.addPath(p.camino(a, true));
+        for (let i = 0; i < a.length; i += 2) {
+          const [x, y] = p.aPantalla(a[i] / 100, a[i + 1] / 100);
+          x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+        }
+      }
+      area = (x1 - x0) * (y1 - y0);
+      centro = [(x0 + x1) / 2, (y0 + y1) / 2];
+    }
+    const punto = c.punto ? p.aPantalla(...c.punto.lugar) : null;
+    return { id, color: colores[id] ?? '#ccc', zona, punto, area, centro: punto ?? centro };
+  });
+
+  // Las grandes primero, para que las chicas queden encima.
+  const orden = [...marcas].sort((a, b) => b.area - a.area);
+  for (const m of orden) {
+    if (!m.zona) continue;
+    const fuerte = m.id === elegida || m.id === encima;
+    // Relleno tenue: donde se enciman varias culturas (China, Japón, Corea…) se siguen viendo las orillas de cada una.
+    ctx.globalAlpha = fuerte ? 0.5 : 0.12;
+    ctx.fillStyle = m.color;
+    ctx.fill(m.zona, 'evenodd');
+    ctx.globalAlpha = fuerte ? 1 : 0.75;
+    ctx.strokeStyle = m.color;
+    ctx.lineWidth = fuerte ? 2 : 1;
+    ctx.stroke(m.zona);
+  }
+  ctx.restore();
+  for (const m of orden) {
+    if (!m.punto) continue;
+    const fuerte = m.id === elegida || m.id === encima;
+    ctx.beginPath();
+    ctx.arc(m.punto[0], m.punto[1], fuerte ? 7 : 5, 0, 2 * Math.PI);
+    ctx.fillStyle = m.color;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = paleta.halo;
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  if (vista !== MUNDO) {
+    ctx.font = `500 14px ${letra}`;
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    const puestos: [number, number, number, number][] = [];
+    for (const m of marcas) {
+      const nombre = nombres[m.id];
+      if (!nombre || !m.centro || m.centro[0] < 0 || m.centro[0] > ancho || m.centro[1] < 0 || m.centro[1] > alto || (m.area > ancho * alto * 0.5 && !m.punto)) continue;
+      const w = ctx.measureText(nombre).width, [cx, cy] = m.centro;
+      // A la derecha del punto; si choca con otro nombre, a la izquierda, abajo o arriba.
+      const opciones: [number, number][] = m.punto
+        ? [[cx + 11, cy], [cx - w - 11, cy], [cx + 11, cy + 17], [cx + 11, cy - 17]]
+        : [[cx - w / 2, cy], [cx - w / 2, cy + 17], [cx - w / 2, cy - 17]];
+      const libre = opciones
+        .map(([x, y]): [number, number] => [Math.min(ancho - w - 6, Math.max(6, x)), y])
+        .find(([x, y]) => !puestos.some(([a, b, c, d]) => x < a + c && a < x + w && y - 8 < b + d && b < y + 8));
+      if (!libre) continue;
+      puestos.push([libre[0], libre[1] - 8, w, 16]);
+      ctx.strokeStyle = paleta.halo;
+      ctx.lineWidth = 4;
+      ctx.strokeText(nombre, libre[0], libre[1]);
+      ctx.fillStyle = paleta.texto;
+      ctx.fillText(nombre, libre[0], libre[1]);
+    }
+  }
+  ctx.strokeStyle = paleta.orilla;
+  ctx.lineWidth = 1;
+  ctx.stroke(borde);
+  return { p, marcas };
+}
+
+/** Qué cultura hay bajo el punto: primero los puntos (a 12 px), luego el territorio más chico que lo contenga. */
+export function tocar(ctx: CanvasRenderingContext2D, marcas: Marca[], x: number, y: number): string | null {
+  let mejor: Marca | null = null, menor = 12;
+  for (const m of marcas) {
+    if (!m.punto) continue;
+    const d = Math.hypot(m.punto[0] - x, m.punto[1] - y);
+    if (d < menor) {
+      menor = d;
+      mejor = m;
+    }
+  }
+  if (mejor) return mejor.id;
+  // El camino se mide con la escala del lienzo; el punto va en pixeles del lienzo.
+  const d = ctx.getTransform().a || 1;
+  const dentro = marcas.filter((m) => m.zona && ctx.isPointInPath(m.zona, x * d, y * d, 'evenodd'));
+  dentro.sort((a, b) => a.area - b.area);
+  return dentro[0]?.id ?? null;
+}
+
+/** GeoJSON intacto (culturas CC BY-ND) -> anillos en centésimas de grado, solo para dibujarlos. */
+export function anillosGeojson(g: { features: { geometry: { type: string; coordinates: unknown } }[] }): number[][] {
+  const salida: number[][] = [];
+  for (const f of g.features) {
+    const c = f.geometry.coordinates as number[][][] | number[][][][];
+    const poligonos = (f.geometry.type === 'Polygon' ? [c] : f.geometry.type === 'MultiPolygon' ? c : []) as number[][][][];
+    for (const pol of poligonos) for (const anillo of pol) salida.push(anillo.flatMap((q) => [Math.round(q[0] * 100), Math.round(q[1] * 100)]));
+  }
+  return salida;
+}

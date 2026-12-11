@@ -11,8 +11,23 @@
 @font-face { font-family: 'Noto cuneiforme'; src: url('/fuentes/noto-cuneiforme.woff2') format('woff2'); }
 @font-face { font-family: 'Noto latina'; src: url('/fuentes/noto-latina.woff2') format('woff2'); }
 
+/* Tokens: una sola escala para todo (carta dis-019). */
+:root {
+  --letra-1: 13px; --letra-2: 15px; --letra-3: 17px; --letra-4: 20px; --letra-5: 25px; --letra-6: 34px;
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px; --e-6: 32px; --e-7: 48px;
+  --radio: 6px; --radio-grande: 10px;
+  --rapido: 160ms; --medio: 240ms; --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --cielo: #101b2e; --hoja: #111c2e; --hoja-alta: #172438; --borde: #2c3c55; --campo: #0b1422;
+  --tinta: #f3ede0; --suave: #b9c3cf; --tenue: #8d9aab; --aviso: #f0c48a;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #101b2e; }
-body { font-family: 'Alegreya Sans', sans-serif; font-size: 17px; line-height: 1.35; -webkit-font-smoothing: antialiased; }
-h1, h2, p { margin: 0; }
-button, select { font: inherit; color: inherit; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--cielo); color: var(--tinta); }
+body { font-family: 'Alegreya Sans', sans-serif; font-size: var(--letra-3); line-height: 1.35; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+button, select, input { font: inherit; color: inherit; }
+a { color: inherit; text-underline-offset: 3px; }
+a:hover { color: var(--tinta); }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; } }

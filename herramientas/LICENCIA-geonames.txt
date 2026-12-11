@@ -1,0 +1,7 @@
+ciudades.txt se sacó de cities1000.zip y admin1CodesASCII.txt de GeoNames (https://www.geonames.org/),
+descargados el 11 de diciembre de 2026 de https://download.geonames.org/export/dump/.
+
+Licencia: Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+Cambios: se dejaron solo nombre, país, estado, coordenadas (3 decimales), zona horaria, población y,
+en ciudades de 100 mil habitantes o más, otros nombres en escritura latina. Se quitaron barrios y
+lugares abandonados, históricos o destruidos.

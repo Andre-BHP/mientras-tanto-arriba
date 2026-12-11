@@ -16,6 +16,12 @@ export interface Pedido {
   color: string;
   /** Rectángulos de la interfaz, en pixeles: ahí no se escriben nombres. */
   ocupado: Caja[];
+  /** Cuánto de cada figura se ha trazado, de 0 a 1. Cada figura avanza de estrella a estrella. */
+  avance?: number;
+  /** Figura elegida: se dibuja con más luz y su nombre va primero. */
+  resaltada?: string | null;
+  /** Mientras se arrastra la hora: cielo de fondo más burdo y sin nombres, para que cada cuadro tarde poco. */
+  rapido?: boolean;
 }
 
 export interface Caja {
@@ -88,14 +94,39 @@ function orillaHorizonte(e: Escena): Path2D {
   return r;
 }
 
-export function pintar(ctx: Lienzo, pedido: Pedido): void {
-  const { camara, estilo, cultura } = pedido, p = proyector(camara);
+/** Corta cada figura en `avance`: sus tramos se dibujan uno tras otro, como si se fueran uniendo las estrellas. */
+function parcial(v: FiguraVisible, avance: number): FiguraVisible {
+  const n = v.trazos.length, hechos = avance * n, trazos: Pto[][] = [];
+  for (let k = 0; k < n && k < hechos; k++) {
+    const t = v.trazos[k], parte = Math.min(1, hechos - k);
+    if (parte >= 1) {
+      trazos.push(t);
+      continue;
+    }
+    const largos = t.map((q, i) => (i ? Math.hypot(q[0] - t[i - 1][0], q[1] - t[i - 1][1]) : 0));
+    let falta = largos.reduce((a, b) => a + b, 0) * parte;
+    const r: Pto[] = [t[0]];
+    for (let i = 1; i < t.length && falta > 0; i++) {
+      const f = Math.min(1, falta / (largos[i] || 1));
+      r.push([t[i - 1][0] + (t[i][0] - t[i - 1][0]) * f, t[i - 1][1] + (t[i][1] - t[i - 1][1]) * f]);
+      falta -= largos[i];
+    }
+    if (r.length > 1) trazos.push(r);
+  }
+  return { ...v, trazos, sueltas: avance >= 0.999 ? v.sueltas : [], zona: v.zona };
+}
+
+export function pintar(ctx: Lienzo, pedido: Pedido): FiguraVisible[] {
+  const { camara, estilo, cultura } = pedido, p = proyector(camara), avance = pedido.avance ?? 1;
   const e: Escena = {
     ctx, p, ancho: camara.ancho, alto: camara.alto, f: pedido.firmamento, catalogo: pedido.catalogo, via: pedido.via, figuras: [], color: pedido.color,
+    rapido: pedido.rapido ?? false,
   };
-  e.figuras = cultura.figuras.map((f) => proyectarFigura(f, e)).filter((v) => v.trazos.length || v.sueltas.length || v.zona.length);
+  const completas = cultura.figuras.map((f) => proyectarFigura(f, e)).filter((v) => v.trazos.length || v.sueltas.length || v.zona.length);
+  e.figuras = avance >= 1 ? completas : completas.map((v) => parcial(v, avance));
   estilo.fondo(e);
-  for (const v of e.figuras) iluminarZona(e, v.zona, estilo.zona.color ?? e.color, estilo.zona.fuerza);
+  const elegida = e.figuras.find((v) => v.figura.id === pedido.resaltada);
+  for (const v of e.figuras) iluminarZona(e, v.zona, estilo.zona.color ?? e.color, estilo.zona.fuerza * Math.min(1, avance) * (v === elegida ? 2.2 : 1));
   // Los trazos se detienen antes de la interfaz, para que no crucen las letras.
   ctx.save();
   const libre = new Path2D();
@@ -104,10 +135,50 @@ export function pintar(ctx: Lienzo, pedido: Pedido): void {
   ctx.clip(libre, 'evenodd');
   // Primero las dudosas, para que las firmes queden encima.
   for (const v of [...e.figuras].sort((a, b) => Number(b.figura.debate) - Number(a.figura.debate))) estilo.figura(e, v);
+  if (elegida) {
+    // La elegida lleva un halo de su color debajo del trazo de siempre.
+    ctx.strokeStyle = e.color;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.globalAlpha = 0.3;
+    ctx.lineWidth = 8;
+    for (const t of elegida.trazos) {
+      ctx.beginPath();
+      t.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])));
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    estilo.figura(e, { ...elegida, figura: { ...elegida.figura, debate: false } });
+  }
   ctx.restore();
   estilo.estrellas(e);
   estilo.suelo(e, orillaHorizonte(e));
-  escribirNombres(e, estilo, familia(cultura.ficha.id), pedido.ocupado);
+  if (avance >= 1 && !e.rapido) escribirNombres(e, estilo, familia(cultura.ficha.id), pedido.ocupado, pedido.resaltada ?? null);
+  return completas;
+}
+
+/** Distancia de un punto a un tramo recto. */
+function aTramo(x: number, y: number, a: Pto, b: Pto): number {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
+  const t = l ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l)) : 0;
+  return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy);
+}
+
+/** La figura más cercana al punto tocado, si está a menos de `radio` pixeles de un trazo, una estrella suelta o su zona. */
+export function tocarFigura(figuras: FiguraVisible[], x: number, y: number, radio = 18): Figura | null {
+  let mejor: Figura | null = null, menor = radio;
+  for (const v of figuras) {
+    if (v.figura.orientacion) continue;
+    let d = Infinity;
+    for (const t of v.trazos) for (let i = 1; i < t.length; i++) d = Math.min(d, aTramo(x, y, t[i - 1], t[i]));
+    for (const q of v.sueltas) d = Math.min(d, Math.hypot(x - q[0], y - q[1]) - 6);
+    for (const q of v.zona) d = Math.min(d, Math.hypot(x - q[0], y - q[1]) - 14);
+    if (d < menor) {
+      menor = d;
+      mejor = v.figura;
+    }
+  }
+  return mejor;
 }
 
 interface Letrero {
@@ -117,7 +188,7 @@ interface Letrero {
   alfa: number;
 }
 
-function escribirNombres(e: Escena, estilo: Estilo, letra: string, ocupado: Caja[]): void {
+function escribirNombres(e: Escena, estilo: Estilo, letra: string, ocupado: Caja[], resaltada: string | null): void {
   const { ctx } = e, chico = e.ancho < 600, k = chico ? 0.9 : 1;
   const puestos: Caja[] = [...ocupado];
   const tinta: Pto[] = e.figuras.flatMap((v) => [...v.trazos.flatMap((t) => conIntermedios(t)), ...v.sueltas, ...v.zona]);
@@ -143,7 +214,7 @@ function escribirNombres(e: Escena, estilo: Estilo, letra: string, ocupado: Caja
   };
   const orden = e.figuras
     .filter((v) => v.figura.nombre && !v.figura.orientacion)
-    .sort((a, b) => Number(a.figura.debate) - Number(b.figura.debate) || extension(b) - extension(a));
+    .sort((a, b) => Number(b.figura.id === resaltada) - Number(a.figura.id === resaltada) || Number(a.figura.debate) - Number(b.figura.debate) || extension(b) - extension(a));
   for (const v of orden) {
     const dentro = [...v.trazos.flatMap((t) => conIntermedios(t)), ...v.sueltas, ...v.zona].filter((q) => q[0] > 0 && q[0] < e.ancho && q[1] > 0 && q[1] < e.alto);
     // Si casi toda la figura quedó fuera de la pantalla, su nombre confundiría.
@@ -245,9 +316,13 @@ function preparar(ctx: Lienzo, l: Letrero['lineas'][0]): void {
 
 function escribir(ctx: Lienzo, estilo: Estilo, l: Letrero['lineas'][0], x: number, y: number, alfa: number): void {
   preparar(ctx, l);
-  ctx.globalAlpha = alfa;
   ctx.strokeStyle = estilo.halo;
-  ctx.lineWidth = 3.5;
+  // Halo en dos pasos: uno ancho y tenue que se desvanece, y uno fino que recorta la letra. Un solo trazo grueso se ve como contorno pintado.
+  ctx.globalAlpha = alfa * 0.35;
+  ctx.lineWidth = 7;
+  ctx.strokeText(l.texto, x, y);
+  ctx.globalAlpha = alfa;
+  ctx.lineWidth = 2.5;
   ctx.strokeText(l.texto, x, y);
   ctx.fillStyle = l.color;
   ctx.fillText(l.texto, x, y);

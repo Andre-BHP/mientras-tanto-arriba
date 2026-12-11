@@ -33,6 +33,8 @@ export interface Escena {
   p: Proyector;
   figuras: FiguraVisible[];
   color: string;
+  /** Cuadro de paso (mientras se arrastra): el fondo se calcula con menos detalle. */
+  rapido?: boolean;
 }
 
 export interface Estilo {
@@ -83,14 +85,19 @@ export function recordar<T>(): (clave: string, hacer: () => T) => T {
 /** Clave que cambia con la cámara y con el instante. */
 export const claveVista = (e: Escena): string => {
   const c = e.p.camara;
-  return [c.acimut, c.altura, c.escala, c.ancho, c.alto, e.f.momento.dj, e.f.momento.latitud, e.f.momento.longitud].join();
+  return [c.acimut, c.altura, c.escala, c.ancho, c.alto, e.f.momento.dj, e.f.momento.latitud, e.f.momento.longitud, e.rapido].join();
 };
 
 /**
  * Pinta una imagen chica preguntando el color de cada dirección y la estira a toda la pantalla.
  * `hacia` recibe la dirección en el horizonte y el brillo de la Vía Láctea ahí (0 a 1).
  */
-export function pintarBoveda(e: Escena, paso: number, hacia: (v: Vector, via: number, salida: Uint8ClampedArray, i: number) => void): HTMLCanvasElement {
+/** Paso del fondo en un cuadro de arrastre: los estilos lo usan para estirar la imagen. */
+export const pasoRapido = (e: Pick<Escena, 'ancho' | 'alto'>): number => Math.max(12, Math.round(Math.sqrt((e.ancho * e.alto) / 3500)));
+
+export function pintarBoveda(e: Escena, pasoNormal: number, hacia: (v: Vector, via: () => number, salida: Uint8ClampedArray, i: number) => void): HTMLCanvasElement {
+  // Mientras se arrastra, unas 3,500 muestras sin importar el tamaño de la pantalla.
+  const paso = e.rapido ? pasoRapido(e) : pasoNormal;
   const w = Math.ceil(e.ancho / paso) + 1, h = Math.ceil(e.alto / paso) + 1;
   const ctx = crearLienzo(w, h), img = ctx.createImageData(w, h);
   const m = e.f.momento.deJ2000;
@@ -99,7 +106,12 @@ export function pintarBoveda(e: Escena, paso: number, hacia: (v: Vector, via: nu
   for (let y = 0, i = 0; y < h; y++)
     for (let x = 0; x < w; x++, i += 4) {
       const v = e.p.aDireccion(x * paso, y * paso);
-      hacia(v, brilloVia(e.via, aplicar(vuelta, v)), img.data, i);
+      // Muy por debajo del horizonte lo tapa el suelo: no se calcula. El margen evita una orilla oscura al estirar la imagen.
+      if (v[2] < -0.1) {
+        img.data[i + 3] = 255;
+        continue;
+      }
+      hacia(v, () => brilloVia(e.via, aplicar(vuelta, v)), img.data, i);
     }
   ctx.putImageData(img, 0, 0);
   return ctx.canvas;

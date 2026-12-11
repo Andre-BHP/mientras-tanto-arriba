@@ -1,6 +1,7 @@
 /** Lee las culturas, en el formato de Stellarium, y las deja listas para dibujar. */
 import { aVector, normalizar, separacion, Vector } from './coordenadas';
 import { Catalogo } from './firmamento';
+import { historiaEn, seccion, seccionCruda } from './historia';
 
 /** Un punto puede ser un número Hipparcos, el nombre de un cúmulo o nebulosa, o [ascensión recta en horas, declinación]. */
 export type Punto = number | string | [number, number];
@@ -12,9 +13,15 @@ export interface ConstelacionCruda {
   es?: string;
   zona?: number[];
   nota?: string;
-  historia?: string;
+  historia?: Texto;
   debate?: boolean;
   orientacion?: boolean;
+}
+
+/** Un texto y su idioma: «en» si Stellarium no trae traducción o la licencia no deja traducirlo. */
+export interface Texto {
+  texto: string;
+  idioma: 'es' | 'en';
 }
 
 export interface FichaCultura {
@@ -34,6 +41,9 @@ export interface FichaCultura {
   /** Carpeta con los archivos intactos de Stellarium, si la licencia no deja publicar cambios. */
   original?: string;
   sin_lugar?: { texto: string; lista: { native: string; es: string }[] };
+  introduccion?: Texto;
+  referencias?: string;
+  punto?: { lugar: [number, number]; fuente: string };
 }
 
 export interface Figura {
@@ -49,6 +59,9 @@ export interface Figura {
   centro: Vector;
   debate: boolean;
   orientacion: boolean;
+  pronunciacion: string;
+  historia: Texto | null;
+  nota: string;
 }
 
 export interface Cultura {
@@ -86,11 +99,28 @@ function ubicar(p: Punto, c: Catalogo): Vector | null {
   return aVector(p[0] * 15, p[1]);
 }
 
+const textoEn = (t: string | null): Texto | null => (t ? { texto: t, idioma: 'en' } : null);
+
+/** Algunas historias siguen al encabezado sin repetir el nombre («is the best-known…»): se antepone. */
+const completar = (h: Texto | null, nombre: string): Texto | null =>
+  h && /^\p{Ll}/u.test(h.texto) && nombre ? { ...h, texto: `${nombre} ${h.texto}` } : h;
+
 /** Apóstrofo tipográfico, y la ʻokina hawaiana que Stellarium escribe con acento grave. */
 const signos = (s: string): string => s.replace(/'/g, '’').replace(/`/g, 'ʻ');
 
-/** `constelaciones` viene de la ficha o, si la licencia es CC BY-ND, del index.json intacto de Stellarium. */
-export function leerCultura(ficha: FichaCultura, constelaciones: ConstelacionCruda[], c: Catalogo): Cultura {
+/**
+ * `constelaciones` viene de la ficha o, si la licencia es CC BY-ND, del index.json intacto de Stellarium; en ese caso
+ * `descripcion` es su description.md, también intacto, y de ahí salen las historias en su idioma original.
+ */
+export function leerCultura(ficha: FichaCultura, constelaciones: ConstelacionCruda[], c: Catalogo, descripcion?: string): Cultura {
+  if (descripcion && !ficha.introduccion) {
+    const intro = seccion(descripcion, 'Introduction');
+    if (intro) ficha = { ...ficha, introduccion: { texto: intro, idioma: 'en' } };
+  }
+  if (descripcion && !ficha.referencias) {
+    const r = seccionCruda(descripcion, 'References');
+    if (r) ficha = { ...ficha, referencias: r };
+  }
   const faltantes: Punto[] = [];
   const figuras = constelaciones.map((k): Figura => {
     const trazos: Vector[][] = [], sueltas: Vector[] = [];
@@ -128,6 +158,9 @@ export function leerCultura(ficha: FichaCultura, constelaciones: ConstelacionCru
       centro: todos.length ? normalizar(suma) : [0, 0, 1],
       debate: k.debate ?? false,
       orientacion: k.orientacion ?? false,
+      pronunciacion: k.common_name.pronounce ?? '',
+      historia: completar(k.historia ?? (descripcion ? textoEn(historiaEn(descripcion, [english, native])) : null), nativo || otro),
+      nota: k.nota ?? '',
     };
   });
   return { ficha, figuras, faltantes };

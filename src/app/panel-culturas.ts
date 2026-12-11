@@ -1,0 +1,141 @@
+import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { colorCultura } from '../motor/dibujo/estilos';
+import { DatosMapa, Marca, MEXICO, MUNDO, pintarMapa, tocar } from '../motor/dibujo/mapa';
+import { Datos, EntradaIndice } from './datos';
+
+const GRUPOS = ['América', 'Asia', 'Europa', 'Oceanía', 'África'];
+
+/** Elegir cultura en el mapa o en la lista. México se puede acercar: ahí hay 7 muy juntas. */
+@Component({
+  selector: 'app-panel-culturas',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './paneles.css',
+  host: { '(window:resize)': 'medir()' },
+  template: `
+    <section aria-labelledby="t-culturas">
+      <h2 id="t-culturas">41 culturas</h2>
+      <p class="nota">Toca un territorio o un punto en el mapa, o elige en la lista. Las que no traen territorio llevan un punto en el lugar de donde viene el dato.</p>
+      <div class="mapa-barra">
+        <div class="alternar" role="group" aria-label="Zona del mapa">
+          <button type="button" [attr.aria-pressed]="!enMexico()" (click)="enMexico.set(false)">Mundo</button>
+          <button type="button" [attr.aria-pressed]="enMexico()" (click)="enMexico.set(true)">Acercar a México</button>
+        </div>
+        <p class="pie-mapa" aria-live="polite">
+          @if (marcada(); as m) {
+            <strong>{{ m.nombre }}</strong> · {{ m.lugar }}
+            @if (punto(m.id); as p) {
+              <span class="detalle"> · punto: {{ p }}</span>
+            }
+          } @else if (!mapa()) {
+            Abriendo el mapa…
+          }
+        </p>
+      </div>
+      <div class="mapa" #caja>
+        <canvas #lienzo aria-hidden="true" (pointermove)="mover($event)" (pointerleave)="encima.set(null)" (click)="tocarMapa($event)"></canvas>
+      </div>
+      <p class="nota">Mapa: Natural Earth, dominio público. Territorios: Stellarium y fuentes de cada cultura.</p>
+
+      <div class="lista-culturas">
+        @for (g of grupos(); track g.nombre) {
+          <div class="grupo">
+            <h3>{{ g.nombre }} <span class="cuenta">{{ g.culturas.length }}</span></h3>
+            <ul>
+              @for (k of g.culturas; track k.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="cultura"
+                    [attr.aria-current]="k.id === elegida() ? 'true' : null"
+                    (click)="elegir.emit(k.id)"
+                    (mouseenter)="encima.set(k.id)"
+                    (mouseleave)="encima.set(null)"
+                    (focus)="encima.set(k.id)"
+                  >
+                    <span class="muestra" [style.background]="color(k)"></span>
+                    <span class="principal">{{ k.nombre }}</span>
+                    <span class="detalle">{{ k.lugar }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    </section>
+  `,
+})
+export class PanelCulturas {
+  private readonly datos = inject(Datos);
+  private readonly lienzo = viewChild.required<ElementRef<HTMLCanvasElement>>('lienzo');
+  private readonly caja = viewChild.required<ElementRef<HTMLElement>>('caja');
+
+  readonly indice = input.required<EntradaIndice[]>();
+  readonly elegida = input<string | null>(null);
+  readonly elegir = output<string>();
+
+  protected readonly enMexico = signal(false);
+  protected readonly encima = signal<string | null>(null);
+  protected readonly mapa = signal<DatosMapa | null>(null);
+  private readonly tamano = signal(0);
+  private marcas: Marca[] = [];
+
+  protected readonly grupos = computed(() => {
+    const i = this.indice();
+    return [
+      { nombre: 'México', culturas: i.filter((c) => c.mexico) },
+      ...GRUPOS.map((g) => ({ nombre: g === 'América' ? 'Resto de América' : g, culturas: i.filter((c) => c.continente === g && !c.mexico) })),
+    ];
+  });
+  protected readonly marcada = computed(() => {
+    const id = this.encima() ?? this.elegida();
+    return this.indice().find((c) => c.id === id) ?? null;
+  });
+
+  constructor() {
+    this.datos.mapa().then((m) => this.mapa.set(m), (e) => console.error(e));
+    afterRenderEffect(() => this.dibujar());
+  }
+
+  protected medir(): void {
+    this.tamano.update((x) => x + 1);
+  }
+
+  protected color = (k: EntradaIndice): string => colorCultura(k.id, k.continente);
+  protected punto(id: string): string | null {
+    return this.mapa()?.culturas[id]?.punto?.fuente ?? null;
+  }
+
+  private dibujar(): void {
+    const m = this.mapa(), vista = this.enMexico() ? MEXICO : MUNDO, elegida = this.elegida(), encima = this.encima();
+    this.tamano();
+    if (!m) return;
+    const canvas = this.lienzo().nativeElement, r = this.caja().nativeElement.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+    const ancho = Math.round(r.width), alto = Math.round(r.height);
+    if (!ancho || !alto) return;
+    canvas.width = ancho * d;
+    canvas.height = alto * d;
+    const ctx = canvas.getContext('2d')!;
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    const colores = Object.fromEntries(this.indice().map((k) => [k.id, colorCultura(k.id, k.continente)]));
+    const nombres = Object.fromEntries(this.indice().map((k) => [k.id, k.nombre]));
+    const paleta = { mar: '#0c1524', tierra: '#1f2c40', frontera: '#3a4a62', orilla: '#46597a', halo: '#0c1524', texto: '#f3ede0' };
+    this.marcas = pintarMapa(ctx, m, vista, colores, paleta, elegida, encima, nombres, '"Alegreya Sans", sans-serif').marcas;
+  }
+
+  private bajo(ev: MouseEvent): string | null {
+    const canvas = this.lienzo().nativeElement, r = canvas.getBoundingClientRect();
+    return tocar(canvas.getContext('2d')!, this.marcas, ev.clientX - r.left, ev.clientY - r.top);
+  }
+
+  protected mover(ev: PointerEvent): void {
+    const id = this.bajo(ev);
+    this.encima.set(id);
+    this.lienzo().nativeElement.style.cursor = id ? 'pointer' : 'default';
+  }
+
+  protected tocarMapa(ev: MouseEvent): void {
+    const id = this.bajo(ev);
+    if (id) this.elegir.emit(id);
+  }
+}

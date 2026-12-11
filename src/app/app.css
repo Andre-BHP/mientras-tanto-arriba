@@ -1,41 +1,224 @@
-:host { --tinta: #f3ede0; --suave: #b9c3cf; --sobre: #f3ede0; --sobre-suave: #b4bec9; --lista: #101a28; --halo: #0d1628; display: block; position: fixed; inset: 0; overflow: hidden; color: var(--sobre); }
-/* --tinta va arriba, sobre las estrellas; --sobre va abajo, sobre el suelo. */
-:host([data-estilo='cianotipia']) { --tinta: #f4f8f6; --suave: #cfdee8; --sobre: #0f3565; --sobre-suave: #2f5681; --lista: #e2e9e8; --halo: #10356a; }
-:host([data-estilo='papel']) { --tinta: #fff0d6; --suave: #f3cfad; --sobre: #fff0d6; --sobre-suave: #e0b796; --lista: #34110c; --halo: #5a1c12; }
+/*
+ * Material: vidrio esmerilado (cartas dis-009, dis-041, dis-065). Cada tarjeta deja ver el cielo detrás, borroso, con un borde de luz arriba.
+ * El tinte y la tinta cambian con el estilo; de día el vidrio se vuelve más opaco (--velo) para que las letras se lean.
+ */
+:host {
+  --vidrio: 14 24 42; --vidrio-a: calc(0.52 + var(--velo, 0) * 0.28); --vidrio-borde: rgb(255 255 255 / 0.13); --vidrio-brillo: rgb(255 255 255 / 0.1);
+  --texto: #f3ede0; --texto-suave: #c3ccd7; --toque: rgb(255 255 255 / 0.08); --pildora: rgb(255 255 255 / 0.14); --hoja-rgb: 15 25 42;
+  display: block; position: fixed; inset: 0; overflow: hidden; color: var(--texto);
+}
+:host([data-estilo='cianotipia']) {
+  --vidrio: 236 243 246; --vidrio-a: 0.8; --vidrio-borde: rgb(255 255 255 / 0.75); --vidrio-brillo: rgb(255 255 255 / 0.9);
+  --texto: #0f3565; --texto-suave: #1f4370; --toque: rgb(15 53 101 / 0.08); --pildora: rgb(15 53 101 / 0.12); --hoja-rgb: 12 40 78;
+  --hoja-alta: #183d6c; --borde: #34598a; --campo: #0a2445; --tenue: #a7b9cd;
+}
+:host([data-estilo='papel']) {
+  --vidrio: 46 14 10; --vidrio-a: calc(0.56 + var(--velo, 0) * 0.24); --vidrio-borde: rgb(255 214 180 / 0.16); --vidrio-brillo: rgb(255 220 190 / 0.12);
+  --texto: #fff0d6; --texto-suave: #f0c9a4; --toque: rgb(255 220 190 / 0.08); --pildora: rgb(255 220 190 / 0.15); --hoja-rgb: 44 14 10;
+  --hoja-alta: #4a1c15; --borde: #6e3527; --campo: #2a0c08;
+}
 
-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+canvas:active { cursor: grabbing; }
+canvas:focus-visible { outline: 2px solid var(--texto); outline-offset: -6px; }
 
-header { position: absolute; top: 28px; left: 36px; color: var(--tinta); text-shadow: 0 0 5px var(--halo), 0 0 5px var(--halo), 0 0 2px var(--halo); }
-h1 { font-size: 34px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; }
-header p { margin-top: 6px; color: var(--suave); }
+.vidrio {
+  position: relative;
+  background: rgb(var(--vidrio) / var(--vidrio-a));
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid var(--vidrio-borde);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 var(--vidrio-brillo), 0 12px 32px rgb(2 6 14 / 0.28);
+  color: var(--texto);
+}
+/* Un reflejo diagonal muy tenue: el vidrio recibe luz desde arriba a la izquierda. */
+.vidrio::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: linear-gradient(140deg, var(--vidrio-brillo), transparent 38%); }
 
-.abajo { position: absolute; inset: auto 0 0 0; padding: 0 36px 26px; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; pointer-events: none; }
-.abajo > * { pointer-events: auto; }
-.ficha { max-width: 350px; }
-h2 { font-size: 30px; line-height: 1.05; font-weight: 700; }
-.lugar { margin-top: 2px; color: var(--sobre-suave); }
-.aviso { margin-top: 8px; font-size: 16px; line-height: 1.3; text-wrap: pretty; }
-.error { align-self: center; }
+/* La interfaz es una rejilla sobre el cielo: nada se encima y cada cosa tiene su esquina. */
+.capa {
+  position: absolute; inset: 0; display: grid; pointer-events: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-areas: 'cabeza herramientas' 'cabeza estilos' '. .' 'ficha mando';
+  gap: 10px 20px; padding: 20px 24px 22px;
+}
+.capa > * { pointer-events: auto; }
 
-.controles { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
-label { display: flex; align-items: center; gap: 10px; color: var(--sobre-suave); }
-select { height: 44px; min-width: 190px; padding: 0 12px; color: var(--sobre); background: transparent; border: 1px solid currentColor; border-radius: 6px; cursor: pointer; }
-select option, select optgroup { background: var(--lista); color: var(--sobre); }
-.estilos { display: flex; gap: 18px; }
-.estilos button { min-height: 44px; padding: 0 2px; background: none; border: 0; color: var(--sobre-suave); cursor: pointer; text-decoration: underline transparent 2px; text-underline-offset: 7px; }
-.estilos button:hover { color: var(--sobre); }
-.estilos button[aria-pressed='true'] { color: var(--sobre); font-weight: 500; text-decoration-color: currentColor; }
-:is(button, select):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+/* Arriba a la izquierda: título y momento. */
+.cabeza { grid-area: cabeza; align-self: start; justify-self: start; padding: 16px 20px 14px; max-width: 400px; }
+h1 { font-size: 30px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01em; }
+.cuando { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: var(--e-2); padding: var(--e-1) 0; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; }
+.cuando .sitio { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; text-decoration: underline 1px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 4px; transition: text-decoration-color var(--rapido); }
+.cuando .sitio svg { flex: none; color: var(--texto-suave); }
+.cuando .dia { color: var(--texto-suave); }
+.cuando:hover .sitio { text-decoration-color: currentColor; }
+.de-dia { margin-top: var(--e-2); color: var(--texto-suave); font-style: italic; font-size: var(--letra-2); }
 
-@media (max-width: 699px) {
-  header { top: 18px; left: 20px; right: 20px; }
-  h1 { font-size: 28px; }
-  header p { margin-top: 4px; font-size: 16px; }
-  .abajo { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px 20px 12px; }
-  .ficha { max-width: none; }
-  h2 { font-size: 25px; }
-  .aviso { font-size: 15px; }
-  .controles { align-items: stretch; gap: 2px; }
-  select { flex: 1; min-width: 0; }
-  .estilos { justify-content: space-between; gap: 8px; font-size: 16px; }
+/* Arriba a la derecha: herramientas y, debajo, los tres estilos. */
+.herramientas { grid-area: herramientas; justify-self: end; display: flex; gap: 2px; padding: 4px; border-radius: 14px; }
+.herramientas button { position: relative; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; background: none; border: 0; border-radius: 10px; color: var(--texto-suave); cursor: pointer; white-space: nowrap; transition: color var(--rapido), background-color var(--rapido); }
+.herramientas button:hover:not(:disabled) { color: var(--texto); background: var(--toque); }
+.herramientas button:disabled { opacity: 0.5; cursor: default; }
+.herramientas button.hecho { color: var(--texto); }
+.herramientas button.hecho svg { animation: palomita var(--medio) var(--curva); }
+@keyframes palomita { from { transform: scale(0.6); opacity: 0; } }
+
+/* Selector de estilo: una píldora de vidrio se desliza a la opción elegida (dis-077). */
+.estilos { grid-area: estilos; justify-self: end; align-self: start; display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 4px; border-radius: 14px; min-inline-size: 0; }
+.pildora { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 10px; background: var(--pildora); box-shadow: inset 0 1px 0 var(--vidrio-brillo); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform var(--medio) var(--curva); }
+.opcion { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 10px; color: var(--texto-suave); cursor: pointer; white-space: nowrap; transition: color var(--rapido); }
+.opcion:hover, .opcion.activa { color: var(--texto); }
+.opcion.activa { font-weight: 500; }
+.opcion input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.opcion:has(input:focus-visible) { outline: 2px solid currentColor; outline-offset: -2px; }
+.muestra { flex: none; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35); }
+.muestra[data-muestra='noche'] { background: radial-gradient(circle at 34% 34%, #f3ede0 0 14%, #16243f 16%); }
+.muestra[data-muestra='cianotipia'] { background: radial-gradient(circle at 34% 34%, #ffffff 0 14%, #1d4b86 16%); }
+.muestra[data-muestra='papel'] { background: radial-gradient(circle at 34% 34%, #ffe2b8 0 14%, #8e3522 16%); }
+
+/* Abajo a la izquierda: la cultura. */
+.ficha { grid-area: ficha; align-self: end; justify-self: start; max-width: 400px; padding: 16px 20px 18px; }
+.eyebrow { display: flex; align-items: center; gap: 8px; color: var(--texto-suave); font-size: var(--letra-1); }
+.punto { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+h2 { margin-top: 4px; font-size: 30px; line-height: 1.05; font-weight: 700; }
+.lugar { margin-top: 2px; color: var(--texto-suave); }
+.aviso { margin-top: var(--e-2); font-size: var(--letra-2); line-height: 1.35; text-wrap: pretty; }
+.acciones { display: flex; align-items: center; gap: var(--e-4); margin-top: var(--e-3); }
+.error { color: var(--aviso); }
+:host([data-estilo='cianotipia']) .error { color: #7a3b00; }
+
+.boton { min-height: 44px; padding: 0 var(--e-4); background: var(--toque); color: inherit; border: 1px solid color-mix(in srgb, currentColor 55%, transparent); border-radius: 10px; cursor: pointer; transition: background-color var(--rapido), border-color var(--rapido); }
+.boton:hover:not(:disabled) { background: color-mix(in srgb, currentColor 14%, transparent); border-color: currentColor; }
+.enlace { min-height: 44px; padding: 0; background: none; border: 0; color: var(--texto-suave); cursor: pointer; text-decoration: underline 1px; text-underline-offset: 4px; }
+.enlace:hover { color: var(--texto); }
+
+/* Abajo a la derecha: la hora y el rumbo. La pista de la hora pinta el cielo de ese día (dis-082). */
+.mando { grid-area: mando; align-self: end; display: flex; flex-direction: column; align-items: stretch; gap: var(--e-1); width: 340px; padding: 10px 14px 12px; }
+.hora { display: grid; grid-template-columns: auto 1fr 3.2em; align-items: center; gap: var(--e-3); color: var(--texto-suave); }
+.hora output { color: var(--texto); font-variant-numeric: tabular-nums; text-align: right; font-weight: 500; }
+input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; }
+input[type='range']::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: var(--pista, var(--toque)); box-shadow: inset 0 0 0 1px var(--vidrio-borde); }
+input[type='range']::-moz-range-track { height: 8px; border-radius: 99px; background: var(--pista, var(--toque)); box-shadow: inset 0 0 0 1px var(--vidrio-borde); }
+input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -7px; border-radius: 50%; background: #f7f3ea; border: 3px solid rgb(var(--vidrio)); box-shadow: 0 0 0 1px var(--vidrio-borde), 0 2px 6px rgb(0 0 0 / 0.45); }
+input[type='range']::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #f7f3ea; border: 3px solid rgb(var(--vidrio)); box-shadow: 0 0 0 1px var(--vidrio-borde), 0 2px 6px rgb(0 0 0 / 0.45); }
+input[type='range']:focus-visible { outline: none; }
+input[type='range']:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--texto); outline-offset: 2px; }
+.rumbo { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); color: var(--texto-suave); }
+.rumbo span { flex: 1; text-align: center; color: var(--texto); }
+.rumbo button { display: grid; place-items: center; width: 40px; height: 40px; background: var(--toque); color: inherit; border: 1px solid var(--vidrio-borde); border-radius: 50%; cursor: pointer; transition: background-color var(--rapido), color var(--rapido); }
+.rumbo button:hover { color: var(--texto); background: color-mix(in srgb, currentColor 14%, transparent); }
+
+:is(button, input, a):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* Ficha de una figura: hoja fija a la derecha, el cielo sigue a la vista. */
+.figura { position: absolute; z-index: 2; top: 144px; right: 24px; width: 370px; max-height: calc(100% - 330px); overflow: auto; padding: var(--e-5); --vidrio-a: 0.86; }
+.figura h2 { font-size: var(--letra-5); padding-right: var(--e-6); font-weight: 500; }
+.traduccion { margin-top: var(--e-1); color: var(--texto-suave); font-size: var(--letra-4); }
+.detalle { color: var(--texto-suave); font-size: var(--letra-2); margin-top: var(--e-2); }
+.historia { margin-top: var(--e-4); line-height: 1.45; text-wrap: pretty; }
+.historia p + p { margin-top: var(--e-3); }
+.fuente { margin-top: var(--e-4); padding-top: var(--e-3); border-top: 1px solid var(--vidrio-borde); color: var(--texto-suave); font-size: var(--letra-2); }
+.cerrar { position: absolute; top: var(--e-3); right: var(--e-3); z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; background: none; border: 0; border-radius: 50%; color: var(--texto-suave); cursor: pointer; }
+.cerrar:hover { color: var(--texto); background: var(--toque); }
+dialog .cerrar, dialog .detalle, dialog .traduccion { color: var(--suave); }
+dialog .cerrar:hover { color: var(--tinta); background: var(--hoja-alta); }
+
+.mensaje { position: absolute; z-index: 4; left: 50%; top: 24px; transform: translateX(-50%); padding: var(--e-2) var(--e-4); border-radius: 99px; --vidrio-a: 0.9; animation: aparecer var(--medio) var(--curva); }
+@keyframes aparecer { from { opacity: 0; transform: translate(-50%, -6px); } }
+
+/* Paneles: hoja a la derecha, sobre el cielo. */
+dialog { position: fixed; inset: 0 0 0 auto; width: min(460px, 100%); height: 100%; max-width: 100%; max-height: 100%; margin: 0; padding: 0; background: rgb(var(--hoja-rgb) / 0.88); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); color: var(--tinta); border: 0; border-left: 1px solid rgb(255 255 255 / 0.1); box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.06); overflow: auto; overscroll-behavior: contain; }
+dialog.ancho { width: min(900px, 100%); }
+dialog.centro { inset: 0; margin: auto; width: min(540px, calc(100% - 32px)); height: fit-content; max-height: calc(100% - 32px); border: 1px solid rgb(255 255 255 / 0.12); border-radius: 20px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 24px 60px rgb(2 6 14 / 0.5); }
+dialog[open] { animation: entrar var(--medio) var(--curva); }
+dialog.centro[open] { animation-name: subirse; }
+@keyframes entrar { from { transform: translateX(24px); opacity: 0; } }
+@keyframes subirse { from { transform: translateY(12px); opacity: 0; } }
+dialog::backdrop { background: rgb(4 8 15 / 0.35); }
+/* El foco va al primer botón del panel; el marco del diálogo no necesita su propio contorno. */
+dialog:focus-visible { outline: none; }
+dialog.centro .hoja { padding-bottom: var(--e-6); }
+.hoja { position: relative; padding: var(--e-6) var(--e-6) var(--e-7); overflow-wrap: break-word; }
+.hoja > .cerrar { position: absolute; }
+.hoja h2 { font-size: var(--letra-5); padding-right: var(--e-6); }
+.hoja h3 { margin-top: var(--e-5); font-size: var(--letra-3); font-weight: 500; }
+.hoja p { margin-top: var(--e-2); }
+.hoja .boton { color: var(--tinta); }
+.hoja .principal.boton, .hoja > .boton.principal { margin-top: var(--e-5); width: 100%; background: var(--tinta); color: rgb(var(--hoja-rgb)); border-color: var(--tinta); font-weight: 500; }
+.hoja .enlace { color: var(--suave); }
+.hoja .enlace:hover { color: var(--tinta); }
+.nota { color: var(--tenue); font-size: var(--letra-2); }
+.hoja .aviso { color: var(--aviso); }
+.sobre .lugar { color: var(--suave); }
+.figuras { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--e-2); margin-top: var(--e-3); }
+.resultado { display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 44px; padding: var(--e-2) var(--e-3); background: rgb(255 255 255 / 0.05); color: var(--tinta); border: 1px solid rgb(255 255 255 / 0.06); border-radius: 10px; text-align: left; cursor: pointer; }
+.resultado:hover { border-color: var(--borde); }
+.resultado .detalle { margin-top: 0; font-size: var(--letra-1); }
+.olvidadas { margin-top: var(--e-2); columns: 2; }
+.olvidadas li { margin-bottom: var(--e-1); }
+.bienvenida .opciones { display: grid; gap: var(--e-2); margin-top: var(--e-5); }
+.bienvenida .boton { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 60px; text-align: left; }
+.bienvenida .boton .detalle { margin-top: 0; font-size: var(--letra-2); }
+.bienvenida .boton.principal .detalle { color: rgb(var(--hoja-rgb)); opacity: 0.85; }
+.bienvenida .boton.principal { margin-top: 0; }
+.bienvenida .enlace { margin-top: var(--e-3); color: var(--suave); }
+
+@media (max-width: 899px) {
+  .capa {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto auto auto;
+    grid-template-areas: 'cabeza' 'estilos' '.' 'ficha' 'mando' 'herramientas';
+    gap: 8px; padding: 10px 10px max(10px, env(safe-area-inset-bottom));
+  }
+  .cabeza { justify-self: stretch; max-width: none; padding: 12px 14px 10px; border-radius: 14px; }
+  h1 { font-size: 21px; }
+  .cuando { margin-top: 2px; font-size: var(--letra-2); }
+  .de-dia { margin-top: 2px; font-size: var(--letra-1); }
+  .estilos { justify-self: stretch; }
+  .opcion { padding: 0 4px; gap: 6px; font-size: var(--letra-2); }
+  .ficha { justify-self: stretch; max-width: none; padding: 12px 14px; border-radius: 14px; }
+  .ficha .aviso, .ficha .eyebrow { display: none; }
+  .ficha h2 { margin-top: 0; }
+  .opcion { min-height: 36px; }
+  .rumbo button { width: 36px; height: 36px; }
+  h2 { font-size: 22px; }
+  .acciones { margin-top: var(--e-2); justify-content: space-between; }
+  .acciones .boton { flex: 1; }
+  .mando { width: auto; gap: 0; padding: 4px 12px 8px; border-radius: 14px; }
+  .herramientas { justify-self: stretch; display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 14px; }
+  .herramientas button { flex-direction: column; justify-content: center; gap: 3px; min-height: 52px; padding: 4px 2px; font-size: 12px; white-space: normal; text-align: center; line-height: 1.15; }
+  .figura { position: fixed; inset: auto 0 0 0; top: auto; width: auto; max-height: 62vh; z-index: 3; border-radius: 20px 20px 0 0; border-width: 1px 0 0; padding-bottom: var(--e-6); --vidrio-a: 0.92; }
+  dialog, dialog.ancho { width: 100%; border-left: 0; }
+  .hoja { padding: var(--e-5) var(--e-4) var(--e-7); }
+  .olvidadas { columns: 1; }
+  /* En tableta las tarjetas no se estiran de más. */
+  .capa > .vidrio { width: 100%; max-width: 560px; justify-self: center; }
+}
+@media (max-width: 400px) {
+  .muestra { display: none; }
+}
+
+.referencias { margin: 0; padding-left: 2.6em; display: grid; gap: var(--e-1); font-size: var(--letra-1); color: var(--suave); }
+.referencias li { overflow-wrap: anywhere; }
+.referencias li::marker { content: '[' counter(list-item) ']  '; color: var(--tenue); }
+.referencias a { color: inherit; }
+
+/* Teléfonos bajitos: se compacta todo para que quede cielo a la vista. */
+@media (max-width: 899px) and (max-height: 700px) {
+  .capa { gap: 6px; padding-top: 6px; }
+  .cabeza { padding: 8px 12px; }
+  h1 { font-size: 18px; }
+  .cuando { flex-direction: row; flex-wrap: wrap; column-gap: 8px; font-size: var(--letra-1); }
+  .de-dia { display: none; }
+  .opcion { min-height: 32px; font-size: var(--letra-1); }
+  .ficha { padding: 8px 12px; }
+  .ficha .lugar { display: none; }
+  .ficha h2 { font-size: 19px; }
+  .acciones { margin-top: 4px; }
+  .acciones .boton, .acciones .enlace { min-height: 36px; }
+  .mando { padding: 0 10px 4px; }
+  input[type='range'] { height: 36px; }
+  .herramientas button { min-height: 40px; }
+  .herramientas button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }

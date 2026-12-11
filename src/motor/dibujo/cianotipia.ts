@@ -1,6 +1,6 @@
 /** B. Cianotipia: papel sensible que se pone azul de Prusia donde le da el sol y queda blanco donde algo lo tapó. */
 import { RAD } from '../coordenadas';
-import { cadaEstrella, claveVista, crearLienzo, dibujarLuna, Escena, Estilo, Lienzo, pintarBoveda, Pto, radioEstrella, recordar, recortarTrazo, rodearSueltas, RGB, seguir, sorteo } from './base';
+import { cadaEstrella, claveVista, crearLienzo, pasoRapido, dibujarLuna, Escena, Estilo, Lienzo, pintarBoveda, Pto, radioEstrella, recordar, recortarTrazo, rodearSueltas, RGB, seguir, sorteo } from './base';
 
 const PAPEL: RGB = [226, 233, 232];
 const guardado = recordar<HTMLCanvasElement>();
@@ -48,10 +48,10 @@ function fibras(ancho: number, alto: number): HTMLCanvasElement {
 const textura = (e: Escena): HTMLCanvasElement => papel(`${e.ancho}x${e.alto}`, () => fibras(e.ancho, e.alto));
 
 /** El baño se da a brocha: las cerdas se pasan de la orilla y dejan rayas sueltas sobre el papel. */
-function brochazos(e: Escena): void {
+function brochazos(e: Escena, cerdas: number): void {
   const { ctx } = e, azar = sorteo(88), az = e.p.camara.acimut;
   ctx.lineCap = 'round';
-  for (let i = 0; i < 1300; i++) {
+  for (let i = 0; i < cerdas; i++) {
     // Cada cerda corre a lo largo del horizonte, unas décimas de grado por debajo.
     const desde = az - 100 + azar() * 200, largo = 1.5 + azar() * 9, baja = azar() ** 4 * 2.6 - 0.15;
     ctx.beginPath();
@@ -86,7 +86,7 @@ export const cianotipia: Estilo = {
     const img = guardado(claveVista(e), () =>
       pintarBoveda(e, 5, (v, via, d, i) => {
         // Azul de Prusia. La Vía Láctea tapó un poco de sol y quedó más clara; cerca del horizonte el baño es más delgado.
-        const alto = Math.max(0, v[2]), luz = via ** 0.8 * 0.42 + (1 - alto) ** 4 * 0.2;
+        const alto = Math.max(0, v[2]), luz = via() ** 0.8 * 0.42 + (1 - alto) ** 4 * 0.2;
         d[i] = 14 + luz * 128;
         d[i + 1] = 47 + luz * 140;
         d[i + 2] = 96 + luz * 122;
@@ -94,7 +94,8 @@ export const cianotipia: Estilo = {
       }),
     );
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, -2.5, -2.5, img.width * 5, img.height * 5);
+    const k = e.rapido ? pasoRapido(e) : 5;
+    ctx.drawImage(img, -k / 2, -k / 2, img.width * k, img.height * k);
   },
 
   figura(e, v) {
@@ -114,8 +115,14 @@ export const cianotipia: Estilo = {
   estrellas(e) {
     const { ctx } = e, escala = e.p.camara.escala;
     ctx.fillStyle = '#f7faf8';
-    cadaEstrella(e, 6.5, (x, y, mag) => {
+    cadaEstrella(e, e.rapido ? 5 : 6.5, (x, y, mag) => {
       ctx.globalAlpha = Math.min(1, 1.25 - mag * 0.125);
+      if (e.rapido && mag > 3.5) {
+        // Mientras se arrastra, las tenues son un cuadrito: un arco por estrella cuesta mucho más.
+        const r = radioEstrella(mag, escala) * 1.3;
+        ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        return;
+      }
       ctx.beginPath();
       ctx.arc(x, y, radioEstrella(mag, escala) * 1.3, 0, 2 * Math.PI);
       ctx.fill();
@@ -152,7 +159,9 @@ export const cianotipia: Estilo = {
     ctx.stroke(orilla);
     ctx.fillStyle = `rgb(${PAPEL.join()})`;
     ctx.fill(orilla);
-    brochazos(e);
+    // Mientras se arrastra: sin las cerdas sueltas ni la textura del papel encima.
+    if (e.rapido) return;
+    brochazos(e, 1300);
     ctx.save();
     ctx.globalCompositeOperation = 'overlay';
     ctx.drawImage(textura(e), 0, 0);

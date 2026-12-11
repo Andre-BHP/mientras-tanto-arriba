@@ -13,7 +13,9 @@ import shutil
 import sys
 from pathlib import Path
 
-from leer_po import leer_po
+import unicodedata
+
+from leer_po import leer_po, leer_po_comentado
 
 COMMIT = "0cdd458e6bfdef492f856aa3bc01346ccc8c253f"
 AQUI = Path(__file__).parent
@@ -101,6 +103,72 @@ def seccion(md, *titulos):
     return m[1].strip() if m else ""
 
 
+def plano(s):
+    s = re.sub(r"[*_`\[\]]", "", s)
+    return "".join(c for c in unicodedata.normalize("NFD", s.lower()) if unicodedata.category(c) != "Mn").strip()
+
+
+def junto(t):
+    return re.sub(r"\s+", " ", re.sub(r"</?notr>", "", t)).strip()
+
+
+def texto_plano(md):
+    """Markdown o HTML de Stellarium -> párrafos de texto. Quita imágenes, etiquetas y marcas de énfasis."""
+    t = re.sub(r"<notr>|</notr>", "", md)
+    t = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", t)
+    t = re.sub(r"<img[^>]*>", "", t, flags=re.I)
+    t = re.sub(r"<br\s*/?>|</p>|</tr>|</li>", "\n", t, flags=re.I)
+    t = re.sub(r"</td>\s*<td[^>]*>", " ", t, flags=re.I)
+    t = re.sub(r"<[^>]+>", "", t)
+    t = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", t)
+    t = re.sub(r"\[#(\d+)\]", r"[\1]", t)  # la cita queda con el número de la lista de referencias
+    t = re.sub(r"(?<![\w*])[*_]{1,2}([^*_\n]+?)[*_]{1,2}(?![\w*])", r"\1", t)
+    renglones = []
+    for r in t.split("\n"):
+        r = r.strip()
+        if re.fullmatch(r"\|?[\s:|-]+\|?", r) and "-" in r:
+            continue
+        if r.startswith("|"):
+            r = " · ".join(x.strip() for x in r.strip("|").split("|") if x.strip())
+        r = re.sub(r"^#+\s*", "", r)
+        renglones.append(r)
+    t = "\n".join(renglones)
+    return re.sub(r"\n{3,}", "\n\n", html.unescape(t)).strip()
+
+
+def subsecciones(md):
+    """[(título plano, título tal cual, cuerpo)] de cada encabezado de nivel 3 a 6."""
+    salida = []
+    for m in re.finditer(r"^(#{3,6})\s+(.+?)\s*$", md, re.M):
+        sig = re.search(r"^#{1,%d}\s" % len(m[1]), md[m.end():], re.M)
+        salida.append((plano(m[2]), m[2].strip(), md[m.end(): m.end() + sig.start() if sig else len(md)].strip()))
+    return salida
+
+
+def sin_anuncio(texto):
+    """Quita el último párrafo si solo anuncia lo que sigue en la fuente («A continuación se describen…:»); aquí no sigue nada."""
+    partes = texto.split("\n\n")
+    while len(partes) > 1 and partes[-1].rstrip().endswith(":"):
+        partes.pop()
+    return "\n\n".join(partes)
+
+
+def historia(md, titulo_cultura, constelacion, por_nota, por_texto):
+    """Texto de la constelación en description.md, y su traducción de Stellarium si la hay. None si la fuente no trae."""
+    cn = constelacion["common_name"]
+    nombres = [plano(x) for x in (cn.get("english", ""), cn.get("native", "")) if x]
+    for t, titulo, cuerpo in subsecciones(md):
+        if cuerpo and any(t == n or t.startswith(n + " ") or t.startswith(n + "(") for n in nombres):
+            es = por_nota.get((titulo_cultura, titulo)) or por_texto.get(junto(cuerpo))
+            if not es:
+                bloques = [b for b in re.split(r"\n\s*\n", cuerpo) if b.strip()]
+                if bloques and all(junto(b) in por_texto for b in bloques):
+                    es = "\n\n".join(por_texto[junto(b)] for b in bloques)
+            texto = sin_anuncio(texto_plano(es or cuerpo))
+            return {"texto": texto, "idioma": "es" if es else "en"} if texto else None
+    return None
+
+
 def redondear(x):
     return [redondear(i) for i in x] if isinstance(x, list) else round(x, 3)
 
@@ -111,6 +179,12 @@ def main(ent, sal):
     for (contexto, original), es in leer_po(ent / "stellarium/po/stellarium-skycultures/es.po").items():
         if contexto != "abbreviation" and (contexto == "" or original not in traduccion):
             traduccion[original] = es
+    por_nota, por_texto = {}, {}
+    for nota, original, es in leer_po_comentado(ent / "stellarium/po/stellarium-skycultures-descriptions/es.po"):
+        m = re.match(r"Description of (.+?) constellation (.+)$", nota)
+        if m:
+            por_nota[(m[1], m[2])] = es
+        por_texto[junto(original)] = es
     correcciones = json.load(open(AQUI / "correcciones_es.json", encoding="utf8"))
     if sal.exists():
         shutil.rmtree(sal)
@@ -131,6 +205,9 @@ def main(ent, sal):
             constelaciones = propia.pop("constellations")
             ficha.update({k: propia[k] for k in ("fuente", "cuando", "nota", "sin_lugar") if k in propia})
             ficha["licencia"] = {"nombre": propia["licencia"], "modificable": True}
+            for c in constelaciones:
+                if isinstance(c.get("historia"), str):
+                    c["historia"] = {"texto": c["historia"], "idioma": "es"}
             ficha["constelaciones"] = constelaciones
         else:
             md = (sc / id_ / "description.md").read_text(encoding="utf8")
@@ -147,7 +224,7 @@ def main(ent, sal):
                 ficha["original"] = f"nd/{id_}"
             else:
                 propias, comunes = correcciones.get(id_, {}), correcciones["china y vecinas"] if id_ in VECINAS_DE_CHINA else {}
-                salida = []
+                salida, titulo = [], re.match(r"#\s*(.+)", md)[1].strip()
                 for c in constelaciones:
                     n = {"id": c["id"], "lines": c["lines"], "common_name": c["common_name"]}
                     ingles = c["common_name"].get("english", "")
@@ -160,11 +237,17 @@ def main(ent, sal):
                         n["debate"] = True
                     if not ingles and not c["common_name"].get("native"):
                         n["orientacion"] = True
+                    h = historia(md, titulo, c, por_nota, por_texto)
+                    if h:
+                        n["historia"] = h
                     salida.append(n)
                 ficha["cambios"] = "Se quitaron las ilustraciones y se agregaron los nombres en español (traducción de Stellarium, revisada)."
                 ficha["constelaciones"] = salida
                 ficha["referencias"] = html.unescape(seccion(md, "References"))
-                ficha["descripcion"] = html.unescape(md)
+                intro = seccion(md, "Introduction")
+                es = por_texto.get(junto(intro)) if intro else None
+                if intro:
+                    ficha["introduccion"] = {"texto": texto_plano(es or intro), "idioma": "es" if es else "en"}
                 if (sc / id_ / "territory.geojson").exists():
                     t = json.load(open(sc / id_ / "territory.geojson", encoding="utf8"))
                     ficha["territorio"] = [
@@ -174,7 +257,7 @@ def main(ent, sal):
                     ]
         total += len(constelaciones)
         (sal / f"{id_}.json").write_text(json.dumps(ficha, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
-        indice.append({k: ficha[k] for k in ("id", "nombre", "lugar", "continente", "mexico")} | {"constelaciones": len(constelaciones)})
+        indice.append({k: ficha[k] for k in ("id", "nombre", "lugar", "continente", "mexico", "autores", "fuente", "licencia")} | {"constelaciones": len(constelaciones)})
 
     (sal / "indice.json").write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding="utf8")
     print(len(indice), "culturas,", total, "constelaciones; sin traducción:", sin_traduccion)

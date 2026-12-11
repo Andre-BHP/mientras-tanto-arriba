@@ -4,7 +4,26 @@ Pones un momento y un lugar, y sale el cielo exacto de entonces, contado por 41 
 
 Son 41, no todas: faltan, entre otras, la purépecha, la wixárika, la zapoteca, la mixteca y la inca, porque no se hallaron datos con estrellas identificadas.
 
-**Estado:** etapa 1 de 2. Están el motor, los datos y tres estilos visuales. Falta elegir uno para seguir con la ciudad, la fecha, el mapa, el giro y la lámina.
+**Estado:** etapa 2 de 2. Sirve en computadora y en teléfono.
+
+## Qué hace
+
+- **Desde cualquier lugar.** Al entrar pregunta desde dónde miras. Hay tres formas:
+  - Ubicación aproximada: la ciudad más cercana.
+  - Ubicación exacta: tus coordenadas.
+  - Buscar entre 162 mil ciudades, en español, o escribir coordenadas como `20.67, -103.35` o `20°40' N 103°21' O`.
+
+  La ubicación no sale del navegador. Si el punto queda a más de 300 km de cualquier ciudad, por ejemplo en altamar, usa la hora solar de esa longitud y lo avisa.
+- **Fecha y hora** de 1900 a 2100, con el horario de verano de cada lugar. La pista de la hora se pinta con el color del cielo de ese día: se ve dónde amanece y dónde anochece.
+- **Girar** con las flechas, arrastrando o con el teclado.
+- **41 culturas** en un mapa (Natural Earth) y en una lista por región. Al cambiar de cultura, las líneas de la anterior se borran en 0.35 s y las nuevas se trazan en 1.25 s; con «reducir movimiento» aparecen de golpe.
+- **Cada figura** abre su historia con su fuente. Cada cultura trae sus autores, licencia y referencias numeradas.
+- **Tres estilos** a la vista, en la píldora de arriba: Noche real, Cianotipia y Papel perforado. El estilo elegido va en el enlace.
+- **Lámina PNG** de 2400×3000 con el lugar, la fecha y los créditos al pie.
+- **Copiar enlace:** todo queda después del `#` (cultura, fecha, hora, lugar, rumbo y estilo), así que el servidor nunca lo ve.
+- **Créditos** dentro de la página.
+
+Las tarjetas son de vidrio esmerilado (`backdrop-filter`). De día el vidrio se vuelve más opaco para que el texto se siga leyendo. En pantallas de menos de 900 px las tarjetas se apilan; en teléfonos bajitos se compactan.
 
 ## Abrirla
 
@@ -13,7 +32,11 @@ npm install
 npm start
 ```
 
-Se abre en `http://localhost:4200`. Para ir directo a una vista: `#estilo=noche&cultura=maya&hora=21:00`. Los estilos son `noche`, `cianotipia` y `papel`; las culturas, los nombres de archivo de `public/datos/culturas/`.
+Se abre en `http://localhost:4200`. Para ir directo a una vista:
+
+`#cultura=maya&fecha=2026-02-14&hora=21:00&lugar=Guadalajara&lat=20.677&lon=-103.347&zona=America/Mexico_City&mira=180&estilo=papel`
+
+Los estilos son `noche`, `cianotipia` y `papel`. Las culturas son los nombres de archivo de `public/datos/culturas/`. `mira` es el rumbo en grados: 0 es el norte y 180 el sur.
 
 Con la página abierta no se llama a ningún otro servidor: estrellas, culturas y letras van incluidas.
 
@@ -27,7 +50,7 @@ Con la página abierta no se llama a ningún otro servidor: estrellas, culturas 
 | `public/datos/` | Estrellas, Vía Láctea, planetas y un archivo por cultura, cada uno con sus autores, fuente y licencia adentro. |
 | `datos/propias/` | Las cuatro culturas hechas para este proyecto: huave, kumiai, rarámuri y tepehuana. |
 | `herramientas/` | Los programas de Python que prepararon los datos, las letras y la referencia de Skyfield. |
-| `capturas/` | Las 9 vistas de los tres estilos. En `rondas/`, el antes y después de las dos rondas de corrección. |
+| `capturas/` | Los tres estilos en computadora y teléfono, los paneles, una vista de día y una lámina. En `rondas/`, el antes y después de cada ronda de corrección: `e1-*` de la etapa 1 y `e2-*` de la etapa 2. |
 
 ## Comprobación
 
@@ -45,11 +68,31 @@ Compara 10 estrellas, el Sol, la Luna y los cinco planetas contra Skyfield (efem
 
 Skyfield solo sirve para comprobar; no forma parte de la página.
 
+Las pruebas de la etapa 2 (`pruebas/etapa2.spec.ts`) revisan:
+- Ciudades y zonas horarias.
+- La búsqueda en español.
+- Las coordenadas escritas: 8 formas válidas y 5 inválidas.
+- Que el enlace vaya y vuelva sin perder datos.
+- El horario de verano en México y Tijuana.
+- Que los textos no tengan restos de marcas ni huecos de citas.
+- Que más del 90 % de las 596 historias estén en español.
+
+En total son 166 pruebas.
+
+Además se comprobó en Edge, con la página abierta:
+- **Las 41 culturas** abren sin errores.
+- **Ninguna petición** sale a otro dominio.
+- **Sin scroll horizontal** a 390 px.
+- **Sin textos encimados** en 10 tamaños de pantalla, de 320×568 a 1920×1080.
+- **Contraste AA** en los tres estilos, de noche, de día y al atardecer.
+- **Rapidez:** con el procesador 4 veces más lento, mover la hora o girar tarda de 11 a 18 ms por cuadro (mediana) en los tres estilos; la meta era menos de 33 ms.
+
 **Límites conocidos**
 - Las estrellas no llevan movimiento propio. La diferencia mayor es de Alfa Centauri en 1950.
 - Las alturas van sin refracción del aire.
 - Dos figuras de Stellarium vienen sin estrellas y no se dibujan: 天田(牛宿), de la japonesa, y «Doce estados», de la coreana.
 - Las descripciones largas de las culturas siguen en inglés.
+- Mientras se arrastra, Cianotipia y Papel perforado se dibujan sin textura ni sombras para no trabarse. Al soltar vuelven completos.
 
 ## Herramientas y créditos
 
@@ -115,6 +158,12 @@ Cada archivo conserva su licencia original, no la del proyecto. A las de Stellar
 - Fred Espenak y Jean Meeus: diferencia entre la hora civil y la de los astros.
 - [Skyfield](https://rhodesmill.org/skyfield/), de Brandon Rhodes, con DE421 del JPL: comprobación.
 
+### Lugares y mapa
+
+- [GeoNames](https://www.geonames.org/): 162 mil ciudades de más de mil habitantes, sus nombres en español y su zona horaria. CC BY 4.0, texto en `public/datos/LICENCIA-geonames.txt`.
+- [Natural Earth](https://www.naturalearthdata.com/), escala 1:50m: costas y fronteras del mapa de culturas. Dominio público.
+- Las zonas horarias y el horario de verano los calcula el navegador (`Intl`), sin otro servidor.
+
 ### Letras
 
 [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans), de Juan Pablo del Peral (Huerta Tipográfica), y Noto Sans, Noto Serif Tibetan y Noto Naskh Arabic, de Google. Recortadas a los signos que se usan. Todas con licencia OFL, incluida en `public/fuentes/`.
@@ -122,6 +171,6 @@ Cada archivo conserva su licencia original, no la del proyecto. A las de Stellar
 ### Ideas y herramientas
 
 - [Angular](https://angular.dev), para la página.
-- La baraja de ideas de Uatu y Gambit, de André: cartas dis-019, dis-023, dis-110 y dis-126.
+- La baraja de ideas de Uatu y Gambit, de André: cartas dis-019, dis-023, dis-110 y dis-126; en la etapa 2, dis-009 y dis-041 (vidrio), dis-065 (interfaz flotante), dis-077 (píldora deslizante), dis-082 (deslizador ilustrado), dis-093 (barra de vidrio) y dis-140 («Copiado»).
 - [RemLam (@RemiH06)](https://github.com/RemiH06), de Bakery y Doll.
 - Claude, de Anthropic, en el código.

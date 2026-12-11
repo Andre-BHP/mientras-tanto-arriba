@@ -5,6 +5,13 @@
   "lugar": "Centro de México",
   "continente": "América",
   "mexico": true,
+  "autores": "Enrique Gómez Candelario",
+  "fuente": "Stellarium, skycultures/aztec, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/aztec",
+  "licencia": {
+   "nombre": "GNU GPL v2.0",
+   "url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+   "modificable": true
+  },
   "constelaciones": 5
  },
  {
@@ -13,6 +20,13 @@
   "lugar": "Sureste de México y Centroamérica",
   "continente": "América",
   "mexico": true,
+  "autores": "Eduardo Rodas-Quito y Javier Mejuto, Universidad Nacional Autónoma de Honduras",
+  "fuente": "Stellarium, skycultures/maya, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/maya",
+  "licencia": {
+   "nombre": "CC BY-NC-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 14
  },
  {
@@ -21,6 +35,13 @@
   "lugar": "Costa de Sonora, México",
   "continente": "América",
   "mexico": true,
+  "autores": "Raúl Pérez-Enríquez",
+  "fuente": "Stellarium, skycultures/seri, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/seri",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 15
  },
  {
@@ -29,6 +50,13 @@
   "lugar": "Alto Amazonas",
   "continente": "América",
   "mexico": false,
+  "autores": "Priscila Faulhaber, con Fernando Vieira, Walmir Thomazi Cardoso y Youssif Ghantous Filho",
+  "fuente": "Stellarium, skycultures/tikuna, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/tikuna",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 4
  },
  {
@@ -37,6 +65,13 @@
   "lugar": "Noroeste de la Amazonia",
   "continente": "América",
   "mexico": false,
+  "autores": "Walmir Thomazi Cardoso, con Antonio Gumercindo Taques dos Santos y Youssif Ghantous Filho",
+  "fuente": "Stellarium, skycultures/tukano, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/tukano",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 11
  },
  {
@@ -45,6 +80,13 @@
   "lugar": "Brasil",
   "continente": "América",
   "mexico": false,
+  "autores": "Paulo Marcelo Pontes",
+  "fuente": "Stellarium, skycultures/tupi, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/tupi",
+  "licencia": {
+   "nombre": "GNU GPL v2.0",
+   "url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+   "modificable": true
+  },
   "constelaciones": 7
  },
  {
@@ -53,6 +95,13 @@
   "lugar": "Imbabura, Ecuador",
   "continente": "América",
   "mexico": false,
+  "autores": "Clan Quinatoa; Andrés Alejandro Ayala Quinatoa y Servio Jr. Paladines",
+  "fuente": "Stellarium, skycultures/northern_andes, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/northern_andes",
+  "licencia": {
+   "nombre": "GNU GPL v2.0",
+   "url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+   "modificable": true
+  },
   "constelaciones": 5
  },
  {
@@ -61,6 +110,13 @@
   "lugar": "Suroeste de Estados Unidos",
   "continente": "América",
   "mexico": false,
+  "autores": "Karrie Berglund, Digitalis Education Solutions",
+  "fuente": "Stellarium, skycultures/navajo, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/navajo",
+  "licencia": {
+   "nombre": "GNU GPL v2.0",
+   "url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+   "modificable": true
+  },
   "constelaciones": 8
  },
  {
@@ -69,6 +125,13 @@
   "lugar": "Grandes Lagos, Norteamérica",
   "continente": "América",
   "mexico": false,
+  "autores": "Proyecto Neshnabé Nengosêk Kenomagéwen: Blaire Morseau, Aaron Martin, Michael Zimmerman Jr., Bmejwen Kyle Malott, DeJonay Morseau y John Foerch",
+  "fuente": "Stellarium, skycultures/potawatomi, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/potawatomi",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 18
  },
  {
@@ -77,6 +140,13 @@
   "lugar": "Ártico de Norteamérica",
   "continente": "América",
   "mexico": false,
+  "autores": "Karrie Berglund, Digitalis Education Solutions",
+  "fuente": "Stellarium, skycultures/inuit, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/inuit",
+  "licencia": {
+   "nombre": "GNU GPL v2.0",
+   "url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+   "modificable": true
+  },
   "constelaciones": 14
  },
  {
@@ -85,6 +155,13 @@
   "lugar": "China",
   "continente": "Asia",
   "mexico": false,
+  "autores": "Karrie Berglund y Sun Shuwei",
+  "fuente": "Stellarium, skycultures/chinese, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/chinese",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 312
  },
  {
@@ -93,6 +170,13 @@
   "lugar": "Japón",
   "continente": "Asia",
   "mexico": false,
+  "autores": "Alexander Wolf y Lyu Haocheng",
+  "fuente": "Stellarium, skycultures/japanese, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/japanese",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 373
  },
  {
@@ -101,6 +185,13 @@
   "lugar": "Corea",
   "continente": "Asia",
   "mexico": false,
+  "autores": "Jeong Tae-Min y Lyu Haocheng",
+  "fuente": "Stellarium, skycultures/korean, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/korean",
+  "licencia": {
+   "nombre": "GNU GPL v2.0",
+   "url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+   "modificable": true
+  },
   "constelaciones": 312
  },
  {
@@ -109,6 +200,13 @@
   "lugar": "Mongolia",
   "continente": "Asia",
   "mexico": false,
+  "autores": "Anthony Lagain y Batiste Rousseau",
+  "fuente": "Stellarium, skycultures/mongolian, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/mongolian",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 4
  },
  {
@@ -117,6 +215,13 @@
   "lugar": "Tíbet",
   "continente": "Asia",
   "mexico": false,
+  "autores": "Georg Zotti y Lyu Haocheng",
+  "fuente": "Stellarium, skycultures/tibetan, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/tibetan",
+  "licencia": {
+   "nombre": "CC BY-SA, sin versión indicada",
+   "url": null,
+   "modificable": true
+  },
   "constelaciones": 18
  },
  {
@@ -125,6 +230,13 @@
   "lugar": "India",
   "continente": "Asia",
   "mexico": false,
+  "autores": "Tanmoy Saha y la comunidad sanskrit-coders, en especial Vishvas Vasuki",
+  "fuente": "Stellarium, skycultures/indian, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/indian",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 49
  },
  {
@@ -133,6 +245,13 @@
   "lugar": "Siberia",
   "continente": "Asia",
   "mexico": false,
+  "autores": "Alexander Wolf",
+  "fuente": "Stellarium, skycultures/russian_siberian, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/russian_siberian",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 3
  },
  {
@@ -141,6 +260,13 @@
   "lugar": "Mesopotamia",
   "continente": "Asia",
   "mexico": false,
+  "autores": "Susanne M. Hoffmann",
+  "fuente": "Stellarium, skycultures/babylonian_mulapin, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/babylonian_mulapin",
+  "licencia": {
+   "nombre": "CC BY-ND 4.0",
+   "url": "https://creativecommons.org/licenses/by-nd/4.0/",
+   "modificable": false
+  },
   "constelaciones": 58
  },
  {
@@ -149,6 +275,13 @@
   "lugar": "Mundo islámico medieval",
   "continente": "Asia",
   "mexico": false,
+  "autores": "Khalid Al-Ajaji",
+  "fuente": "Stellarium, skycultures/arabic_al-sufi, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/arabic_al-sufi",
+  "licencia": {
+   "nombre": "CC BY-ND 4.0",
+   "url": "https://creativecommons.org/licenses/by-nd/4.0/",
+   "modificable": false
+  },
   "constelaciones": 51
  },
  {
@@ -157,6 +290,13 @@
   "lugar": "Unión Astronómica Internacional",
   "continente": "Europa",
   "mexico": false,
+  "autores": "Equipo de Stellarium",
+  "fuente": "Stellarium, skycultures/modern, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/modern",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 88
  },
  {
@@ -165,6 +305,13 @@
   "lugar": "Escandinavia e Islandia",
   "continente": "Europa",
   "mexico": false,
+  "autores": "Jakob Eyermann, con Susanne M. Hoffmann y Sophie Marshall; varias figuras son de Jonas Persson",
+  "fuente": "Stellarium, skycultures/norse_edda, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/norse_edda",
+  "licencia": {
+   "nombre": "CC BY 4.0",
+   "url": "https://creativecommons.org/licenses/by/4.0/",
+   "modificable": true
+  },
   "constelaciones": 19
  },
  {
@@ -173,6 +320,13 @@
   "lugar": "Norte de Escandinavia",
   "continente": "Europa",
   "mexico": false,
+  "autores": "Jonas Persson",
+  "fuente": "Stellarium, skycultures/sami, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/sami",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 10
  },
  {
@@ -181,6 +335,13 @@
   "lugar": "Bielorrusia",
   "continente": "Europa",
   "mexico": false,
+  "autores": "Alexander Wolf y Johan Meuris, a partir de Tsimafei Avilin",
+  "fuente": "Stellarium, skycultures/belarusian, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/belarusian",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 20
  },
  {
@@ -189,6 +350,13 @@
   "lugar": "Rumania",
   "continente": "Europa",
   "mexico": false,
+  "autores": "Mircea Lite, Radu Lodina y Ovidiu Ignat, Planetario de Baia Mare",
+  "fuente": "Stellarium, skycultures/romanian, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/romanian",
+  "licencia": {
+   "nombre": "CC BY-SA 3.0",
+   "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "modificable": true
+  },
   "constelaciones": 39
  },
  {
@@ -197,6 +365,13 @@
   "lugar": "Macedonia del Norte",
   "continente": "Europa",
   "mexico": false,
+  "autores": "Vancho Stojkoski y Gjore Cenev",
+  "fuente": "Stellarium, skycultures/macedonian, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/macedonian",
+  "licencia": {
+   "nombre": "GNU GPL v2.0",
+   "url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+   "modificable": true
+  },
   "constelaciones": 19
  },
  {
@@ -205,6 +380,13 @@
   "lugar": "Cerdeña",
   "continente": "Europa",
   "mexico": false,
+  "autores": "Giuseppe Putzolu, con investigación de Tonino Bussu y Marco Puddu",
+  "fuente": "Stellarium, skycultures/sardinian, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/sardinian",
+  "licencia": {
+   "nombre": "GNU GPL v2.0",
+   "url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+   "modificable": true
+  },
   "constelaciones": 12
  },
  {
@@ -213,6 +395,13 @@
   "lugar": "Nueva Zelanda",
   "continente": "Oceanía",
   "mexico": false,
+  "autores": "Dan Smale",
+  "fuente": "Stellarium, skycultures/maori, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/maori",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 6
  },
  {
@@ -221,6 +410,13 @@
   "lugar": "Victoria, Australia",
   "continente": "Oceanía",
   "mexico": false,
+  "autores": "John Morieson y Alex Cherney",
+  "fuente": "Stellarium, skycultures/boorong, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/boorong",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 29
  },
  {
@@ -229,6 +425,13 @@
   "lugar": "Hawái",
   "continente": "Oceanía",
   "mexico": false,
+  "autores": "Nainoa Thompson, a partir de Mau Piailug; Darren Kamalu, Christopher Blake y alumnos de Kamehameha Schools Kapalama",
+  "fuente": "Stellarium, skycultures/hawaiian_starlines, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/hawaiian_starlines",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 13
  },
  {
@@ -237,6 +440,13 @@
   "lugar": "Samoa",
   "continente": "Oceanía",
   "mexico": false,
+  "autores": "Jake Fitisemanu",
+  "fuente": "Stellarium, skycultures/samoan, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/samoan",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 14
  },
  {
@@ -245,6 +455,13 @@
   "lugar": "Tonga",
   "continente": "Oceanía",
   "mexico": false,
+  "autores": "Dan Smale",
+  "fuente": "Stellarium, skycultures/tongan, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/tongan",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 11
  },
  {
@@ -253,6 +470,13 @@
   "lugar": "Tahití e islas de la Sociedad",
   "continente": "Oceanía",
   "mexico": false,
+  "autores": "Christine Briant, Libor Prokop, Regis Plichart y Thibaud Guillaud-Saumur, con Fa'afaite i te Ao Ma'ohi y Te Fare Hiroà no Vavau",
+  "fuente": "Stellarium, skycultures/ruanui_sky_tahiti_and_society_islands, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/ruanui_sky_tahiti_and_society_islands",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 19
  },
  {
@@ -261,6 +485,13 @@
   "lugar": "Isla Anuta, Islas Salomón",
   "continente": "Oceanía",
   "mexico": false,
+  "autores": "Dan Smale",
+  "fuente": "Stellarium, skycultures/anutan, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/anutan",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 11
  },
  {
@@ -269,6 +500,13 @@
   "lugar": "Isla Tanna, Vanuatu",
   "continente": "Oceanía",
   "mexico": false,
+  "autores": "Dominik M. Ramík, con mayores de la isla Tanna",
+  "fuente": "Stellarium, skycultures/vanuatu_netwar, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/vanuatu_netwar",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "modificable": true
+  },
   "constelaciones": 10
  },
  {
@@ -277,6 +515,13 @@
   "lugar": "Sudáfrica",
   "continente": "África",
   "mexico": false,
+  "autores": "Suki Lock, para el Observatorio Astronómico Sudafricano (SAAO), con información de Auke Slotegraaf y aportes de Themba Matomela, Thembela Mantungwa y Mdumiseni Nxumalo",
+  "fuente": "Stellarium, skycultures/zulu, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/zulu",
+  "licencia": {
+   "nombre": "CC BY-ND 4.0",
+   "url": "https://creativecommons.org/licenses/by-nd/4.0/",
+   "modificable": false
+  },
   "constelaciones": 5
  },
  {
@@ -285,6 +530,13 @@
   "lugar": "Sudáfrica",
   "continente": "África",
   "mexico": false,
+  "autores": "Suki Lock, para el Observatorio Astronómico Sudafricano (SAAO), con información de Auke Slotegraaf y aportes de Themba Matomela, Thembela Mantungwa y Mdumiseni Nxumalo",
+  "fuente": "Stellarium, skycultures/xhosa, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/xhosa",
+  "licencia": {
+   "nombre": "CC BY-ND 4.0",
+   "url": "https://creativecommons.org/licenses/by-nd/4.0/",
+   "modificable": false
+  },
   "constelaciones": 5
  },
  {
@@ -293,6 +545,13 @@
   "lugar": "Sur de África",
   "continente": "África",
   "mexico": false,
+  "autores": "Suki Lock, para el Observatorio Astronómico Sudafricano (SAAO), con información de Auke Slotegraaf y aportes de Themba Matomela, Thembela Mantungwa y Mdumiseni Nxumalo",
+  "fuente": "Stellarium, skycultures/khoi-san, commit 0cdd458. https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures/khoi-san",
+  "licencia": {
+   "nombre": "CC BY-ND 4.0",
+   "url": "https://creativecommons.org/licenses/by-nd/4.0/",
+   "modificable": false
+  },
   "constelaciones": 6
  },
  {
@@ -301,6 +560,12 @@
   "lugar": "San Mateo del Mar, Oaxaca, México",
   "continente": "América",
   "mexico": true,
+  "autores": "Alessandro Lupo, con la gente de San Mateo del Mar",
+  "fuente": "Alessandro Lupo, «Conoscenze astronomiche e concezioni cosmologiche dei Huave di San Mateo del Mar (Oaxaca, Messico)», p. 280 y figura 3, p. 282. https://rosa.uniroma1.it/rosa03/uomo/article/download/15958/15356/30935",
+  "licencia": {
+   "nombre": "Datos con su cita. El artículo tiene derechos y no se incluye.",
+   "modificable": true
+  },
   "constelaciones": 17
  },
  {
@@ -309,6 +574,12 @@
   "lugar": "Baja California y California",
   "continente": "América",
   "mexico": true,
+  "autores": "Michael Connolly",
+  "fuente": "Michael Connolly, Maay Uuyow: Kumeyaay Cosmology, Shuluk, 2016, p. 43, citado en Wikipedia, «Kumeyaay astronomy».",
+  "licencia": {
+   "nombre": "CC BY-SA 4.0 (lista tomada de Wikipedia)",
+   "modificable": true
+  },
   "constelaciones": 19
  },
  {
@@ -317,6 +588,12 @@
   "lugar": "Sierra de Chihuahua, México",
   "continente": "América",
   "mexico": true,
+  "autores": "Carl Lumholtz",
+  "fuente": "Carl Lumholtz, Unknown Mexico, vol. 1, 1902. Dominio público, Proyecto Gutenberg 16426. Apartado «Star Legend».",
+  "licencia": {
+   "nombre": "Dominio público",
+   "modificable": true
+  },
   "constelaciones": 1
  },
  {
@@ -325,6 +602,12 @@
   "lugar": "Chihuahua y Durango, México",
   "continente": "América",
   "mexico": true,
+  "autores": "Carl Lumholtz",
+  "fuente": "Carl Lumholtz, Unknown Mexico, vol. 1, 1902. Dominio público, Proyecto Gutenberg 16426. Capítulo XXIII.",
+  "licencia": {
+   "nombre": "Dominio público",
+   "modificable": true
+  },
   "constelaciones": 2
  }
 ]

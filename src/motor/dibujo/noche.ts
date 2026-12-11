@@ -1,5 +1,5 @@
 /** A. Noche real: el color de la bóveda sale de la altura del Sol. */
-import { cadaEstrella, claveVista, colorEstrella, crearLienzo, dibujarLuna, Escena, Estilo, Lienzo, mezclar, pintarBoveda, radioEstrella, recordar, recortarTrazo, rodearSueltas, rgb, RGB, seguir, sorteo } from './base';
+import { pasoRapido, cadaEstrella, claveVista, colorEstrella, crearLienzo, dibujarLuna, Escena, Estilo, Lienzo, mezclar, pintarBoveda, radioEstrella, recordar, recortarTrazo, rodearSueltas, rgb, RGB, seguir, sorteo } from './base';
 
 /** Altura del Sol y color arriba, a media altura, en el horizonte y en el horizonte del lado del Sol. */
 const HORAS: [number, RGB, RGB, RGB, RGB][] = [
@@ -45,6 +45,15 @@ function destello(bv: number): HTMLCanvasElement {
   return d;
 }
 
+const puntos = new Map<number, string>();
+/** Color sólido de una estrella tenue, por grupos de B-V. */
+function puntoColor(bv: number): string {
+  const clave = Math.round(bv * 4);
+  let c = puntos.get(clave);
+  if (!c) puntos.set(clave, (c = rgb(mezclar([255, 255, 255], colorEstrella(clave / 4), 0.45))));
+  return c;
+}
+
 /** Grano muy fino para que los degradados no hagan escalones. */
 function grano(ctx: Lienzo): CanvasPattern {
   const c = crearLienzo(128, 128), img = c.createImageData(128, 128), azar = sorteo(7);
@@ -71,21 +80,33 @@ export const noche: Estilo = {
       pintarBoveda(e, 5, (v, via, d, i) => {
         const alto = Math.max(0, v[2]), plano = Math.hypot(v[0], v[1]) || 1;
         const lado = Math.max(0, (v[0] * s[0] + v[1] * s[1]) / (plano * largo)) ** 2;
-        const orilla = mezclar(horizonte, haciaSol, lado);
-        const base = alto < 0.35 ? mezclar(orilla, medio, (alto / 0.35) ** 0.6) : mezclar(medio, cenit, ((alto - 0.35) / 0.65) ** 0.8);
+        // Orilla: del color del horizonte al del lado del Sol. Luego, hacia arriba, a media altura y al cenit.
+        const o0 = horizonte[0] + (haciaSol[0] - horizonte[0]) * lado, o1 = horizonte[1] + (haciaSol[1] - horizonte[1]) * lado, o2 = horizonte[2] + (haciaSol[2] - horizonte[2]) * lado;
+        let b0, b1, b2;
+        if (alto < 0.35) {
+          const t = (alto / 0.35) ** 0.6;
+          b0 = o0 + (medio[0] - o0) * t; b1 = o1 + (medio[1] - o1) * t; b2 = o2 + (medio[2] - o2) * t;
+        } else {
+          const t = ((alto - 0.35) / 0.65) ** 0.8;
+          b0 = medio[0] + (cenit[0] - medio[0]) * t; b1 = medio[1] + (cenit[1] - medio[1]) * t; b2 = medio[2] + (cenit[2] - medio[2]) * t;
+        }
         // La Vía Láctea solo aparece si está oscuro, y el aire del horizonte la apaga.
-        const luz = via ** 0.85 * oscuridad * Math.min(1, 0.25 + alto * 2);
-        d[i] = base[0] + luz * 112;
-        d[i + 1] = base[1] + luz * 110;
-        d[i + 2] = base[2] + luz * 104;
+        const luz = oscuridad > 0 ? via() ** 0.85 * oscuridad * Math.min(1, 0.25 + alto * 2) : 0;
+        d[i] = b0 + luz * 112;
+        d[i + 1] = b1 + luz * 110;
+        d[i + 2] = b2 + luz * 104;
         d[i + 3] = 255;
       }),
     );
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, -2.5, -2.5, img.width * 5, img.height * 5);
-    ctx.fillStyle = tramado('', () => grano(ctx));
-    ctx.fillRect(0, 0, e.ancho, e.alto);
+    ctx.imageSmoothingQuality = e.rapido ? 'low' : 'high';
+    const k = e.rapido ? pasoRapido(e) : 5;
+    ctx.drawImage(img, -k / 2, -k / 2, img.width * k, img.height * k);
+    // El grano solo evita escalones en el cuadro quieto; mientras se arrastra no se nota.
+    if (!e.rapido) {
+      ctx.fillStyle = tramado('', () => grano(ctx));
+      ctx.fillRect(0, 0, e.ancho, e.alto);
+    }
   },
 
   figura(e, v) {
@@ -108,9 +129,17 @@ export const noche: Estilo = {
 
   estrellas(e) {
     const { ctx } = e, luz = claridad(e.f.alturaSol), escala = e.p.camara.escala;
-    cadaEstrella(e, 6.5 - luz * 2, (x, y, mag, bv) => {
-      const r = radioEstrella(mag, escala), lado = r * 8.4;
-      ctx.globalAlpha = Math.min(1, 1.18 - mag * 0.12) * (1 - luz * 0.45);
+    // Mientras se arrastra: hasta magnitud 5, y las tenues como puntos sin destello.
+    cadaEstrella(e, Math.min(e.rapido ? 5 : 6.5, 6.5 - luz * 2), (x, y, mag, bv) => {
+      const r = radioEstrella(mag, escala), alfa = Math.min(1, 1.18 - mag * 0.12) * (1 - luz * 0.45);
+      if (e.rapido && mag > 3.5) {
+        ctx.globalAlpha = alfa;
+        ctx.fillStyle = puntoColor(bv);
+        ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+        return;
+      }
+      const lado = r * 8.4;
+      ctx.globalAlpha = alfa;
       ctx.drawImage(destello(bv), x - lado / 2, y - lado / 2, lado, lado);
     });
     ctx.globalAlpha = 1;
