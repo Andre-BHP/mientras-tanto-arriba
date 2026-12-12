@@ -609,5 +609,19 @@
    "modificable": true
   },
   "constelaciones": 2
+ },
+ {
+  "id": "mixteca",
+  "nombre": "Mixteca",
+  "lugar": "San Pedro Yosotato, Oaxaca, México",
+  "continente": "América",
+  "mexico": true,
+  "autores": "Esther Katz, con la gente de San Pedro Yosotato",
+  "fuente": "Esther Katz, «Astros, tiempo y ciclo de vida entre los mixtecos, Oaxaca, México», Revista Anthropológicas, año 21, 28(1): 105-133, 2017. Apartado «Las Pléyades (yukuu)», pp. 118-119. https://periodicos.ufpe.br/revistas/revistaanthropologicas/article/view/24006",
+  "licencia": {
+   "nombre": "Datos con su cita. El artículo tiene derechos y no se incluye.",
+   "modificable": true
+  },
+  "constelaciones": 1
  }
 ]

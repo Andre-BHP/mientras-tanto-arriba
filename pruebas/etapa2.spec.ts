@@ -137,7 +137,7 @@ describe('Historias', () => {
     }
   });
 
-  it('596 historias de Stellarium y propias, todas en español', () => {
+  it('597 historias de Stellarium y propias, todas en español', () => {
     let total = 0;
     for (const { id } of indice) {
       const f = JSON.parse(readFileSync(`public/datos/culturas/${id}.json`, 'utf8'));
@@ -150,6 +150,6 @@ describe('Historias', () => {
       }
     }
     // Las de las culturas CC BY-ND no cuentan: van intactas, en inglés, en public/datos/culturas/nd/.
-    expect(total).toBe(596);
+    expect(total).toBe(597);
   });
 });

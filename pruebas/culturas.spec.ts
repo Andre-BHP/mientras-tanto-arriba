@@ -13,10 +13,10 @@ const VACIAS_EN_STELLARIUM: Record<string, string[]> = {
 };
 const abrir = (r: string) => JSON.parse(readFileSync(`public/datos/culturas/${r}`, 'utf8'));
 
-describe('Las 41 culturas', () => {
-  it('son 41 y 7 están en México', () => {
-    expect(indice).toHaveLength(41);
-    expect(indice.filter((c) => c.mexico)).toHaveLength(7);
+describe('Las 42 culturas', () => {
+  it('son 42 y 8 están en México', () => {
+    expect(indice).toHaveLength(42);
+    expect(indice.filter((c) => c.mexico)).toHaveLength(8);
   });
 
   it.each(indice)('$nombre: todas sus estrellas existen y trae autores, fuente y licencia', ({ id, constelaciones }) => {

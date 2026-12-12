@@ -1,4 +1,4 @@
-"""Escribe las cuatro culturas propias en datos/propias/, con el mismo formato que Stellarium.
+"""Escribe las cinco culturas propias en datos/propias/, con el mismo formato que Stellarium.
 
 Uso: python escribir_propias.py CARPETA_DE_FUENTES
 Aquí se escriben las estrellas con su letra (por ejemplo «ε Ori») y el script busca su número Hipparcos.
@@ -178,7 +178,23 @@ tepehuana = {
     ],
 }
 
+KATZ = "Esther Katz, «Astros, tiempo y ciclo de vida entre los mixtecos, Oaxaca, México», Revista Anthropológicas, año 21, 28(1): 105-133, 2017."
+mixteca = {
+    "id": "mixteca",
+    "region": "Northern America",
+    "classification": ["ethnographic"],
+    "fuente": KATZ + " Apartado «Las Pléyades (yukuu)», pp. 118-119. https://periodicos.ufpe.br/revistas/revistaanthropologicas/article/view/24006",
+    "cuando": "Trabajo de campo de Katz en San Pedro Yosotato, sobre todo en 1983-1985 y 1995; publicado en 2017.",
+    "licencia": "Datos con su cita. El artículo tiene derechos y no se incluye.",
+    "nota": "Es la única figura con estrellas identificadas en el artículo. Katz también anota el nombre de Venus, tiuun kà’nú, «la estrella grande»; Venus es un planeta y la página lo dibuja aparte.",
+    "constellations": [
+        dict(con("CON mixteca 01", "yukuu", "Montón de estrellas", [], PLEYADES,
+                 nota="La fuente no da líneas: se ilumina el cúmulo."),
+             historia="En San Pedro Yosotato llaman a las Pléyades yukuu, que traducen como «montón de estrellas»; en español les dicen «las siete cabrillas». Dicen que la temporada de lluvias empieza cuando las Pléyades desaparecen del cielo al anochecer."),
+    ],
+}
+
 SAL.mkdir(parents=True, exist_ok=True)
-for c in (huave, kumiai, raramuri, tepehuana):
+for c in (huave, kumiai, raramuri, tepehuana, mixteca):
     (SAL / f"{c['id']}.json").write_text(json.dumps(c, ensure_ascii=False, indent=1), encoding="utf8")
     print(c["id"], len(c["constellations"]))

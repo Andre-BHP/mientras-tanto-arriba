@@ -1,0 +1,31 @@
+{
+ "id": "mixteca",
+ "region": "Northern America",
+ "classification": [
+  "ethnographic"
+ ],
+ "fuente": "Esther Katz, «Astros, tiempo y ciclo de vida entre los mixtecos, Oaxaca, México», Revista Anthropológicas, año 21, 28(1): 105-133, 2017. Apartado «Las Pléyades (yukuu)», pp. 118-119. https://periodicos.ufpe.br/revistas/revistaanthropologicas/article/view/24006",
+ "cuando": "Trabajo de campo de Katz en San Pedro Yosotato, sobre todo en 1983-1985 y 1995; publicado en 2017.",
+ "licencia": "Datos con su cita. El artículo tiene derechos y no se incluye.",
+ "nota": "Es la única figura con estrellas identificadas en el artículo. Katz también anota el nombre de Venus, tiuun kà’nú, «la estrella grande»; Venus es un planeta y la página lo dibuja aparte.",
+ "constellations": [
+  {
+   "id": "CON mixteca 01",
+   "lines": [],
+   "common_name": {
+    "native": "yukuu"
+   },
+   "es": "Montón de estrellas",
+   "zona": [
+    17702,
+    17847,
+    17499,
+    17573,
+    17608,
+    17531
+   ],
+   "nota": "La fuente no da líneas: se ilumina el cúmulo.",
+   "historia": "En San Pedro Yosotato llaman a las Pléyades yukuu, que traducen como «montón de estrellas»; en español les dicen «las siete cabrillas». Dicen que la temporada de lluvias empieza cuando las Pléyades desaparecen del cielo al anochecer."
+  }
+ ]
+}

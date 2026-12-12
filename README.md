@@ -1,8 +1,8 @@
 # Mientras tanto, arriba
 
-Pones un momento y un lugar, y sale el cielo exacto de entonces, contado por 41 culturas. Las mismas estrellas, otra historia.
+Pones un momento y un lugar, y sale el cielo exacto de entonces, contado por 42 culturas. Las mismas estrellas, otra historia.
 
-Son 41, no todas: faltan, entre otras, la purépecha, la wixárika, la zapoteca, la mixteca y la inca, porque no se hallaron datos con estrellas identificadas.
+Son 42, no todas: faltan, entre otras, la purépecha, la wixárika, la zapoteca y la inca, porque no se hallaron fuentes con estrellas identificadas. De la mixteca solo se halló una figura: las Pléyades. Dónde se buscó, en «Culturas que no entraron», abajo.
 
 **Estado:** etapa 2 de 2. Sirve en computadora y en teléfono.
 
@@ -16,7 +16,7 @@ Son 41, no todas: faltan, entre otras, la purépecha, la wixárika, la zapoteca,
   La ubicación no sale del navegador. Si el punto queda a más de 300 km de cualquier ciudad, por ejemplo en altamar, usa la hora solar de esa longitud y lo avisa.
 - **Fecha y hora** de 1900 a 2100, con el horario de verano de cada lugar. La pista de la hora se pinta con el color del cielo de ese día: se ve dónde amanece y dónde anochece.
 - **Girar** con las flechas, arrastrando o con el teclado.
-- **41 culturas** en un mapa (Natural Earth) y en una lista por región. Al cambiar de cultura, las líneas de la anterior se borran en 0.35 s y las nuevas se trazan en 1.25 s; con «reducir movimiento» aparecen de golpe.
+- **42 culturas** en un mapa (Natural Earth) y en una lista por región. Al cambiar de cultura, las líneas de la anterior se borran en 0.35 s y las nuevas se trazan en 1.25 s; con «reducir movimiento» aparecen de golpe.
 - **Cada figura** abre su historia con su fuente. Cada cultura trae sus autores, licencia y referencias numeradas.
 - **Tres estilos** a la vista, en la píldora de arriba: Noche real, Cianotipia y Papel perforado. El estilo elegido va en el enlace.
 - **Lámina PNG** de 2400×3000 con el lugar, la fecha y los créditos al pie.
@@ -50,7 +50,7 @@ Con la página abierta no se llama a ningún otro servidor: estrellas, culturas 
 | `src/motor/dibujo/` | El pintor común y los tres estilos. |
 | `src/app/` | La página, en Angular. |
 | `public/datos/` | Estrellas, Vía Láctea, planetas y un archivo por cultura, cada uno con sus autores, fuente y licencia adentro. |
-| `datos/propias/` | Las cuatro culturas hechas para este proyecto: huave, kumiai, rarámuri y tepehuana. |
+| `datos/propias/` | Las cinco culturas hechas para este proyecto: huave, kumiai, rarámuri, tepehuana y mixteca. |
 | `herramientas/` | Los programas de Python que prepararon los datos, las letras y la referencia de Skyfield. |
 | `capturas/` | Los tres estilos en computadora y teléfono, los paneles, una vista de día y una lámina. En `rondas/`, el antes y después de cada ronda de corrección: `e1-*` de la etapa 1 y `e2-*` de la etapa 2. |
 
@@ -94,7 +94,7 @@ Las pruebas de la etapa 2 (`pruebas/etapa2.spec.ts`) revisan:
 En total son 166 pruebas.
 
 Además se comprobó en Edge, con la página abierta:
-- **Las 41 culturas** abren sin errores.
+- **Las 42 culturas** abren sin errores.
 - **Ninguna petición** sale a otro dominio.
 - **Sin scroll horizontal** a 390 px.
 - **Sin textos encimados** en 10 tamaños de pantalla, de 320×568 a 1920×1080.
@@ -120,7 +120,7 @@ Es un proyecto **sin fines de lucro**. La cultura maya (CC BY-NC-SA 4.0) y la po
 
 ## Herramientas y créditos
 
-Las 37 culturas de Stellarium salen de [stellarium/skycultures](https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures), commit `0cdd458e6bfdef492f856aa3bc01346ccc8c253f`. Las otras cuatro (huave, kumiai, rarámuri y tepehuana) se armaron para este proyecto con las fuentes de Lupo, Connolly y Lumholtz que aparecen en la tabla.
+Las 37 culturas de Stellarium salen de [stellarium/skycultures](https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures), commit `0cdd458e6bfdef492f856aa3bc01346ccc8c253f`. Las otras cinco (huave, kumiai, rarámuri, tepehuana y mixteca) se armaron para este proyecto con las fuentes de Lupo, Connolly, Lumholtz y Katz que aparecen en la tabla.
 
 ### Culturas
 
@@ -174,6 +174,20 @@ Cada archivo conserva su licencia original, no la del proyecto. A las de Stellar
 | Kumiai | Michael Connolly | Michael Connolly, Maay Uuyow: Kumeyaay Cosmology, Shuluk, 2016, p. 43, citado en Wikipedia, «Kumeyaay astronomy». | CC BY-SA 4.0 (lista tomada de Wikipedia) |
 | Rarámuri | Carl Lumholtz | Carl Lumholtz, Unknown Mexico, vol. 1, 1902. Dominio público, Proyecto Gutenberg 16426. Apartado «Star Legend». | Dominio público |
 | Tepehuana | Carl Lumholtz | Carl Lumholtz, Unknown Mexico, vol. 1, 1902. Dominio público, Proyecto Gutenberg 16426. Capítulo XXIII. | Dominio público |
+| Mixteca | Esther Katz, con la gente de San Pedro Yosotato | Esther Katz, «Astros, tiempo y ciclo de vida entre los mixtecos, Oaxaca, México», *Revista Anthropológicas* 28(1): 105-133, 2017, pp. 118-119. https://periodicos.ufpe.br/revistas/revistaanthropologicas/article/view/24006 | Datos con su cita. El artículo tiene derechos y no se incluye. |
+
+### Culturas que no entraron
+
+Se buscaron fuentes académicas con estrellas identificadas (no solo nombres) en diciembre de 2026, en la web, en Gutenberg y en las referencias de los artículos hallados. Lo que no tenga estrella identificada y cita verificable no entra.
+
+| Cultura | Qué se halló | Resultado |
+|---|---|---|
+| Mixteca | Katz (2017), pp. 118-119: las Pléyades son *yukuu*, «montón de estrellas». Venus es *tiuun kà’nú*. | Entra con una figura. |
+| Wixárika (huichol) | Nada en línea con estrellas identificadas. Neurath y el volumen 2 de Lumholtz (1902) tratan su ritual, pero el volumen 2 no está en Gutenberg y no se pudo revisar completo. | No entra. |
+| Purépecha | Solo foros y notas de divulgación sobre el Año Nuevo y Orión, sin cita académica. | No entra. |
+| Zapoteca | Alineaciones de Monte Albán y Mitla (Galindo Trejo y otros), pero ninguna figura de estrellas. | No entra. |
+| Tsotsil y tseltal | Un blog da nombres para las Pléyades y el cinturón de Orión, pero sin la fuente académica a la vista (Vogt 1997, Tedlock 1992). | No entra; pendiente de revisar esas obras. |
+| Otomí, mazahua, totonaca | Nada con estrellas identificadas. | No entra. |
 
 ### Datos del cielo
 

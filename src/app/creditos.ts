@@ -16,8 +16,8 @@ const enlace = (fuente: string): string | null => /https?:\/\/\S+/.exec(fuente)?
         llamar a ningún otro servidor. Cada archivo de datos conserva su licencia original, no la del proyecto.
       </p>
       <p>
-        Son 41 culturas, no todas: faltan, entre otras, la purépecha, la wixárika, la zapoteca, la mixteca y la inca, porque no se hallaron
-        datos con estrellas identificadas.
+        Son 42 culturas, no todas: faltan, entre otras, la purépecha, la wixárika, la zapoteca y la inca, porque no se hallaron fuentes
+        con estrellas identificadas. De la mixteca solo se halló una figura, las Pléyades.
       </p>
 
       <h3>Culturas</h3>
@@ -49,6 +49,7 @@ const enlace = (fuente: string): string | null => /https?:\/\/\S+/.exec(fuente)?
         <li>Huave: Alessandro Lupo, «Conoscenze astronomiche e concezioni cosmologiche dei Huave di San Mateo del Mar», p. 280 y figura 3. <a href="https://rosa.uniroma1.it/rosa03/uomo/article/download/15958/15356/30935" target="_blank" rel="noopener noreferrer">Artículo</a>.</li>
         <li>Kumiai: Michael Connolly, <cite>Maay Uuyow: Kumeyaay Cosmology</cite>, 2016, p. 43, citado en Wikipedia, «Kumeyaay astronomy».</li>
         <li>Rarámuri y tepehuana: Carl Lumholtz, <cite>Unknown Mexico</cite>, vol. 1, 1902, dominio público. <a href="https://www.gutenberg.org/ebooks/16426" target="_blank" rel="noopener noreferrer">Proyecto Gutenberg 16426</a>.</li>
+        <li>Mixteca: Esther Katz, «Astros, tiempo y ciclo de vida entre los mixtecos, Oaxaca, México», <cite>Revista Anthropológicas</cite> 28(1), 2017, pp. 118-119. <a href="https://periodicos.ufpe.br/revistas/revistaanthropologicas/article/view/24006" target="_blank" rel="noopener noreferrer">Artículo</a>.</li>
       </ul>
 
       <h3>Datos</h3>

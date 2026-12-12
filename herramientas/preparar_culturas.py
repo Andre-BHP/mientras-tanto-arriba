@@ -71,8 +71,9 @@ CULTURAS = {
     "kumiai": ("Kumiai", "Baja California y California", "América", "Michael Connolly", None),
     "raramuri": ("Rarámuri", "Sierra de Chihuahua, México", "América", "Carl Lumholtz", None),
     "tepehuana": ("Tepehuana", "Chihuahua y Durango, México", "América", "Carl Lumholtz", None),
+    "mixteca": ("Mixteca", "San Pedro Yosotato, Oaxaca, México", "América", "Esther Katz, con la gente de San Pedro Yosotato", None),
 }
-MEXICO = ["aztec", "maya", "seri", "huave", "kumiai", "raramuri", "tepehuana"]
+MEXICO = ["aztec", "maya", "seri", "huave", "kumiai", "raramuri", "tepehuana", "mixteca"]
 VECINAS_DE_CHINA = ("chinese", "japanese", "korean")
 
 # Para las que no traen territorio: [longitud, latitud] y de dónde sale el punto
@@ -84,6 +85,7 @@ PUNTOS = {
     "kumiai": ([-116.25, 32.54], "El Vallecito, sitio arqueológico kumiai citado en el artículo"),
     "raramuri": ([-107.07, 26.82], "Guachochi, que Lumholtz nombra al hablar de las estrellas"),
     "tepehuana": ([-106.97, 26.1], "Guadalupe y Calvo, desde donde salió Lumholtz en el capítulo XXIII"),
+    "mixteca": ([-97.77, 17.01], "Santiago Nuyoó (GeoNames), cabecera del municipio al que pertenece San Pedro Yosotato, donde Katz hizo su trabajo de campo"),
 }
 CUANDO = {
     "aztec": "Códices y Primeros Memoriales de fray Bernardino de Sahagún, siglo XVI.",
