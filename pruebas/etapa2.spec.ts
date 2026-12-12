@@ -172,3 +172,20 @@ describe('Contraste WCAG para la tinta de los nombres', () => {
     expect(contraste([0x77, 0x77, 0x77], [255, 255, 255])).toBeCloseTo(4.48, 2);
   });
 });
+
+describe('Para compartir', () => {
+  const html = readFileSync('src/index.html', 'utf8');
+  const meta = (k: string) => html.match(new RegExp(`(?:property|name)="${k}" content="([^"]+)"`))?.[1];
+
+  it('Open Graph completo, con imagen de 1200 × 630 que existe', () => {
+    for (const k of ['og:title', 'og:description', 'og:url', 'og:image', 'og:image:alt', 'twitter:card', 'description', 'theme-color']) expect(meta(k), k).toBeTruthy();
+    const png = readFileSync('public/' + meta('og:image')!.split('/').pop());
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+  });
+
+  it('el manifest apunta a íconos que existen, con uno adaptable de 512', () => {
+    const m = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8')) as { icons: { src: string; sizes: string; purpose?: string }[] };
+    for (const i of m.icons) expect(() => readFileSync('public/' + i.src), i.src).not.toThrow();
+    expect(m.icons.some((i) => i.purpose === 'maskable' && i.sizes === '512x512')).toBe(true);
+  });
+});

@@ -25,6 +25,7 @@ Son 42, no todas: faltan, entre otras, la purépecha, la wixárika, la zapoteca 
 - **Lámina PNG** de 2400×3000 con el lugar, la fecha y los créditos al pie.
 - **Copiar enlace:** todo queda después del `#` (cultura, fecha, hora, lugar, rumbo, estilo y cultura comparada), así que el servidor nunca lo ve.
 - **Créditos** dentro de la página.
+- **Para compartir:** Open Graph y tarjeta grande con `compartir.png` (1200×630, un cielo maya sobre Guadalajara), íconos PNG y adaptable, y `manifest.webmanifest` para instalarla en el teléfono.
 
 Las tarjetas son de vidrio esmerilado (`backdrop-filter`). De día el vidrio se vuelve más opaco para que el texto se siga leyendo. En pantallas de menos de 900 px las tarjetas se apilan; en teléfonos bajitos se compactan.
 
