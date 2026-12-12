@@ -17,10 +17,13 @@ Son 42, no todas: faltan, entre otras, la purépecha, la wixárika, la zapoteca 
 - **Fecha y hora** de 1900 a 2100, con el horario de verano de cada lugar. La pista de la hora se pinta con el color del cielo de ese día: se ve dónde amanece y dónde anochece.
 - **Girar** con las flechas, arrastrando o con el teclado.
 - **42 culturas** en un mapa (Natural Earth) y en una lista por región. Al cambiar de cultura, las líneas de la anterior se borran en 0.35 s y las nuevas se trazan en 1.25 s; con «reducir movimiento» aparecen de golpe.
+- **Comparar dos culturas** con una cortina: «Comparar con otra» pone una segunda cultura a la derecha, sobre el mismo cielo. La línea se arrastra con el asa o se mueve con el control «Cortina entre…» y las flechas del teclado. Mover la cortina no vuelve a pintar el cielo: el segundo lienzo se recorta con `clip-path`. La segunda cultura también va en el enlace (`otra=`).
+- **Nombres legibles de día.** En Noche real los nombres pasan a tinta oscura cuando, con el cielo ya claro, esa tinta tiene más contraste (WCAG) que la clara.
+- **Sin trabajo de más.** El cielo solo se pinta cuando algo cambia. Con la pestaña oculta, el trazo de un cambio de cultura salta al final; si se activa «reducir movimiento» a medio trazo, se corta.
 - **Cada figura** abre su historia con su fuente. Cada cultura trae sus autores, licencia y referencias numeradas.
 - **Tres estilos** a la vista, en la píldora de arriba: Noche real, Cianotipia y Papel perforado. El estilo elegido va en el enlace.
 - **Lámina PNG** de 2400×3000 con el lugar, la fecha y los créditos al pie.
-- **Copiar enlace:** todo queda después del `#` (cultura, fecha, hora, lugar, rumbo y estilo), así que el servidor nunca lo ve.
+- **Copiar enlace:** todo queda después del `#` (cultura, fecha, hora, lugar, rumbo, estilo y cultura comparada), así que el servidor nunca lo ve.
 - **Créditos** dentro de la página.
 
 Las tarjetas son de vidrio esmerilado (`backdrop-filter`). De día el vidrio se vuelve más opaco para que el texto se siga leyendo. En pantallas de menos de 900 px las tarjetas se apilan; en teléfonos bajitos se compactan.
@@ -213,4 +216,5 @@ Se buscaron fuentes académicas con estrellas identificadas (no solo nombres) en
 - [Angular](https://angular.dev), para la página.
 - La baraja de ideas de Uatu y Gambit, de André: cartas dis-019, dis-023, dis-110 y dis-126; en la etapa 2, dis-009 y dis-041 (vidrio), dis-065 (interfaz flotante), dis-077 (píldora deslizante), dis-082 (deslizador ilustrado), dis-093 (barra de vidrio) y dis-140 («Copiado»).
 - [RemLam (@RemiH06)](https://github.com/RemiH06), de Bakery y Doll.
+- Tres ideas de [iroFactory](https://github.com/RemiH06/iroFactory), de RemiH06 (MIT), adaptadas con código propio, sin copiar archivos: la cortina entre dos culturas (iro-020), la tinta de los nombres según el color del cielo (iro-004) y no animar con la pestaña oculta (iro-002).
 - Claude, de Anthropic, en el código.

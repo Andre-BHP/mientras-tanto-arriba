@@ -188,7 +188,8 @@ interface Letrero {
   alfa: number;
 }
 
-function escribirNombres(e: Escena, estilo: Estilo, letra: string, ocupado: Caja[], resaltada: string | null): void {
+function escribirNombres(e: Escena, base: Estilo, letra: string, ocupado: Caja[], resaltada: string | null): void {
+  const estilo: Estilo = { ...base, ...base.tintasSegunCielo?.(e) };
   const { ctx } = e, chico = e.ancho < 600, k = chico ? 0.9 : 1;
   const puestos: Caja[] = [...ocupado];
   const tinta: Pto[] = e.figuras.flatMap((v) => [...v.trazos.flatMap((t) => conIntermedios(t)), ...v.sueltas, ...v.zona]);

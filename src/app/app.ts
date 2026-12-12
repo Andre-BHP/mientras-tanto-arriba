@@ -18,7 +18,7 @@ import { PanelCulturas } from './panel-culturas';
 import { PanelLugar } from './panel-lugar';
 import { Ubicacion } from './ubicacion';
 
-type Panel = 'lugar' | 'culturas' | 'cultura' | 'creditos' | 'bienvenida';
+type Panel = 'lugar' | 'culturas' | 'comparar' | 'cultura' | 'creditos' | 'bienvenida';
 
 /** El único momento animado: las líneas viejas se borran y las nuevas se trazan de estrella a estrella. */
 const BORRAR = 350, TRAZAR = 1250;
@@ -49,6 +49,7 @@ function colorCielo(alt: number): string {
     '(window:hashchange)': 'leerEnlace()',
     '(window:pointerup)': 'soltar()',
     '(window:pointercancel)': 'soltar()',
+    '(document:visibilitychange)': 'visibilidad()',
     '[attr.data-estilo]': 'estilo().id',
     '[style.--velo]': 'velo()',
   },
@@ -57,6 +58,8 @@ export class App {
   private readonly datos = inject(Datos);
   private readonly ubicacion = inject(Ubicacion);
   private readonly lienzo = viewChild.required<ElementRef<HTMLCanvasElement>>('lienzo');
+  /** Segundo lienzo: la otra cultura, recortada por la cortina. */
+  private readonly lienzo2 = viewChild<ElementRef<HTMLCanvasElement>>('lienzo2');
   private readonly dialogo = viewChild<ElementRef<HTMLDialogElement>>('dialogo');
   private readonly anfitrion = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly reducir = matchMedia('(prefers-reduced-motion: reduce)');
@@ -75,6 +78,13 @@ export class App {
   protected readonly mensaje = signal('');
   protected readonly ocupado = signal(false);
   protected readonly copiado = signal(false);
+  /**
+   * Cortina entre dos culturas (idea de iroFactory, de RemiH06, carta iro-020): la otra cultura se pinta en un segundo lienzo
+   * con la misma escena y se recorta con clip-path. Mover la cortina no repinta nada.
+   */
+  protected readonly comparada = signal<Cultura | null>(null);
+  /** Dónde está la cortina, en porcentaje del ancho de la pantalla. */
+  protected readonly corte = signal(50);
   protected readonly estilos = ESTILOS;
   protected readonly indiceEstilo = computed(() => ESTILOS.indexOf(this.estilo()));
   private readonly tamano = signal({ ancho: innerWidth, alto: innerHeight });
@@ -86,6 +96,7 @@ export class App {
   private arrastre: { x: number; rumbo: number; movido: boolean } | null = null;
   private temporizador = 0;
   private medidas: { ocupado: Caja[]; pie: number } | null = null;
+  private asa: number | null = null;
 
   protected readonly utc = computed(() => aUTC(this.fecha(), this.lugar().zona));
   private readonly firmamento = computed(() => {
@@ -128,7 +139,7 @@ export class App {
   });
   protected readonly familia = computed(() => familia(this.cultura()?.ficha.id ?? ''));
   protected readonly tituloPanel = computed(() =>
-    ({ lugar: 'Lugar, fecha y hora', culturas: 'Elegir cultura', cultura: 'Sobre esta cultura', creditos: 'Herramientas y créditos', bienvenida: '¿Desde dónde miras?' })[this.panel() ?? 'lugar'],
+    ({ lugar: 'Lugar, fecha y hora', culturas: 'Elegir cultura', comparar: 'Comparar con otra cultura', cultura: 'Sobre esta cultura', creditos: 'Herramientas y créditos', bienvenida: '¿Desde dónde miras?' })[this.panel() ?? 'lugar'],
   );
   /** Lista numerada de la cultura: las citas [n] de sus textos apuntan aquí. */
   protected readonly referencias = computed(() => listaReferencias(this.cultura()?.ficha.referencias ?? ''));
@@ -139,7 +150,7 @@ export class App {
     const vis = this.visibles();
     return `Cielo sobre ${this.lugar().nombre}, ${this.cuando()}, mirando al ${this.mirando()}, con las constelaciones de la cultura ${c.ficha.nombre}. ${
       vis.length ? `Se ven ${vis.length}: ${vis.map((f) => f.nombre).join(', ')}.` : 'Ninguna de sus figuras queda a la vista en esta dirección.'
-    }`;
+    }${this.comparada() ? ` A la derecha de la cortina, la cultura ${this.comparada()!.ficha.nombre}.` : ''}`;
   });
 
   constructor() {
@@ -150,12 +161,18 @@ export class App {
     this.rumbo.set(enlace.rumbo ?? (lugar.latitud < 0 ? 0 : 180));
     this.estilo.set(ESTILOS.find((e) => e.id === enlace.estilo) ?? ESTILOS[0]);
     if (!enlace.lugar && !guardado) this.panel.set('bienvenida');
-    void this.iniciar(enlace.cultura ?? 'maya');
+    void this.iniciar(enlace.cultura ?? 'maya', enlace.otra);
+    this.reducir.addEventListener('change', () => {
+      if (!this.reducir.matches) return;
+      this.animacion = null;
+      this.pedirCuadro();
+    });
 
     // Cada cambio pide un cuadro; el cuadro se pinta en el siguiente refresco de pantalla.
     effect(() => {
       this.firmamento();
       this.cultura();
+      this.comparada();
       this.estilo();
       this.tamano();
       this.rumbo();
@@ -168,7 +185,7 @@ export class App {
     effect(() => {
       const c = this.cultura();
       if (!c || this.arrastrando()) return;
-      const hash = '#' + aEnlace({ lugar: this.lugar(), fecha: this.fecha(), cultura: c.ficha.id, rumbo: this.rumbo(), estilo: this.estilo() === ESTILOS[0] ? undefined : this.estilo().id });
+      const hash = '#' + aEnlace(this.vista(c));
       clearTimeout(this.temporizador);
       this.temporizador = window.setTimeout(() => {
         if (location.hash !== hash) history.replaceState(null, '', hash);
@@ -183,6 +200,16 @@ export class App {
     });
   }
 
+  /**
+   * El cielo solo se pinta cuando algo cambia; lo único que corre solo es el trazo al cambiar de cultura.
+   * Con la pestaña oculta ese trazo se salta al final, y si se pide «reducir movimiento» a medio trazo, se corta
+   * (idea de makeLoop en iroFactory, de RemiH06, carta iro-002).
+   */
+  protected visibilidad(): void {
+    if (document.hidden) this.animacion = null;
+    else this.pedirCuadro();
+  }
+
   protected medir(): void {
     this.tamano.set({ ancho: innerWidth, alto: innerHeight });
   }
@@ -193,27 +220,47 @@ export class App {
     if (e.fecha) this.fecha.set(e.fecha);
     if (e.rumbo !== undefined) this.rumbo.set(e.rumbo);
     if (e.cultura && e.cultura !== this.cultura()?.ficha.id) void this.elegirCultura(e.cultura);
+    if (e.otra !== this.comparada()?.ficha.id) {
+      if (e.otra) void this.compararCon(e.otra);
+      else this.comparada.set(null);
+    }
   }
 
-  private async iniciar(cultura: string): Promise<void> {
+  /** Lo que va en el enlace. */
+  private vista(c: Cultura) {
+    return {
+      lugar: this.lugar(), fecha: this.fecha(), cultura: c.ficha.id, rumbo: this.rumbo(),
+      estilo: this.estilo() === ESTILOS[0] ? undefined : this.estilo().id,
+      otra: this.comparada()?.ficha.id,
+    };
+  }
+
+  private async iniciar(cultura: string, otra?: string): Promise<void> {
     try {
       const b = await this.datos.base();
       this.base.set(b);
       await this.elegirCultura(b.indice.some((c) => c.id === cultura) ? cultura : 'maya');
+      if (otra && b.indice.some((c) => c.id === otra)) await this.compararCon(otra);
     } catch (e) {
       console.error(e);
       this.error.set('No se pudieron abrir las estrellas. Recarga la página.');
     }
   }
 
+  /** Abre una cultura con sus letras ya cargadas: el lienzo no espera a las fuentes, hay que traerlas antes de escribir. */
+  private async abrir(id: string): Promise<Cultura> {
+    const c = await this.datos.cultura(id);
+    const texto = c.figuras.map((f) => f.nombre + f.traduccion).join('');
+    await Promise.all(['400 16px', '500 16px', 'italic 16px'].map((l) => document.fonts.load(`${l} ${familia(id)}`, texto + 'Aáš')));
+    return c;
+  }
+
   protected async elegirCultura(id: string): Promise<void> {
     if (this.panel() === 'culturas') this.panel.set(null);
     if (id === this.cultura()?.ficha.id) return;
     try {
-      const c = await this.datos.cultura(id);
-      // El lienzo no espera a las fuentes: hay que traerlas antes de escribir.
-      const texto = c.figuras.map((f) => f.nombre + f.traduccion).join('');
-      await Promise.all(['400 16px', '500 16px', 'italic 16px'].map((l) => document.fonts.load(`${l} ${familia(id)}`, texto + 'Aáš')));
+      const c = await this.abrir(id);
+      if (id === this.comparada()?.ficha.id) this.comparada.set(null);
       const previa = this.cultura();
       this.animacion = previa && !this.reducir.matches ? { previa, inicio: performance.now() } : null;
       this.seleccion.set(null);
@@ -223,6 +270,45 @@ export class App {
       console.error(e);
       this.error.set('No se pudo abrir esta cultura. Intenta de nuevo.');
     }
+  }
+
+  protected async compararCon(id: string): Promise<void> {
+    if (this.panel() === 'comparar') this.panel.set(null);
+    if (id === this.cultura()?.ficha.id) return this.avisar('Esa ya es la cultura de la izquierda.');
+    if (id === this.comparada()?.ficha.id) return;
+    try {
+      const c = await this.abrir(id);
+      this.seleccion.set(null);
+      this.corte.set(50);
+      this.comparada.set(c);
+    } catch (e) {
+      console.error(e);
+      this.avisar('No se pudo abrir esa cultura para comparar.');
+    }
+  }
+
+  protected terminarComparar(): void {
+    this.comparada.set(null);
+  }
+
+  /** ¿Este punto de la pantalla queda del lado de la otra cultura? */
+  private delOtroLado(x: number): boolean {
+    return !!this.comparada() && x >= (this.corte() / 100) * this.tamano().ancho;
+  }
+
+  // El asa de la cortina se arrastra; el control de rango hace lo mismo con teclado.
+  protected tomarAsa(ev: PointerEvent): void {
+    this.asa = ev.pointerId;
+    (ev.target as HTMLElement).setPointerCapture(ev.pointerId);
+  }
+
+  protected moverAsa(ev: PointerEvent): void {
+    if (this.asa !== ev.pointerId) return;
+    this.corte.set(Math.round(Math.min(95, Math.max(5, (ev.clientX / this.tamano().ancho) * 100))));
+  }
+
+  protected soltarAsa(): void {
+    this.asa = null;
   }
 
   protected cambiarLugar(l: Lugar): void {
@@ -282,8 +368,7 @@ export class App {
   protected async copiarEnlace(): Promise<void> {
     const c = this.cultura();
     if (!c) return;
-    const estilo = this.estilo() === ESTILOS[0] ? undefined : this.estilo().id;
-    const url = location.href.split('#')[0] + '#' + aEnlace({ lugar: this.lugar(), fecha: this.fecha(), cultura: c.ficha.id, rumbo: this.rumbo(), estilo });
+    const url = location.href.split('#')[0] + '#' + aEnlace(this.vista(c));
     try {
       await navigator.clipboard.writeText(url);
       this.copiado.set(true);
@@ -335,7 +420,7 @@ export class App {
   protected mover(ev: PointerEvent): void {
     const a = this.arrastre;
     if (!a) {
-      const sobre = tocarFigura(this.dibujadas, ev.clientX, ev.clientY);
+      const sobre = !this.delOtroLado(ev.clientX) && tocarFigura(this.dibujadas, ev.clientX, ev.clientY);
       this.lienzo().nativeElement.style.cursor = sobre ? 'pointer' : 'grab';
       return;
     }
@@ -351,7 +436,8 @@ export class App {
     const a = this.arrastre;
     this.arrastre = null;
     if (a && !a.movido) {
-      const f = tocarFigura(this.dibujadas, ev.clientX, ev.clientY);
+      // Del otro lado de la cortina no se elige nada: la ficha es de la cultura principal.
+      const f = this.delOtroLado(ev.clientX) ? null : tocarFigura(this.dibujadas, ev.clientX, ev.clientY);
       this.seleccion.set(f && f.id !== this.seleccion()?.id ? f : null);
     }
     this.arrastrando.set(false);
@@ -422,13 +508,43 @@ export class App {
       else this.animacion = null;
     }
     const sel = this.seleccion();
+    // Con la cortina y mientras se arrastra el cielo, cada lienzo pinta solo su lado: son dos cielos por cuadro.
+    // Al soltar se pintan completos, para que mover la cortina no tenga que repintar.
+    const otra = this.comparada(), lienzo2 = this.lienzo2()?.nativeElement, linea = (this.corte() / 100) * ancho;
+    const mitad = !!otra && this.arrastrando();
+    ctx.save();
+    if (mitad) {
+      ctx.beginPath();
+      ctx.rect(0, 0, linea + 2, alto);
+      ctx.clip();
+    }
     const dibujadas = pintar(ctx, {
       firmamento: f, catalogo: b.catalogo, via: b.via, cultura: mostrar, estilo, camara, ocupado, avance,
       color: colorCultura(mostrar.ficha.id, mostrar.ficha.continente),
       resaltada: mostrar === c ? sel?.id : null,
       rapido: this.arrastrando(),
     });
+    ctx.restore();
     if (mostrar === c) this.dibujadas = dibujadas;
+    if (otra && lienzo2) {
+      if (lienzo2.width !== canvas.width || lienzo2.height !== canvas.height) {
+        lienzo2.width = canvas.width;
+        lienzo2.height = canvas.height;
+      }
+      const ctx2 = lienzo2.getContext('2d')!;
+      ctx2.setTransform(d, 0, 0, d, 0, 0);
+      ctx2.save();
+      if (mitad) {
+        ctx2.beginPath();
+        ctx2.rect(linea - 2, 0, ancho - linea + 2, alto);
+        ctx2.clip();
+      }
+      pintar(ctx2, {
+        firmamento: f, catalogo: b.catalogo, via: b.via, cultura: otra, estilo, camara, ocupado, avance: 1,
+        color: colorCultura(otra.ficha.id, otra.ficha.continente), resaltada: null, rapido: this.arrastrando(),
+      });
+      ctx2.restore();
+    }
     // Se mide cada cuadro (se ve en la pestaña Rendimiento del navegador): debe tardar menos de 33 ms.
     performance.measure('cuadro', { start: inicio });
     if (this.animacion) {

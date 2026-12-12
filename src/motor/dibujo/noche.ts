@@ -1,5 +1,5 @@
 /** A. Noche real: el color de la bóveda sale de la altura del Sol. */
-import { pasoRapido, cadaEstrella, claveVista, colorEstrella, crearLienzo, dibujarLuna, Escena, Estilo, Lienzo, mezclar, pintarBoveda, radioEstrella, recordar, recortarTrazo, rodearSueltas, rgb, RGB, seguir, sorteo } from './base';
+import { pasoRapido, cadaEstrella, claveVista, colorEstrella, contraste, crearLienzo, dibujarLuna, Escena, Estilo, Lienzo, mezclar, pintarBoveda, radioEstrella, recordar, recortarTrazo, rodearSueltas, rgb, RGB, seguir, sorteo } from './base';
 
 /** Altura del Sol y color arriba, a media altura, en el horizonte y en el horizonte del lado del Sol. */
 const HORAS: [number, RGB, RGB, RGB, RGB][] = [
@@ -65,6 +65,10 @@ function grano(ctx: Lienzo): CanvasPattern {
   return ctx.createPattern(c.canvas, 'repeat')!;
 }
 
+/** Tintas de los nombres: claras de noche; oscuras cuando el cielo de media altura ya es claro y la clara pierde contraste. */
+const CLARA: RGB = [243, 237, 224], OSCURA: RGB = [15, 53, 101];
+const TINTAS_DE_DIA = { tinta: '#0f3565', tintaSuave: '#284a74', halo: 'rgba(214,229,241,0.6)' };
+
 export const noche: Estilo = {
   id: 'noche',
   nombre: 'Noche real',
@@ -72,6 +76,12 @@ export const noche: Estilo = {
   tintaSuave: '#b9c3cf',
   halo: 'rgba(10,17,30,0.72)',
   zona: { fuerza: 0.15 },
+
+  // Se compara con el color del cielo a media altura, que es donde caen casi todos los nombres: dos cuentas por cuadro.
+  tintasSegunCielo(e) {
+    const medio = paletaSol(e.f.alturaSol)[1];
+    return contraste(OSCURA, medio) > contraste(CLARA, medio) ? TINTAS_DE_DIA : null;
+  },
 
   fondo(e) {
     const { ctx } = e, [cenit, medio, horizonte, haciaSol] = paletaSol(e.f.alturaSol);

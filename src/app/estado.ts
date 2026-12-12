@@ -17,6 +17,8 @@ export interface Vista {
   /** Hacia dónde se mira, en grados desde el norte. */
   rumbo: number;
   estilo?: string;
+  /** Cultura del otro lado de la cortina, si se están comparando dos. */
+  otra?: string;
 }
 
 export const GUADALAJARA: Lugar = { nombre: 'Guadalajara, Jalisco, México', latitud: 20.677, longitud: -103.347, zona: 'America/Mexico_City', tipo: 'ciudad' };
@@ -63,6 +65,7 @@ export function aEnlace(v: Vista): string {
     mira: String(Math.round(v.rumbo)),
   });
   if (v.estilo) p.set('estilo', v.estilo);
+  if (v.otra) p.set('otra', v.otra);
   return p.toString();
 }
 
@@ -86,6 +89,7 @@ export function deEnlace(hash: string): Partial<Vista> {
   const mira = Number(p.get('mira'));
   if (p.has('mira') && Number.isFinite(mira)) r.rumbo = ((mira % 360) + 360) % 360;
   if (p.get('estilo')) r.estilo = p.get('estilo')!;
+  if (p.get('otra')) r.otra = p.get('otra')!;
   return r;
 }
 

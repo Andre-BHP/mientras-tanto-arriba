@@ -106,8 +106,16 @@ export const papel: Estilo = {
     const puntada = v.figura.debate ? [5, 7] : [];
     for (const t of v.trazos) {
       const r = recortarTrazo(t, 2);
-      // Sombra del hilo sobre el papel, hilo, y la torcedura de las hebras encima.
+      // Sombra del hilo sobre el papel, hilo, y la torcedura de las hebras encima. Mientras se arrastra, solo el hilo.
       ctx.setLineDash(puntada);
+      if (e.rapido) {
+        ctx.globalAlpha = fuerza * (v.figura.debate ? 0.8 : 1);
+        ctx.strokeStyle = e.color;
+        ctx.lineWidth = v.figura.debate ? 1.7 : 2.1;
+        seguir(ctx, r);
+        ctx.stroke();
+        continue;
+      }
       ctx.save();
       ctx.translate(0.8, 2);
       ctx.globalAlpha = 0.42 * fuerza;

@@ -5,6 +5,7 @@ import { aEnlace, deEnlace, GUADALAJARA, leerFecha, nombreRumbo, textoDesfase } 
 import { historiaEn, listaReferencias, seccion, textoPlano } from '../src/motor/historia';
 import { buscar, cercana, distanciaKm, leerCoordenadas, leerLugares, zonaPara } from '../src/motor/lugares';
 import { aUTC, desfaseMinutos } from '../src/motor/tiempo';
+import { contraste, luminancia } from '../src/motor/dibujo/base';
 
 const lugares = leerLugares(readFileSync('public/datos/ciudades.txt', 'utf8'));
 
@@ -75,6 +76,12 @@ describe('Enlace después de #', () => {
     const exacta = aEnlace({ lugar: { ...GUADALAJARA, latitud: 20.676712, tipo: 'exacta' }, fecha: { anio: 2026, mes: 2, dia: 14, hora: 21, minuto: 0 }, cultura: 'maya', rumbo: 180 });
     expect(exacta).toContain('lat=20.6767&');
     expect(aEnlace({ lugar: { ...GUADALAJARA, latitud: 20.676712, tipo: 'aproximada' }, fecha: { anio: 2026, mes: 2, dia: 14, hora: 21, minuto: 0 }, cultura: 'maya', rumbo: 180 })).toContain('lat=20.677&');
+  });
+
+  it('la cultura comparada va y vuelve; sin ella, no aparece', () => {
+    const v = { lugar: GUADALAJARA, fecha: { anio: 2026, mes: 2, dia: 14, hora: 21, minuto: 0 }, cultura: 'maya', rumbo: 180, otra: 'chinese' };
+    expect(deEnlace('#' + aEnlace(v)).otra).toBe('chinese');
+    expect(aEnlace({ ...v, otra: undefined })).not.toContain('otra=');
   });
 
   it('ignora lo que no sirve', () => {
@@ -151,5 +158,17 @@ describe('Historias', () => {
     }
     // Las de las culturas CC BY-ND no cuentan: van intactas, en inglés, en public/datos/culturas/nd/.
     expect(total).toBe(597);
+  });
+});
+
+describe('Contraste WCAG para la tinta de los nombres', () => {
+  it('blanco y negro dan 21:1; un color consigo mismo, 1:1', () => {
+    expect(luminancia([255, 255, 255])).toBeCloseTo(1, 6);
+    expect(contraste([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 6);
+    expect(contraste([104, 152, 210], [104, 152, 210])).toBeCloseTo(1, 6);
+  });
+
+  it('#777 sobre blanco da 4.48:1, como las calculadoras de la WCAG', () => {
+    expect(contraste([0x77, 0x77, 0x77], [255, 255, 255])).toBeCloseTo(4.48, 2);
   });
 });

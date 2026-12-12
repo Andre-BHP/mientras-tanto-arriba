@@ -9,6 +9,16 @@
   (pointerup)="subir($event)"
   (keydown)="tecla($event)"
 ></canvas>
+@if (comparada(); as o) {
+  <canvas #lienzo2 class="otra" aria-hidden="true" [style.--corte]="corte()"></canvas>
+  <div class="linea-cortina" aria-hidden="true" [style.left.%]="corte()">
+    <span class="lado izquierda">{{ cultura()?.ficha?.nombre }}</span>
+    <span class="lado derecha">{{ o.ficha.nombre }}</span>
+    <span class="asa" (pointerdown)="tomarAsa($event)" (pointermove)="moverAsa($event)" (pointerup)="soltarAsa()" (pointercancel)="soltarAsa()">
+      <svg viewBox="0 0 16 16" width="16" height="16"><path d="M6 4L2 8l4 4M10 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" fill="none" /></svg>
+    </span>
+  </div>
+}
 <p id="ayuda-cielo" class="solo-lector">Flechas izquierda y derecha para girar. Las figuras se eligen en «Sobre esta cultura».</p>
 
 <div class="capa">
@@ -77,7 +87,28 @@
       <div class="acciones">
         <button type="button" class="boton" (click)="panel.set('culturas')">Cambiar de cultura</button>
         <button type="button" class="enlace" (click)="panel.set('cultura')">Sobre esta cultura</button>
+        @if (!comparada()) {
+          <button type="button" class="enlace" (click)="panel.set('comparar')">Comparar<span class="largo"> con otra</span></button>
+        }
       </div>
+      @if (comparada(); as o) {
+        <div class="comparar">
+          <label class="cortina">
+            <span>{{ c.ficha.nombre }} | {{ o.ficha.nombre }}</span>
+            <input
+              type="range"
+              min="5"
+              max="95"
+              step="1"
+              [value]="corte()"
+              (input)="corte.set(+$any($event.target).value)"
+              [attr.aria-label]="'Cortina entre ' + c.ficha.nombre + ' y ' + o.ficha.nombre"
+              [attr.aria-valuetext]="c.ficha.nombre + ' ocupa el ' + corte() + ' % de la pantalla'"
+            />
+          </label>
+          <button type="button" class="enlace" (click)="terminarComparar()">Dejar de comparar</button>
+        </div>
+      }
     </section>
   } @else if (error()) {
     <p class="ficha vidrio error" role="alert">{{ error() }}</p>
@@ -150,7 +181,7 @@
   <p class="mensaje" role="status">{{ mensaje() }}</p>
 }
 
-<dialog #dialogo [attr.aria-label]="tituloPanel()" (close)="cerrarDialogo()" (click)="fondoDialogo($event)" [class.ancho]="panel() === 'culturas' || panel() === 'creditos'" [class.centro]="panel() === 'bienvenida'">
+<dialog #dialogo [attr.aria-label]="tituloPanel()" (close)="cerrarDialogo()" (click)="fondoDialogo($event)" [class.ancho]="panel() === 'culturas' || panel() === 'comparar' || panel() === 'creditos'" [class.centro]="panel() === 'bienvenida'">
   @if (panel(); as p) {
     <div class="hoja">
       @if (p !== 'bienvenida') {
@@ -166,6 +197,17 @@
         @case ('culturas') {
           @if (base(); as b) {
             <app-panel-culturas [indice]="b.indice" [elegida]="cultura()?.ficha?.id ?? null" (elegir)="elegirCultura($event)" />
+          }
+        }
+        @case ('comparar') {
+          @if (base(); as b) {
+            <app-panel-culturas
+              [indice]="b.indice"
+              [elegida]="cultura()?.ficha?.id ?? null"
+              titulo="¿Con cuál la comparas?"
+              [ayuda]="'Elige la que irá a la derecha de la cortina, junto a la ' + (cultura()?.ficha?.nombre ?? '') + '.'"
+              (elegir)="compararCon($event)"
+            />
           }
         }
         @case ('creditos') {

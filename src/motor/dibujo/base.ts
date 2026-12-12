@@ -44,6 +44,8 @@ export interface Estilo {
   tintaSuave: string;
   /** Borde que separa el nombre de lo que tenga detrás. */
   halo: string;
+  /** Si el cielo se aclara (de día), otras tintas para los nombres. Sin esto, se usan siempre las de arriba. */
+  tintasSegunCielo?(e: Escena): Pick<Estilo, 'tinta' | 'tintaSuave' | 'halo'> | null;
   /** Luz sobre las zonas sin líneas. Sin color, usa el de la cultura. */
   zona: { color?: string; fuerza: number };
   fondo(e: Escena): void;
@@ -240,4 +242,21 @@ export function dibujarLuna(e: Escena, radio: number, clara: string, oscura: str
   ctx.ellipse(0, 0, Math.abs(k) * radio, radio, 0, Math.PI / 2, -Math.PI / 2, k > 0);
   ctx.fill();
   ctx.restore();
+}
+
+/**
+ * Luminancia relativa y contraste de las WCAG 2.
+ * La regla de elegir la tinta según el fondo viene de iroFactory, de RemiH06 (MIT), carta iro-004; el código es de aquí.
+ */
+export function luminancia(c: RGB): number {
+  const [r, g, b] = c.map((v) => {
+    const s = v / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function contraste(a: RGB, b: RGB): number {
+  const [x, y] = [luminancia(a), luminancia(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
 }

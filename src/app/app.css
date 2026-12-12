@@ -22,6 +22,16 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 canvas:active { cursor: grabbing; }
 canvas:focus-visible { outline: 2px solid var(--texto); outline-offset: -6px; }
 
+/* Cortina entre dos culturas (iro-020, iroFactory de RemiH06): la otra va encima, recortada desde la línea hacia la derecha. */
+canvas.otra { pointer-events: none; clip-path: inset(0 0 0 calc(var(--corte) * 1%)); }
+.linea-cortina { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: rgb(255 255 255 / 0.9); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35); pointer-events: none; }
+.linea-cortina .lado { position: absolute; top: calc(50% - 64px); padding: 3px 10px; border-radius: 99px; background: rgb(var(--vidrio) / 0.75); backdrop-filter: blur(10px); color: var(--texto); font-size: var(--letra-2); font-weight: 500; white-space: nowrap; }
+.linea-cortina .izquierda { right: 12px; }
+.linea-cortina .derecha { left: 12px; }
+.linea-cortina .asa { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 50%; background: rgb(var(--vidrio) / 0.85); backdrop-filter: blur(10px); border: 1px solid var(--vidrio-borde); color: var(--texto); pointer-events: auto; cursor: ew-resize; touch-action: none; }
+.comparar { display: flex; align-items: center; gap: var(--e-4); margin-top: var(--e-2); }
+.cortina { display: flex; flex: 1; flex-direction: column; gap: 2px; font-size: var(--letra-1); color: var(--texto-suave); }
+
 .vidrio {
   position: relative;
   background: rgb(var(--vidrio) / var(--vidrio-a));
@@ -78,7 +88,8 @@ h1 { font-size: 30px; line-height: 1.05; font-weight: 700; letter-spacing: -0.01
 .muestra[data-muestra='papel'] { background: radial-gradient(circle at 34% 34%, #ffe2b8 0 14%, #8e3522 16%); }
 
 /* Abajo a la izquierda: la cultura. */
-.ficha { grid-area: ficha; align-self: end; justify-self: start; max-width: 400px; padding: 16px 20px 18px; }
+.ficha { grid-area: ficha; align-self: end; justify-self: start; max-width: 460px; padding: 16px 20px 18px; }
+.acciones > * { white-space: nowrap; }
 .eyebrow { display: flex; align-items: center; gap: 8px; color: var(--texto-suave); font-size: var(--letra-1); }
 .punto { flex: none; width: 8px; height: 8px; border-radius: 50%; }
 h2 { margin-top: 4px; font-size: 30px; line-height: 1.05; font-weight: 700; }
@@ -185,6 +196,8 @@ dialog.centro .hoja { padding-bottom: var(--e-6); }
   h2 { font-size: 22px; }
   .acciones { margin-top: var(--e-2); justify-content: space-between; }
   .acciones .boton { flex: 1; }
+  .largo { display: none; }
+  .linea-cortina .lado { top: 12px; font-size: var(--letra-1); }
   .mando { width: auto; gap: 0; padding: 4px 12px 8px; border-radius: 14px; }
   .herramientas { justify-self: stretch; display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 14px; }
   .herramientas button { flex-direction: column; justify-content: center; gap: 3px; min-height: 52px; padding: 4px 2px; font-size: 12px; white-space: normal; text-align: center; line-height: 1.15; }

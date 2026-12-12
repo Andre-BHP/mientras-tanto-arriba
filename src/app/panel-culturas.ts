@@ -13,7 +13,10 @@ const GRUPOS = ['América', 'Asia', 'Europa', 'Oceanía', 'África'];
   host: { '(window:resize)': 'medir()' },
   template: `
     <section aria-labelledby="t-culturas">
-      <h2 id="t-culturas">42 culturas</h2>
+      <h2 id="t-culturas">{{ titulo() }}</h2>
+      @if (ayuda()) {
+        <p class="nota">{{ ayuda() }}</p>
+      }
       <p class="nota">Toca un territorio o un punto en el mapa, o elige en la lista. Las que no traen territorio llevan un punto en el lugar de donde viene el dato.</p>
       <div class="mapa-barra">
         <div class="alternar" role="group" aria-label="Zona del mapa">
@@ -72,6 +75,8 @@ export class PanelCulturas {
 
   readonly indice = input.required<EntradaIndice[]>();
   readonly elegida = input<string | null>(null);
+  readonly titulo = input('42 culturas');
+  readonly ayuda = input('');
   readonly elegir = output<string>();
 
   protected readonly enMexico = signal(false);

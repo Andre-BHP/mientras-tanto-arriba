@@ -76,6 +76,7 @@ const enlace = (fuente: string): string | null => /https?:\/\/\S+/.exec(fuente)?
         <li><a href="https://rhodesmill.org/skyfield/" target="_blank" rel="noopener noreferrer">Skyfield</a>, de Brandon Rhodes, con DE440s del JPL: solo para comprobar los cálculos.</li>
         <li>La baraja de ideas de Uatu y Gambit, de André: cartas dis-019, dis-023, dis-110 y dis-126.</li>
         <li><a href="https://github.com/RemiH06" target="_blank" rel="noopener noreferrer">RemLam (@RemiH06)</a>, de Bakery y Doll.</li>
+        <li>Tres ideas de <a href="https://github.com/RemiH06/iroFactory" target="_blank" rel="noopener noreferrer">iroFactory</a>, de RemiH06 (MIT), adaptadas con código propio: la cortina entre dos culturas (iro-020), la tinta de los nombres según el color del cielo (iro-004) y no animar con la pestaña oculta (iro-002).</li>
         <li>Claude, de Anthropic, en el código.</li>
       </ul>
     </section>
