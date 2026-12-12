@@ -1,0 +1,44 @@
+# Publica la página en GitHub Pages cada vez que se sube algo a main.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run
+      - run: npx ng build --base-href /mientras-tanto-arriba/
+      # Sin rutas de Angular (todo va después del #), pero por si alguien entra a una dirección que no existe.
+      - run: cp dist/arriba/browser/index.html dist/arriba/browser/404.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/arriba/browser
+
+  publicar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - id: despliegue
+        uses: actions/deploy-pages@v4

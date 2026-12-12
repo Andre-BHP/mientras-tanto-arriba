@@ -1,16 +1,3 @@
-@font-face { font-family: 'Alegreya Sans'; src: url('/fuentes/alegreya-sans-regular.woff2') format('woff2'); font-weight: 400; font-display: block; }
-@font-face { font-family: 'Alegreya Sans'; src: url('/fuentes/alegreya-sans-cursiva.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: block; }
-@font-face { font-family: 'Alegreya Sans'; src: url('/fuentes/alegreya-sans-media.woff2') format('woff2'); font-weight: 500; font-display: block; }
-@font-face { font-family: 'Alegreya Sans'; src: url('/fuentes/alegreya-sans-negrita.woff2') format('woff2'); font-weight: 700; font-display: block; }
-@font-face { font-family: 'Noto china'; src: url('/fuentes/noto-china.woff2') format('woff2'); }
-@font-face { font-family: 'Noto japonesa'; src: url('/fuentes/noto-japonesa.woff2') format('woff2'); }
-@font-face { font-family: 'Noto coreana'; src: url('/fuentes/noto-coreana.woff2') format('woff2'); }
-@font-face { font-family: 'Noto tibetana'; src: url('/fuentes/noto-tibetana.woff2') format('woff2'); }
-@font-face { font-family: 'Noto devanagari'; src: url('/fuentes/noto-devanagari.woff2') format('woff2'); }
-@font-face { font-family: 'Noto arabe'; src: url('/fuentes/noto-arabe.woff2') format('woff2'); }
-@font-face { font-family: 'Noto cuneiforme'; src: url('/fuentes/noto-cuneiforme.woff2') format('woff2'); }
-@font-face { font-family: 'Noto latina'; src: url('/fuentes/noto-latina.woff2') format('woff2'); }
-
 /* Tokens: una sola escala para todo (carta dis-019). */
 :root {
   --letra-1: 13px; --letra-2: 15px; --letra-3: 17px; --letra-4: 20px; --letra-5: 25px; --letra-6: 34px;
