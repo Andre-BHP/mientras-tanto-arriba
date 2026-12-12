@@ -5,6 +5,7 @@ Uso: python preparar_estrellas.py CARPETA_DE_FUENTES CARPETA_DE_SALIDA
 Espera en CARPETA_DE_FUENTES:
   d3c/stars.8.json, d3c/mw.json       ofrohn/d3-celestial, BSD-3
   fuentes/hip_faltan.tsv              Hipparcos, VizieR I/239
+  fuentes/hip_pm.tsv                  Hipparcos, VizieR I/239: HIP, pmRA, pmDE de todo el catálogo
   vsop/VSOP87D.{mer,ven,ear,mar,jup,sat}   Bureau des Longitudes, 1988
 """
 import base64
@@ -15,6 +16,9 @@ from pathlib import Path
 import numpy as np
 
 ANCHO, ALTO = 480, 240  # rejilla de la Vía Láctea: 0.75 grados por celda
+# Solo se guarda el movimiento propio de las estrellas que se mueven 100 milisegundos de arco por año o más:
+# las demás se corren menos de 10" entre 1900 y 2100, mucho menos que un pixel.
+MOVIMIENTO_MINIMO = 100
 
 
 def estrellas(ent):
@@ -34,6 +38,17 @@ def estrellas(ent):
             agregadas += 1
     orden = sorted(filas.items(), key=lambda x: x[1][2])  # de la más brillante a la más tenue
     print(len(orden), "estrellas;", agregadas, "agregadas de Hipparcos")
+    pm = {}
+    for linea in open(ent / "fuentes/hip_pm.tsv", encoding="utf8"):
+        p = linea.split("\t")
+        if len(p) >= 3 and p[0].strip().isdigit() and p[1].strip() and p[2].strip():
+            pm[int(p[0])] = (float(p[1]), float(p[2]))
+    # Las posiciones de d3-celestial ya están en la época 2000: de ahí se corren con el movimiento propio.
+    mov = []
+    for i, (h, _) in enumerate(orden):
+        if h in pm and (pm[h][0] ** 2 + pm[h][1] ** 2) ** 0.5 >= MOVIMIENTO_MINIMO:
+            mov += [i, round(pm[h][0]), round(pm[h][1])]
+    print(len(mov) // 3, "estrellas con movimiento propio")
     return {
         "fuente": "ofrohn/d3-celestial, data/stars.8.json (BSD-3). "
         f"{agregadas} estrellas más, del catálogo Hipparcos (ESA 1997, VizieR I/239).",
@@ -43,6 +58,9 @@ def estrellas(ent):
         "dec": [round(v[1], 4) for _, v in orden],
         "mag": [round(v[2], 2) for _, v in orden],
         "bv": [None if v[3] is None else round(v[3], 2) for _, v in orden],
+        "movimiento": "Movimiento propio de Hipparcos (ESA 1997, VizieR I/239), en milisegundos de arco por año: "
+        f"lugar en la lista, en ascensión recta (ya multiplicado por cos dec) y en declinación. Solo las de {MOVIMIENTO_MINIMO} o más.",
+        "mov": mov,
     }
 
 

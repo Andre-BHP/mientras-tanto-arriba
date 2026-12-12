@@ -55,7 +55,7 @@ const enlace = (fuente: string): string | null => /https?:\/\/\S+/.exec(fuente)?
       <ul class="lista-creditos">
         <li><a href="https://github.com/Stellarium/stellarium" target="_blank" rel="noopener noreferrer">Stellarium</a>: 37 culturas y sus traducciones al español (commit 0cdd458).</li>
         <li><a href="https://github.com/ofrohn/d3-celestial" target="_blank" rel="noopener noreferrer">d3-celestial</a>, de Olaf Frohn: estrellas y Vía Láctea. BSD-3.</li>
-        <li>Catálogo Hipparcos (ESA, 1997; VizieR I/239): estrellas que faltaban.</li>
+        <li>Catálogo Hipparcos (ESA, 1997; VizieR I/239): estrellas que faltaban y el movimiento propio de las que más se mueven.</li>
         <li><a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a>: 162 mil ciudades, sus nombres en español y su zona horaria. CC BY 4.0.</li>
         <li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>: costas y fronteras del mapa. Dominio público.</li>
         <li>VSOP87, de P. Bretagnon y G. Francou: órbitas de los planetas.</li>

@@ -72,6 +72,18 @@
     "nombre": "Vega",
     "altura": 47.59174,
     "acimut": 54.54302
+   },
+   {
+    "hip": 104214,
+    "nombre": "61 Cygni",
+    "altura": 18.54758,
+    "acimut": 54.47685
+   },
+   {
+    "hip": 108870,
+    "nombre": "Épsilon Indi",
+    "altura": -20.8018,
+    "acimut": 144.28798
    }
   ],
   "astros": [
@@ -185,6 +197,18 @@
     "nombre": "Vega",
     "altura": 38.35889,
     "acimut": 55.37423
+   },
+   {
+    "hip": 104214,
+    "nombre": "61 Cygni",
+    "altura": 9.47946,
+    "acimut": 52.03702
+   },
+   {
+    "hip": 108870,
+    "nombre": "Épsilon Indi",
+    "altura": -25.79177,
+    "acimut": 144.49402
    }
   ],
   "astros": [
@@ -298,6 +322,18 @@
     "nombre": "Vega",
     "altura": -58.32848,
     "acimut": 69.58082
+   },
+   {
+    "hip": 104214,
+    "nombre": "61 Cygni",
+    "altura": -84.94003,
+    "acimut": 14.7504
+   },
+   {
+    "hip": 108870,
+    "nombre": "Épsilon Indi",
+    "altura": 1.27312,
+    "acimut": 186.78803
    }
   ],
   "astros": [
@@ -328,7 +364,7 @@
    },
    {
     "nombre": "jupiter",
-    "altura": -25.08574,
+    "altura": -25.08575,
     "acimut": 263.34837
    },
    {
@@ -411,6 +447,18 @@
     "nombre": "Vega",
     "altura": 40.14337,
     "acimut": 34.6994
+   },
+   {
+    "hip": 104214,
+    "nombre": "61 Cygni",
+    "altura": 14.26526,
+    "acimut": 49.71202
+   },
+   {
+    "hip": 108870,
+    "nombre": "Épsilon Indi",
+    "altura": 2.59334,
+    "acimut": 146.86113
    }
   ],
   "astros": [
@@ -524,6 +572,18 @@
     "nombre": "Vega",
     "altura": 43.23755,
     "acimut": 54.62581
+   },
+   {
+    "hip": 104214,
+    "nombre": "61 Cygni",
+    "altura": 14.26992,
+    "acimut": 53.74585
+   },
+   {
+    "hip": 108870,
+    "nombre": "Épsilon Indi",
+    "altura": -21.96856,
+    "acimut": 144.74245
    }
   ],
   "astros": [
@@ -561,6 +621,256 @@
     "nombre": "saturno",
     "altura": 28.78264,
     "acimut": 268.52784
+   }
+  ]
+ },
+ {
+  "nombre": "Ciudad de México en 1900",
+  "zona": "America/Mexico_City",
+  "fecha": [
+   1900,
+   6,
+   1,
+   22,
+   0
+  ],
+  "latitud": 19.4326,
+  "longitud": -99.1332,
+  "utc": -2195839404000,
+  "estrellas": [
+   {
+    "hip": 7588,
+    "nombre": "Achernar",
+    "altura": -49.76901,
+    "acimut": 166.24833
+   },
+   {
+    "hip": 11767,
+    "nombre": "Polar",
+    "altura": 18.27631,
+    "acimut": 0.43396
+   },
+   {
+    "hip": 24436,
+    "nombre": "Rigel",
+    "altura": -52.2933,
+    "acimut": 281.86091
+   },
+   {
+    "hip": 24608,
+    "nombre": "Capela",
+    "altura": -16.52511,
+    "acimut": 334.01859
+   },
+   {
+    "hip": 27989,
+    "nombre": "Betelgeuse",
+    "altura": -36.31812,
+    "acimut": 295.37474
+   },
+   {
+    "hip": 30438,
+    "nombre": "Canopo",
+    "altura": -36.21978,
+    "acimut": 218.14865
+   },
+   {
+    "hip": 32349,
+    "nombre": "Sirio",
+    "altura": -33.17371,
+    "acimut": 262.47764
+   },
+   {
+    "hip": 69673,
+    "nombre": "Arturo",
+    "altura": 82.99954,
+    "acimut": 273.43374
+   },
+   {
+    "hip": 71683,
+    "nombre": "Alfa Centauri",
+    "altura": 10.12998,
+    "acimut": 180.99403
+   },
+   {
+    "hip": 91262,
+    "nombre": "Vega",
+    "altura": 36.58224,
+    "acimut": 55.69174
+   },
+   {
+    "hip": 104214,
+    "nombre": "61 Cygni",
+    "altura": 7.83348,
+    "acimut": 52.10218
+   },
+   {
+    "hip": 108870,
+    "nombre": "Épsilon Indi",
+    "altura": -26.34094,
+    "acimut": 145.06587
+   }
+  ],
+  "astros": [
+   {
+    "nombre": "Sol",
+    "altura": -39.48004,
+    "acimut": 323.90797
+   },
+   {
+    "nombre": "Luna",
+    "altura": 1.74104,
+    "acimut": 284.31602
+   },
+   {
+    "nombre": "mercurio",
+    "altura": -36.17843,
+    "acimut": 321.66639
+   },
+   {
+    "nombre": "venus",
+    "altura": -7.28508,
+    "acimut": 299.16633
+   },
+   {
+    "nombre": "marte",
+    "altura": -55.71413,
+    "acimut": 1.23216
+   },
+   {
+    "nombre": "jupiter",
+    "altura": 44.12748,
+    "acimut": 148.82142
+   },
+   {
+    "nombre": "saturno",
+    "altura": 23.20518,
+    "acimut": 126.21263
+   }
+  ]
+ },
+ {
+  "nombre": "Santiago de Chile en 2100",
+  "zona": "America/Santiago",
+  "fecha": [
+   2100,
+   8,
+   15,
+   23,
+   0
+  ],
+  "latitud": -33.4489,
+  "longitud": -70.6693,
+  "utc": 4122068400000,
+  "estrellas": [
+   {
+    "hip": 7588,
+    "nombre": "Achernar",
+    "altura": 29.29445,
+    "acimut": 141.1029
+   },
+   {
+    "hip": 11767,
+    "nombre": "Polar",
+    "altura": -33.84733,
+    "acimut": 0.28185
+   },
+   {
+    "hip": 24436,
+    "nombre": "Rigel",
+    "altura": -34.30216,
+    "acimut": 130.91186
+   },
+   {
+    "hip": 24608,
+    "nombre": "Capela",
+    "altura": -58.61852,
+    "acimut": 54.9091
+   },
+   {
+    "hip": 27989,
+    "nombre": "Betelgeuse",
+    "altura": -52.78103,
+    "acimut": 127.87654
+   },
+   {
+    "hip": 30438,
+    "nombre": "Canopo",
+    "altura": -1.61635,
+    "acimut": 166.6616
+   },
+   {
+    "hip": 32349,
+    "nombre": "Sirio",
+    "altura": -37.27127,
+    "acimut": 159.9745
+   },
+   {
+    "hip": 69673,
+    "nombre": "Arturo",
+    "altura": -5.27958,
+    "acimut": 288.9155
+   },
+   {
+    "hip": 71683,
+    "nombre": "Alfa Centauri",
+    "altura": 34.85401,
+    "acimut": 214.87397
+   },
+   {
+    "hip": 91262,
+    "nombre": "Vega",
+    "altura": 15.58253,
+    "acimut": 344.87115
+   },
+   {
+    "hip": 104214,
+    "nombre": "61 Cygni",
+    "altura": 15.21308,
+    "acimut": 15.08736
+   },
+   {
+    "hip": 108870,
+    "nombre": "Épsilon Indi",
+    "altura": 57.4506,
+    "acimut": 145.04447
+   }
+  ],
+  "astros": [
+   {
+    "nombre": "Sol",
+    "altura": -58.6801,
+    "acimut": 237.38371
+   },
+   {
+    "nombre": "Luna",
+    "altura": 70.56962,
+    "acimut": 281.2349
+   },
+   {
+    "nombre": "mercurio",
+    "altura": -45.47165,
+    "acimut": 247.48583
+   },
+   {
+    "nombre": "venus",
+    "altura": -69.17331,
+    "acimut": 122.2892
+   },
+   {
+    "nombre": "marte",
+    "altura": -41.65162,
+    "acimut": 248.71593
+   },
+   {
+    "nombre": "jupiter",
+    "altura": -5.2283,
+    "acimut": 258.65357
+   },
+   {
+    "nombre": "saturno",
+    "altura": -2.63266,
+    "acimut": 260.47798
    }
   ]
  }

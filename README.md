@@ -60,13 +60,25 @@ Con la página abierta no se llama a ningún otro servidor: estrellas, culturas 
 npm test
 ```
 
-Compara 10 estrellas, el Sol, la Luna y los cinco planetas contra Skyfield (efemérides DE421 del JPL) en cinco momentos: Guadalajara 2026, Ciudad de México 2015 con horario de verano, Sídney 2000, Quito 1999 y Ciudad de México 1950.
+Compara 12 estrellas, el Sol, la Luna y los cinco planetas contra Skyfield (efemérides DE440s del JPL) en siete momentos:
+
+- Guadalajara 2026.
+- Ciudad de México 2015, con horario de verano.
+- Sídney 2000.
+- Quito 1999.
+- Ciudad de México 1950.
+- Ciudad de México 1900, con la hora local de entonces (UTC−6:36:36).
+- Santiago de Chile 2100.
+
+Entre las 12 están las tres que más se mueven de las que se ven a simple vista: Alfa Centauri, 61 Cygni y Épsilon Indi.
 
 | Astro | Diferencia permitida | Diferencia mayor |
 |---|---|---|
-| Estrellas | 0.1° | 0.055° |
+| Estrellas | 0.1° | 0.008° |
 | Sol y planetas | 0.2° | 0.014° |
-| Luna | 0.5° | 0.013° |
+| Luna | 0.5° | 0.031° |
+
+La Luna se aleja más en 2100 porque nadie sabe todavía cuánto se va a frenar la Tierra; la página y Skyfield usan fórmulas distintas para adivinarlo.
 
 Skyfield solo sirve para comprobar; no forma parte de la página.
 
@@ -90,7 +102,8 @@ Además se comprobó en Edge, con la página abierta:
 - **Rapidez:** con el procesador 4 veces más lento, mover la hora o girar tarda de 11 a 18 ms por cuadro (mediana) en los tres estilos; la meta era menos de 33 ms.
 
 **Límites conocidos**
-- Las estrellas no llevan movimiento propio. La diferencia mayor es de Alfa Centauri en 1950.
+- Las estrellas llevan movimiento propio (Hipparcos) solo si se mueven 100 milisegundos de arco por año o más: son 4,895. Las demás se correrían menos de 10" entre 1900 y 2100, mucho menos que un pixel. Sin el movimiento propio, Alfa Centauri quedaba 0.10° fuera en 2100; con él, a 0.004°.
+- En 2100 se supone que el reloj sigue al tiempo universal: nadie sabe cuántos segundos intercalares habrá.
 - Las alturas van sin refracción del aire.
 - Dos figuras de Stellarium vienen sin estrellas y no se dibujan: 天田(牛宿), de la japonesa, y «Doce estados», de la coreana.
 - Las descripciones largas de las culturas siguen en inglés.
@@ -165,11 +178,11 @@ Cada archivo conserva su licencia original, no la del proyecto. A las de Stellar
 ### Datos del cielo
 
 - [d3-celestial](https://github.com/ofrohn/d3-celestial), de Olaf Frohn: estrellas y Vía Láctea. BSD-3, texto en `public/datos/LICENCIA-d3-celestial.txt`.
-- Catálogo Hipparcos (ESA, 1997; VizieR I/239): 42 estrellas que faltaban.
+- Catálogo Hipparcos (ESA, 1997; VizieR I/239): 42 estrellas que faltaban y el movimiento propio.
 - VSOP87, de P. Bretagnon y G. Francou (Bureau des Longitudes, hoy IMCCE): órbitas de los planetas.
 - Jean Meeus, *Astronomical Algorithms*, 2.ª ed.: fórmulas.
 - Fred Espenak y Jean Meeus: diferencia entre la hora civil y la de los astros.
-- [Skyfield](https://rhodesmill.org/skyfield/), de Brandon Rhodes, con DE421 del JPL: comprobación.
+- [Skyfield](https://rhodesmill.org/skyfield/), de Brandon Rhodes, con DE440s del JPL: comprobación.
 
 ### Lugares y mapa
 
