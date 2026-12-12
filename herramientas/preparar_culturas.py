@@ -9,6 +9,7 @@ Uso: python preparar_culturas.py CARPETA_DE_FUENTES CARPETA_DE_SALIDA
 import html
 import json
 import re
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -186,6 +187,10 @@ def main(ent, sal):
             por_nota[(m[1], m[2])] = es
         por_texto[junto(original)] = es
     correcciones = json.load(open(AQUI / "correcciones_es.json", encoding="utf8"))
+    # Se escribe en una carpeta aparte y al final se pasa archivo por archivo: la carpeta de salida nunca queda vacía,
+    # así el servidor de desarrollo que la está sirviendo no se cae a medio camino.
+    destino_final = sal
+    sal = sal.parent / f".{sal.name}.nuevo"
     if sal.exists():
         shutil.rmtree(sal)
     sal.mkdir(parents=True)
@@ -261,6 +266,22 @@ def main(ent, sal):
 
     (sal / "indice.json").write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding="utf8")
     print(len(indice), "culturas,", total, "constelaciones; sin traducción:", sin_traduccion)
+    reemplazar(sal, destino_final)
+
+
+def reemplazar(nueva, destino):
+    """Pasa cada archivo de `nueva` a `destino` con os.replace (no deja archivos a medias) y quita los que ya no van."""
+    nuevos = {p.relative_to(nueva) for p in nueva.rglob("*") if p.is_file()}
+    for r in sorted(nuevos):
+        (destino / r).parent.mkdir(parents=True, exist_ok=True)
+        os.replace(nueva / r, destino / r)
+    if destino.exists():
+        for p in sorted(destino.rglob("*"), reverse=True):
+            if p.is_file() and p.relative_to(destino) not in nuevos:
+                p.unlink()
+            elif p.is_dir() and not any(p.iterdir()):
+                p.rmdir()
+    shutil.rmtree(nueva)
 
 
 if __name__ == "__main__":

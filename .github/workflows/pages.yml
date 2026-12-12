@@ -19,8 +19,8 @@ jobs:
   construir:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -29,7 +29,7 @@ jobs:
       - run: npx ng build --base-href /mientras-tanto-arriba/
       # Sin rutas de Angular (todo va después del #), pero por si alguien entra a una dirección que no existe.
       - run: cp dist/arriba/browser/index.html dist/arriba/browser/404.html
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/arriba/browser
 
@@ -41,4 +41,4 @@ jobs:
       url: ${{ steps.despliegue.outputs.page_url }}
     steps:
       - id: despliegue
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

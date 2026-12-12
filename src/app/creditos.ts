@@ -72,7 +72,7 @@ const enlace = (fuente: string): string | null => /https?:\/\/\S+/.exec(fuente)?
       <h3>Herramientas e ideas</h3>
       <ul class="lista-creditos">
         <li><a href="https://angular.dev" target="_blank" rel="noopener noreferrer">Angular</a> y TypeScript, para la página.</li>
-        <li><a href="https://rhodesmill.org/skyfield/" target="_blank" rel="noopener noreferrer">Skyfield</a>, de Brandon Rhodes, con DE421 del JPL: solo para comprobar los cálculos.</li>
+        <li><a href="https://rhodesmill.org/skyfield/" target="_blank" rel="noopener noreferrer">Skyfield</a>, de Brandon Rhodes, con DE440s del JPL: solo para comprobar los cálculos.</li>
         <li>La baraja de ideas de Uatu y Gambit, de André: cartas dis-019, dis-023, dis-110 y dis-126.</li>
         <li><a href="https://github.com/RemiH06" target="_blank" rel="noopener noreferrer">RemLam (@RemiH06)</a>, de Bakery y Doll.</li>
         <li>Claude, de Anthropic, en el código.</li>

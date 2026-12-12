@@ -22,7 +22,9 @@ import { lugarDeCiudad, Ubicacion } from './ubicacion';
       <p class="nota">Aproximada toma la ciudad más cercana; exacta, tus coordenadas, que irán en el enlace si lo compartes. La página no envía tu ubicación a ningún lado.</p>
 
       <label class="campo" for="buscar-ciudad">Buscar ciudad o escribir coordenadas</label>
+      <div class="buscador">
       <input
+        #campo
         id="buscar-ciudad"
         type="search"
         autocomplete="off"
@@ -33,6 +35,13 @@ import { lugarDeCiudad, Ubicacion } from './ubicacion';
         (keydown.enter)="primero()"
         aria-describedby="ayuda-buscar"
       />
+      @if (consulta()) {
+        <!-- Botón propio en lugar de la cruz del navegador, que es una imagen distinta en cada uno. -->
+        <button type="button" class="borrar" aria-label="Borrar la búsqueda" (click)="escribir(''); campo.focus()">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" /></svg>
+        </button>
+      }
+      </div>
       <p id="ayuda-buscar" class="nota">Si hay varias con el mismo nombre, agrega el estado o el país después de una coma: «Guadalajara, España».</p>
 
       <div aria-live="polite">

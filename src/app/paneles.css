@@ -17,6 +17,11 @@ p { margin-top: var(--e-2); }
 input[type='search'], input[type='date'], input[type='time'] {
   width: 100%; min-height: 44px; margin-top: var(--e-1); padding: 0 var(--e-3); background: var(--campo); color: var(--tinta); border: 1px solid var(--borde); border-radius: var(--radio); color-scheme: dark;
 }
+.buscador { position: relative; }
+.buscador input { padding-right: 48px; }
+input[type='search']::-webkit-search-cancel-button { appearance: none; display: none; }
+.borrar { position: absolute; right: 2px; bottom: 2px; display: grid; place-items: center; width: 40px; height: 40px; background: transparent; color: var(--suave); border: 0; border-radius: var(--radio); cursor: pointer; }
+.borrar:hover { color: var(--tinta); background: var(--hoja-alta); }
 input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
 .fila { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--e-3); }
 .fila .campo { margin-top: var(--e-3); }
