@@ -1,0 +1,59 @@
+Mientras tanto, arriba
+======================
+
+Este repositorio junta código propio y datos de terceros. Cada parte lleva su
+propia licencia.
+
+1. Código propio (src/, herramientas/, pruebas/ y archivos de configuración)
+----------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 André Bernard Heredia Pérez
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+2. Datos de las culturas (public/datos/culturas/, datos/propias/)
+-----------------------------------------------------------------
+
+La licencia MIT NO cubre estos archivos. Cada uno conserva la licencia de su
+fuente, indicada dentro del archivo y en el README:
+
+- GNU GPL v2.0, CC BY-SA 3.0/4.0 y CC BY 4.0: culturas de Stellarium
+  (commit 0cdd458e6bfdef492f856aa3bc01346ccc8c253f), con los cambios que se
+  anotan en cada archivo.
+- CC BY-ND 4.0 (babylonian_mulapin, arabic_al-sufi, zulu, xhosa, khoi-san):
+  van sin modificar en public/datos/culturas/nd/.
+- CC BY-NC-SA 4.0 (maya): uso no comercial.
+- Potawatomi: CC BY-SA 4.0 con etiquetas TK (de temporada, no comercial,
+  creativa, voz de la comunidad).
+- Huave: datos con su cita a Alessandro Lupo; el artículo no se incluye.
+- Kumiai: CC BY-SA 4.0 (lista tomada de Wikipedia, con su cita a Connolly).
+- Rarámuri y tepehuana: dominio público (Carl Lumholtz, 1902).
+
+Por la licencia maya y las etiquetas TK potawatomi, el proyecto completo es
+de uso no comercial: no se puede vender ni llevar anuncios.
+
+3. Otros datos y letras
+-----------------------
+
+- Estrellas y Vía Láctea: d3-celestial, BSD-3 (public/datos/LICENCIA-d3-celestial.txt).
+- Ciudades: GeoNames, CC BY 4.0 (public/datos/LICENCIA-geonames.txt).
+- Mapa: Natural Earth, dominio público.
+- Letras: SIL Open Font License (public/fuentes/).

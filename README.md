@@ -94,7 +94,18 @@ Además se comprobó en Edge, con la página abierta:
 - Las descripciones largas de las culturas siguen en inglés.
 - Mientras se arrastra, Cianotipia y Papel perforado se dibujan sin textura ni sombras para no trabarse. Al soltar vuelven completos.
 
+## Licencia
+
+Es un proyecto **sin fines de lucro**. La cultura maya (CC BY-NC-SA 4.0) y la potawatomi (etiquetas TK no comerciales) no permiten uso comercial, así que la página no se puede vender ni llevar anuncios.
+
+- **Código propio** (`src/`, `herramientas/`, `pruebas/`): licencia MIT. Ver `LICENSE`.
+- **Datos de cada cultura:** conservan su licencia original, indicada dentro de cada archivo y en la tabla de abajo.
+- **Culturas CC BY-ND** (babilónica, árabe, zulú, xhosa, khoi y san): sus archivos de Stellarium (`index.json` y `description.md`) van **sin modificar** en `public/datos/culturas/nd/`. La página los lee y los dibuja tal cual; su texto no se traduce ni se recorta.
+- **Datos del cielo, ciudades, mapa y letras:** cada uno con su licencia, en las secciones de abajo.
+
 ## Herramientas y créditos
+
+Las 37 culturas de Stellarium salen de [stellarium/skycultures](https://github.com/Stellarium/stellarium/tree/0cdd458e6bfdef492f856aa3bc01346ccc8c253f/skycultures), commit `0cdd458e6bfdef492f856aa3bc01346ccc8c253f`. Las otras cuatro (huave, kumiai, rarámuri y tepehuana) se armaron para este proyecto con las fuentes de Lupo, Connolly y Lumholtz que aparecen en la tabla.
 
 ### Culturas
 

@@ -30,7 +30,7 @@ yarn-error.log
 .history/*
 
 # Miscellaneous
-/.angular/cache
+/.angular
 .sass-cache/
 /connect.lock
 /coverage
@@ -42,3 +42,24 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Secretos (este proyecto no usa ninguno, pero por si acaso)
+.env
+.env.*
+!.env.example
+
+# Descargas e intermedios de las herramientas de Python (GeoNames, Natural Earth, Stellarium, Skyfield)
+*.zip
+*.bsp
+*.shp
+*.dbf
+*.shx
+*.prj
+herramientas/fuentes/
+herramientas/descargas/
+__pycache__/
+.venv/
+*.log
+
+# Documentos con derechos (el artículo de Lupo no se sube)
+*.pdf
