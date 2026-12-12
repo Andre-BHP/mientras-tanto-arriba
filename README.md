@@ -106,7 +106,7 @@ Además se comprobó en Edge, con la página abierta:
 - En 2100 se supone que el reloj sigue al tiempo universal: nadie sabe cuántos segundos intercalares habrá.
 - Las alturas van sin refracción del aire.
 - Dos figuras de Stellarium vienen sin estrellas y no se dibujan: 天田(牛宿), de la japonesa, y «Doce estados», de la coreana.
-- Las descripciones largas de las culturas siguen en inglés.
+- Las historias y descripciones de las culturas CC BY-ND siguen en inglés: su licencia no permite traducirlas. La página lo dice junto a cada texto.
 - Mientras se arrastra, Cianotipia y Papel perforado se dibujan sin textura ni sombras para no trabarse. Al soltar vuelven completos.
 
 ## Licencia
@@ -124,7 +124,7 @@ Las 37 culturas de Stellarium salen de [stellarium/skycultures](https://github.c
 
 ### Culturas
 
-Cada archivo conserva su licencia original, no la del proyecto. A las de Stellarium con licencia modificable se les quitaron las ilustraciones y se les agregaron los nombres en español, con la traducción de Stellarium revisada.
+Cada archivo conserva su licencia original, no la del proyecto. A las de Stellarium con licencia modificable se les quitaron las ilustraciones y se les agregaron los nombres en español, con la traducción de Stellarium revisada. Los pocos textos que Stellarium no traía en español (la introducción mexica y fichas potawatomi, tukano, macedonia y samoana) los tradujo este proyecto, en `herramientas/traducciones_es.json`, y la página lo indica.
 
 - **CC BY-ND** (babilónica, árabe, zulú, xhosa, khoi y san): sus archivos están intactos en `public/datos/culturas/nd/` y se dibujan al vuelo. Su texto queda en su idioma.
 - **CC BY-NC-SA** (maya): uso no comercial. Esta página no puede vender ni llevar anuncios.

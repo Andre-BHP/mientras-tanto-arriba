@@ -133,7 +133,9 @@
         }
       </div>
       @if (h.idioma === 'en') {
-        <p class="detalle">{{ cultura()?.ficha?.licencia?.modificable ? 'Texto en inglés: la fuente no trae traducción.' : 'Texto original en inglés: su licencia no permite traducirlo.' }}</p>
+        <p class="detalle">{{ cultura()?.ficha?.licencia?.modificable ? 'Texto en inglés: la fuente no trae traducción.' : 'Texto original en inglés: su licencia (CC BY-ND) no permite traducirlo ni cambiarlo, así que va tal como lo publicaron sus autores.' }}</p>
+      } @else if (h.traduccion === 'propia') {
+        <p class="detalle">Traducción de este proyecto; la fuente lo trae en inglés.</p>
       }
     } @else if (f.nota) {
       <p class="historia">{{ f.nota }}</p>
@@ -189,7 +191,9 @@
                   }
                 </div>
                 @if (i.idioma === 'en') {
-                  <p class="nota">{{ c.ficha.licencia.modificable ? 'Texto en inglés: la fuente no trae traducción.' : 'Texto original en inglés: su licencia no permite traducirlo.' }}</p>
+                  <p class="nota">{{ c.ficha.licencia.modificable ? 'Texto en inglés: la fuente no trae traducción.' : 'Texto original en inglés: su licencia (CC BY-ND) no permite traducirlo ni cambiarlo, así que va tal como lo publicaron sus autores.' }}</p>
+                } @else if (i.traduccion === 'propia') {
+                  <p class="nota">Traducción de este proyecto; la fuente lo trae en inglés.</p>
                 }
               }
               @if (c.ficha.nota) {

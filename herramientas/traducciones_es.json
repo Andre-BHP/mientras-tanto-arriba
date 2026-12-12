@@ -1,0 +1,44 @@
+{
+  "_nota": "Traducciones al español de este proyecto para los textos que Stellarium no trae en español. Son fieles al original; solo se quitan las etiquetas «(pronunciation)», que en Stellarium son enlaces a audio, y se avisa de la imagen que no se incluye. Las culturas CC BY-ND no están aquí: su texto no se toca.",
+  "aztec": {
+    "introduccion": "Para los antiguos aztecas, el conocimiento del cielo nocturno y del movimiento de las estrellas era muy importante para sus calendarios y para medir los ciclos agrícolas y los sagrados. Sin embargo, gran parte de ese conocimiento se perdió a consecuencia de la conquista española, que ocurrió en el continente americano en el siglo XVI.\n\nLos elementos de la sociedad azteca, como la cultura, la economía y la ciencia, se conservan en los tlacuilos, palabra que viene del náhuatl antiguo tlacuiloa, que significa escribir con dibujos. Estos tlacuilos se guardaban en el amoxcalli, de amoxtli, libros, y calli, casa. Después se les conoció como códices, palabra que viene del latín codex, que significa libro escrito.\n\nDespués de la conquista española, muchos de los códices prehispánicos fueron destruidos. Su rasgo principal es que se pintaban en materiales muy distintos, como piel de venado, papel amate o tela de algodón, y no tenían texto: solo dibujos o glifos. Sin embargo, el registro de las costumbres mesoamericanas siguió después de la conquista gracias al trabajo de algunos indígenas y de algunos frailes españoles. Estos se conocen como códices coloniales. En ellos cambia la forma de dibujar, por las nuevas técnicas de dibujo y los nuevos materiales traídos de Europa, y también porque se agrega texto descriptivo en español y en náhuatl.\n\nConstrucción astronómica\n\nPor desgracia, es muy poco el conocimiento astronómico azteca que queda en los códices. En el original aquí va una imagen, que no se incluye en esta página: es una de las pocas que nombran algunas constelaciones y fenómenos astronómicos identificados por los aztecas. Pertenece a los Primeros Memoriales, manuscrito colonial del siglo XVI escrito por fray Bernardino de Sahagún.\n\nEn este trabajo se explican algunas figuras estelares aztecas para Stellarium."
+  },
+  "macedonian": {
+    "CON macedonian 008": "El aspecto circular y brumoso de la galaxia de Andrómeda (M31) llevó a la gente a ver en ella la era de trilla con paja de donde el sacerdote le robaba a su ahijado."
+  },
+  "samoan": {
+    "CON samoan 002": "Dos hombres: Alfa y Beta Centauri juntas. Se relacionan con la leyenda de Sumu (Crux, la Cruz del Sur)."
+  },
+  "potawatomi": {
+    "CON potawatomi Snake": "Potawatomi: Mshignébêk\n\nTraducción: Gran serpiente\n\nConstelación occidental que le corresponde: Hidra",
+    "CON potawatomi Panther": "Potawatomi: Nambezho\n\nTraducción: Pantera subacuática\n\nConstelación occidental que le corresponde: Leo",
+    "CON potawatomi Wolf": "Potawatomi: Mo’ëwé\n\nTraducción: Lobo\n\nConstelación occidental que le corresponde: Can Mayor",
+    "CON potawatomi Beaver": "Potawatomi: Mëk\n\nTraducción: Castor\n\nConstelación occidental que le corresponde: Géminis",
+    "CON potawatomi WinterMaker": "Potawatomi: Pondésé / Ktthe Sabé / Nenikboz\n\nTraducción: El que hace el invierno / Pie Grande / Nanabozho\n\nConstelación occidental que le corresponde: Orión (no tiene arco, como sí lo tiene Nenikboz/Nanabozho)",
+    "CON potawatomi Bison": "Potawatomi: Bzhêké\n\nTraducción: Bisonte\n\nConstelación occidental que le corresponde: Tauro",
+    "CON potawatomi Stones": "Potawatomi: Mdodo Senik\n\nTraducción: Piedras de la cabaña de sudar\n\nConstelación occidental que le corresponde: las Pléyades",
+    "CON potawatomi Canoe": "Potawatomi: Shkenigshêk égi-nsogmowat\n\nTraducción: Tres hermanos que flotan en una canoa\n\nConstelación occidental que le corresponde: Casiopea",
+    "CON potawatomi Turtle": "Potawatomi: Mshiké\n\nTraducción: Tortuga\n\nConstelación occidental que le corresponde: Auriga",
+    "CON potawatomi Fisher": "Potawatomi: Wthik\n\nTraducción: Pekán\n\nConstelación occidental que le corresponde: Osa Mayor",
+    "CON potawatomi Loon": "Potawatomi: Mang\n\nTraducción: Colimbo\n\nConstelación occidental que le corresponde: Osa Menor",
+    "CON potawatomi Crane": "Potawatomi: Thethak / Wabzhi / Bgak\n\nTraducción: Grulla / Cisne / Ser alado con aspecto de esqueleto humano\n\nConstelación occidental que le corresponde: la Cruz de verano",
+    "CON potawatomi Moose": "Potawatomi: Moz\n\nTraducción: Alce\n\nConstelación occidental que le corresponde: Pegaso",
+    "CON potawatomi Fish": "Potawatomi: Gigo\n\nTraducción: Pez\n\nConstelación occidental que le corresponde: Delfín",
+    "CON potawatomi Bear": "Potawatomi: Mko Shtegwan\n\nTraducción: Cabeza de oso\n\nConstelación occidental que le corresponde: el Triángulo de verano",
+    "CON potawatomi Exhausted": "Potawatomi: Wénondeshik\n\nTraducción: El que está agotado\n\nConstelación occidental que le corresponde: Hércules",
+    "CON potawatomi SweatLodge": "Potawatomi: Mdodoswen\n\nTraducción: Cabaña de sudar\n\nConstelación occidental que le corresponde: Corona Boreal",
+    "CON potawatomi Nanabozho": "Potawatomi: Nenikboz\n\nTraducción: Nanabozho\n\nConstelación occidental que le corresponde: Escorpión"
+  },
+  "tukano": {
+    "CON tukano 001": "Una gran serpiente que está en parte de nuestras constelaciones de Escorpión, Sagitario y Corona Austral. Que se oculte junto con la puesta del sol marca el comienzo del año para este grupo de tukanos.",
+    "CON tukano 002": "Esta constelación está en nuestra constelación del Delfín y en parte de la del Águila. Este grupo de estrellas tenues está en un campo estelar pobre, salvo por la brillante Altair (Alfa del Águila).",
+    "CON tukano 004": "Ambas constelaciones se juntan en unas pocas estrellas brillantes de la zona de Acuario y Piscis. Tratar de verla de noche es un reto maravilloso.",
+    "CON tukano 005": "Es una constelación grande, de las más grandes, en la parte norte del cielo nocturno. Toda la noche cerca del horizonte, el gran puma se describe dentro de nuestras constelaciones de Cefeo, Casiopea y Perseo.",
+    "CON tukano 006": "Nhorkoatero quiere decir literalmente grupo de estrellas. Identificada con nuestras Pléyades, es muy importante para los tukanos como marcador del tiempo dentro de un calendario complejo. También sirve para señalar la temporada de lluvias.",
+    "CON tukano 007": "Se identifica con nuestro cúmulo abierto de las Híades, en Tauro, con la brillante Aldebarán siguiendo a las Pléyades. Es un asterismo fácil de ver en todo el cielo.",
+    "CON tukano 008": "Hecha con parte del cinturón de Orión y dos de las estrellas más brillantes de esa constelación, nuestras Betelgeuse y Bellatrix, esta constelación representa para el grupo tukano una parte de una herramienta que se usa para tallar madera.",
+    "CON tukano 009": "Todavía se discute la posición real de esta constelación: si sus estrellas están en la región de la Cabellera de Berenice o dentro del Cuervo. Elegimos la primera región porque los tukanos de la comunidad de São José II la presentaron como la verdadera.",
+    "CON tukano 010": "Esta constelación se describe como la constelación occidental de la Cruz del Sur. A veces, para los tukanos, esta constelación occidental tradicional también significa una nutria o una tortuga.",
+    "CON tukano 011": "Esta serpiente corresponde a las estrellas más brillantes de nuestro Carro, en la Osa Mayor. Según una leyenda, cuando esta constelación toca el horizonte después de la puesta del sol, se traga casi todos los peces del río principal."
+  }
+}

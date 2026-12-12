@@ -187,6 +187,8 @@ def main(ent, sal):
             por_nota[(m[1], m[2])] = es
         por_texto[junto(original)] = es
     correcciones = json.load(open(AQUI / "correcciones_es.json", encoding="utf8"))
+    # Textos que Stellarium no trae en español, traducidos para este proyecto (nunca los de las culturas CC BY-ND).
+    traducciones = json.load(open(AQUI / "traducciones_es.json", encoding="utf8"))
     # Se escribe en una carpeta aparte y al final se pasa archivo por archivo: la carpeta de salida nunca queda vacía,
     # así el servidor de desarrollo que la está sirviendo no se cae a medio camino.
     destino_final = sal
@@ -243,6 +245,8 @@ def main(ent, sal):
                     if not ingles and not c["common_name"].get("native"):
                         n["orientacion"] = True
                     h = historia(md, titulo, c, por_nota, por_texto)
+                    if h and h["idioma"] != "es" and c["id"] in traducciones.get(id_, {}):
+                        h = {"texto": traducciones[id_][c["id"]], "idioma": "es", "traduccion": "propia"}
                     if h:
                         n["historia"] = h
                     salida.append(n)
@@ -251,8 +255,12 @@ def main(ent, sal):
                 ficha["referencias"] = html.unescape(seccion(md, "References"))
                 intro = seccion(md, "Introduction")
                 es = por_texto.get(junto(intro)) if intro else None
-                if intro:
+                if intro and not es and "introduccion" in traducciones.get(id_, {}):
+                    ficha["introduccion"] = {"texto": traducciones[id_]["introduccion"], "idioma": "es", "traduccion": "propia"}
+                elif intro:
                     ficha["introduccion"] = {"texto": texto_plano(es or intro), "idioma": "es" if es else "en"}
+                if id_ in traducciones:
+                    ficha["cambios"] += " Los textos que Stellarium no traía en español los tradujo este proyecto."
                 if (sc / id_ / "territory.geojson").exists():
                     t = json.load(open(sc / id_ / "territory.geojson", encoding="utf8"))
                     ficha["territorio"] = [

@@ -137,18 +137,19 @@ describe('Historias', () => {
     }
   });
 
-  it('596 historias de Stellarium y propias, y casi todas en español', () => {
-    let total = 0, es = 0;
+  it('596 historias de Stellarium y propias, todas en español', () => {
+    let total = 0;
     for (const { id } of indice) {
       const f = JSON.parse(readFileSync(`public/datos/culturas/${id}.json`, 'utf8'));
+      if (f.introduccion) expect(f.introduccion.idioma, `${id}: introducción`).toBe('es');
       for (const c of f.constelaciones ?? []) {
         if (!c.historia) continue;
         total++;
-        if (c.historia.idioma === 'es') es++;
+        expect(c.historia.idioma, `${id}: ${c.id}`).toBe('es');
         expect(c.historia.texto).not.toMatch(/<[a-z]|\\[nrt]|\t/);
       }
     }
+    // Las de las culturas CC BY-ND no cuentan: van intactas, en inglés, en public/datos/culturas/nd/.
     expect(total).toBe(596);
-    expect(es / total).toBeGreaterThan(0.9);
   });
 });

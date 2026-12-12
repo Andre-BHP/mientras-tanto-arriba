@@ -22,6 +22,8 @@ export interface ConstelacionCruda {
 export interface Texto {
   texto: string;
   idioma: 'es' | 'en';
+  /** «propia» si Stellarium no lo traía en español y lo tradujo este proyecto. */
+  traduccion?: 'propia';
 }
 
 export interface FichaCultura {
@@ -121,6 +123,10 @@ export function leerCultura(ficha: FichaCultura, constelaciones: ConstelacionCru
     const r = seccionCruda(descripcion, 'References');
     if (r) ficha = { ...ficha, referencias: r };
   }
+  // Mismo apóstrofo (’) en nombres, historias e introducción: «Ch'oom» y «Ch’oom» venían mezclados.
+  // Los textos CC BY-ND se dejan como vienen.
+  const tipografia = (t: Texto | null): Texto | null => (t && ficha.licencia.modificable ? { ...t, texto: signos(t.texto) } : t);
+  if (ficha.introduccion) ficha = { ...ficha, introduccion: tipografia(ficha.introduccion)! };
   const faltantes: Punto[] = [];
   const figuras = constelaciones.map((k): Figura => {
     const trazos: Vector[][] = [], sueltas: Vector[] = [];
@@ -159,7 +165,7 @@ export function leerCultura(ficha: FichaCultura, constelaciones: ConstelacionCru
       debate: k.debate ?? false,
       orientacion: k.orientacion ?? false,
       pronunciacion: k.common_name.pronounce ?? '',
-      historia: completar(k.historia ?? (descripcion ? textoEn(historiaEn(descripcion, [english, native])) : null), nativo || otro),
+      historia: tipografia(completar(k.historia ?? (descripcion ? textoEn(historiaEn(descripcion, [english, native])) : null), nativo || otro)),
       nota: k.nota ?? '',
     };
   });
