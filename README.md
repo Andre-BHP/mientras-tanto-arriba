@@ -19,6 +19,7 @@ Son 42, no todas: faltan, entre otras, la purépecha, la wixárika, la zapoteca 
 - **42 culturas** en un mapa (Natural Earth) y en una lista por región. Al cambiar de cultura, las líneas de la anterior se borran en 0.35 s y las nuevas se trazan en 1.25 s; con «reducir movimiento» aparecen de golpe.
 - **Comparar dos culturas** con una cortina: «Comparar con otra» pone una segunda cultura a la derecha, sobre el mismo cielo. La línea se arrastra con el asa o se mueve con el control «Cortina entre…» y las flechas del teclado. Mover la cortina no vuelve a pintar el cielo: el segundo lienzo se recorta con `clip-path`. La segunda cultura también va en el enlace (`otra=`).
 - **Nombres legibles de día.** En Noche real los nombres pasan a tinta oscura cuando, con el cielo ya claro, esa tinta tiene más contraste (WCAG) que la clara.
+- **Carga ligera.** Las 41 mil estrellas se leen y se preparan en un web worker, fuera del hilo de la página. La tarjeta de la cultura sale de la lista de culturas (4 kB) sin esperar a las estrellas. Las letras usan `font-display: swap`; el lienzo igual espera a sus letras antes de escribir.
 - **Sin trabajo de más.** El cielo solo se pinta cuando algo cambia. Con la pestaña oculta, el trazo de un cambio de cultura salta al final; si se activa «reducir movimiento» a medio trazo, se corta.
 - **Cada figura** abre su historia con su fuente. Cada cultura trae sus autores, licencia y referencias numeradas.
 - **Tres estilos** a la vista, en la píldora de arriba: Noche real, Cianotipia y Papel perforado. El estilo elegido va en el enlace.

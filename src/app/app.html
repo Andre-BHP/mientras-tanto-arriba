@@ -72,17 +72,19 @@
     }
   </fieldset>
 
-  @if (cultura(); as c) {
+  @if (error() && !cultura()) {
+    <p class="ficha vidrio error" role="alert">{{ error() }}</p>
+  } @else if (ficha(); as c) {
     <section class="ficha vidrio" data-ocupa data-pie aria-live="polite">
       <p class="eyebrow"><span class="punto" [style.background]="color()" aria-hidden="true"></span>Constelaciones de la cultura</p>
-      <h2>{{ c.ficha.nombre }}</h2>
-      @if (c.ficha.lugar !== c.ficha.nombre) {
-        <p class="lugar">{{ c.ficha.lugar }}</p>
+      <h2>{{ c.nombre }}</h2>
+      @if (c.lugar !== c.nombre) {
+        <p class="lugar">{{ c.lugar }}</p>
       }
-      @if (c.ficha.aviso) {
-        <p class="aviso">{{ c.ficha.aviso }}</p>
-      } @else if (c.ficha.cuando) {
-        <p class="aviso">{{ c.ficha.cuando }}</p>
+      @if (c.aviso) {
+        <p class="aviso">{{ c.aviso }}</p>
+      } @else if (c.cuando) {
+        <p class="aviso">{{ c.cuando }}</p>
       }
       <div class="acciones">
         <button type="button" class="boton" (click)="panel.set('culturas')">Cambiar de cultura</button>
@@ -94,7 +96,7 @@
       @if (comparada(); as o) {
         <div class="comparar">
           <label class="cortina">
-            <span>{{ c.ficha.nombre }} | {{ o.ficha.nombre }}</span>
+            <span>{{ c.nombre }} | {{ o.ficha.nombre }}</span>
             <input
               type="range"
               min="5"
@@ -102,16 +104,14 @@
               step="1"
               [value]="corte()"
               (input)="corte.set(+$any($event.target).value)"
-              [attr.aria-label]="'Cortina entre ' + c.ficha.nombre + ' y ' + o.ficha.nombre"
-              [attr.aria-valuetext]="c.ficha.nombre + ' ocupa el ' + corte() + ' % de la pantalla'"
+              [attr.aria-label]="'Cortina entre ' + c.nombre + ' y ' + o.ficha.nombre"
+              [attr.aria-valuetext]="c.nombre + ' ocupa el ' + corte() + ' % de la pantalla'"
             />
           </label>
           <button type="button" class="enlace" (click)="terminarComparar()">Dejar de comparar</button>
         </div>
       }
     </section>
-  } @else if (error()) {
-    <p class="ficha vidrio error" role="alert">{{ error() }}</p>
   }
 
   <div class="mando vidrio" data-ocupa data-pie>

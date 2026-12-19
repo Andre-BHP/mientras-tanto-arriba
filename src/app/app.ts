@@ -11,7 +11,7 @@ import { textoCoordenadas } from '../motor/lugares';
 import { encuadrar } from '../motor/proyeccion';
 import { aUTC, desfaseMinutos, FechaLocal } from '../motor/tiempo';
 import { Creditos } from './creditos';
-import { Base, Datos } from './datos';
+import { Base, Datos, EntradaIndice } from './datos';
 import { aEnlace, ahora, deEnlace, fechaLarga, GUADALAJARA, guardarLugar, Lugar, lugarGuardado, nombreRumbo, textoDesfase, textoHora } from './estado';
 import { hacerLamina } from './lamina';
 import { PanelCulturas } from './panel-culturas';
@@ -133,9 +133,13 @@ export class App {
   protected readonly minutos = computed(() => this.fecha().hora * 60 + this.fecha().minuto);
   protected readonly textoHora = computed(() => textoHora(this.fecha()));
   protected readonly mirando = computed(() => nombreRumbo(this.rumbo()));
+  /** La que se pidió al abrir la página, y su entrada en la lista mientras llega completa. */
+  private readonly pedida = signal('');
+  private readonly lista = signal<EntradaIndice[] | null>(null);
+  protected readonly ficha = computed(() => this.cultura()?.ficha ?? this.lista()?.find((e) => e.id === this.pedida()) ?? null);
   protected readonly color = computed(() => {
-    const c = this.cultura();
-    return c ? colorCultura(c.ficha.id, c.ficha.continente) : '#fff';
+    const c = this.ficha();
+    return c ? colorCultura(c.id, c.continente) : '#fff';
   });
   protected readonly familia = computed(() => familia(this.cultura()?.ficha.id ?? ''));
   protected readonly tituloPanel = computed(() =>
@@ -236,6 +240,13 @@ export class App {
   }
 
   private async iniciar(cultura: string, otra?: string): Promise<void> {
+    this.datos.indice().then(
+      (l) => {
+        this.pedida.set(l.some((c) => c.id === cultura) ? cultura : 'maya');
+        this.lista.set(l);
+      },
+      () => undefined,
+    );
     try {
       const b = await this.datos.base();
       this.base.set(b);

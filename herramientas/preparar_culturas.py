@@ -272,7 +272,8 @@ def main(ent, sal):
                     ]
         total += len(constelaciones)
         (sal / f"{id_}.json").write_text(json.dumps(ficha, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
-        indice.append({k: ficha[k] for k in ("id", "nombre", "lugar", "continente", "mexico", "autores", "fuente", "licencia")} | {"constelaciones": len(constelaciones)})
+        # El índice lleva lo que muestra la tarjeta de abajo, para que aparezca sin esperar a la cultura completa.
+        indice.append({k: ficha[k] for k in ("id", "nombre", "lugar", "continente", "mexico", "autores", "fuente", "licencia", "cuando", "aviso") if k in ficha} | {"constelaciones": len(constelaciones)})
 
     (sal / "indice.json").write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding="utf8")
     print(len(indice), "culturas,", total, "constelaciones; sin traducción:", sin_traduccion)

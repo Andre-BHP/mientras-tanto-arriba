@@ -12,6 +12,8 @@
    "url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
    "modificable": true
   },
+  "cuando": "Códices y Primeros Memoriales de fray Bernardino de Sahagún, siglo XVI.",
+  "aviso": "La interpretación de algunas de estas figuras sigue en discusión.",
   "constelaciones": 5
  },
  {
@@ -27,6 +29,8 @@
    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "modificable": true
   },
+  "cuando": "Códice de París, murales de Bonampak y relatos recogidos por etnógrafos.",
+  "aviso": "Los especialistas no se ponen de acuerdo sobre dónde iban varias de estas figuras. Esta es la propuesta de Rodas-Quito y Mejuto.",
   "constelaciones": 14
  },
  {
@@ -42,6 +46,7 @@
    "url": "https://creativecommons.org/licenses/by-sa/4.0/",
    "modificable": true
   },
+  "cuando": "Tradición oral recogida por Arturo Morales Blanco en Bajo el cielo Comca'ac.",
   "constelaciones": 15
  },
  {
@@ -132,6 +137,7 @@
    "url": "https://creativecommons.org/licenses/by-sa/4.0/",
    "modificable": true
   },
+  "aviso": "Saber tradicional del pueblo potawatomi, con etiquetas TK: de temporada, no comercial, creativa y voz de la comunidad. Se comparte con respeto y sin fines de lucro.",
   "constelaciones": 18
  },
  {
@@ -566,6 +572,7 @@
    "nombre": "Datos con su cita. El artículo tiene derechos y no se incluye.",
    "modificable": true
   },
+  "cuando": "Trabajo de campo de 1979 y 1980 en San Mateo del Mar, Oaxaca.",
   "constelaciones": 17
  },
  {
@@ -580,6 +587,7 @@
    "nombre": "CC BY-SA 4.0 (lista tomada de Wikipedia)",
    "modificable": true
   },
+  "cuando": "Libro de 2016, de un autor kumiai.",
   "constelaciones": 19
  },
  {
@@ -594,6 +602,7 @@
    "nombre": "Dominio público",
    "modificable": true
   },
+  "cuando": "Viajes de Lumholtz en la década de 1890, publicados en 1902.",
   "constelaciones": 1
  },
  {
@@ -608,6 +617,7 @@
    "nombre": "Dominio público",
    "modificable": true
   },
+  "cuando": "Viajes de Lumholtz en la década de 1890, publicados en 1902.",
   "constelaciones": 2
  },
  {
@@ -622,6 +632,7 @@
    "nombre": "Datos con su cita. El artículo tiene derechos y no se incluye.",
    "modificable": true
   },
+  "cuando": "Trabajo de campo de Katz en San Pedro Yosotato, sobre todo en 1983-1985 y 1995; publicado en 2017.",
   "constelaciones": 1
  }
 ]

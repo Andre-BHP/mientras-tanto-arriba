@@ -16,6 +16,8 @@ export interface EntradaIndice {
   fuente: string;
   licencia: { nombre: string; url?: string | null; modificable: boolean };
   constelaciones: number;
+  cuando?: string;
+  aviso?: string;
 }
 
 export interface Base {
@@ -30,8 +32,16 @@ export interface Base {
 export class Datos {
   private readonly culturas = new Map<string, Promise<Cultura>>();
   private baseCargada?: Promise<Base>;
+  private indiceCargado?: Promise<EntradaIndice[]>;
   private lugaresCargados?: Promise<Lugares>;
   private mapaCargado?: Promise<DatosMapa>;
+
+  /** La lista de culturas llega antes que las estrellas: con ella la tarjeta de abajo se muestra de inmediato. */
+  indice(): Promise<EntradaIndice[]> {
+    const i = (this.indiceCargado ??= this.abrir('culturas/indice.json'));
+    i.catch(() => (this.indiceCargado = undefined));
+    return i;
+  }
 
   base(): Promise<Base> {
     return (this.baseCargada ??= this.cargarBase());
@@ -77,15 +87,35 @@ export class Datos {
   }
 
   private async cargarBase(): Promise<Base> {
-    const [estrellas, via, planetas, indice] = await Promise.all([
-      this.abrir('estrellas.json'), this.abrir('via-lactea.json'), this.abrir('planetas.json'), this.abrir('culturas/indice.json'),
+    const [catalogo, via, planetas, indice] = await Promise.all([
+      this.catalogo(), this.abrir('via-lactea.json'), this.abrir('planetas.json'), this.indice(),
     ]);
     return {
-      catalogo: crearCatalogo(estrellas),
+      catalogo,
       via: { ancho: via.ancho, alto: via.alto, brillo: Uint8Array.from(atob(via.brillo), (x) => x.charCodeAt(0)) },
       series: planetas.planetas,
       indice,
     };
+  }
+
+  /** Las estrellas se preparan en un worker. Si el navegador no puede, se preparan aquí. */
+  private catalogo(): Promise<Catalogo> {
+    const aqui = () => this.abrir('estrellas.json').then(crearCatalogo);
+    if (typeof Worker === 'undefined') return aqui();
+    return new Promise<Catalogo>((ok, mal) => {
+      const w = new Worker(new URL('./estrellas.worker', import.meta.url), { type: 'module' });
+      w.onmessage = ({ data }: MessageEvent<{ catalogo?: Omit<Catalogo, 'indice'>; hip?: Int32Array; error?: string }>) => {
+        w.terminate();
+        if (data.catalogo && data.hip) ok({ ...data.catalogo, indice: new Map(Array.from(data.hip, (h, i) => [h, i])) });
+        else mal(new Error(data.error));
+      };
+      w.onerror = (e) => {
+        e.preventDefault();
+        w.terminate();
+        aqui().then(ok, mal);
+      };
+      w.postMessage(new URL('datos/estrellas.json', document.baseURI).href);
+    });
   }
 
   private async cargarCultura(id: string): Promise<Cultura> {

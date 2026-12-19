@@ -1,8 +1,8 @@
 /* Letras de la página. Las rutas son relativas a este archivo para que sirvan en cualquier subcarpeta (GitHub Pages). */
-@font-face { font-family: 'Alegreya Sans'; src: url('alegreya-sans-regular.woff2') format('woff2'); font-weight: 400; font-display: block; }
-@font-face { font-family: 'Alegreya Sans'; src: url('alegreya-sans-cursiva.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: block; }
-@font-face { font-family: 'Alegreya Sans'; src: url('alegreya-sans-media.woff2') format('woff2'); font-weight: 500; font-display: block; }
-@font-face { font-family: 'Alegreya Sans'; src: url('alegreya-sans-negrita.woff2') format('woff2'); font-weight: 700; font-display: block; }
+@font-face { font-family: 'Alegreya Sans'; src: url('alegreya-sans-regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Alegreya Sans'; src: url('alegreya-sans-cursiva.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Alegreya Sans'; src: url('alegreya-sans-media.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Alegreya Sans'; src: url('alegreya-sans-negrita.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 @font-face { font-family: 'Noto china'; src: url('noto-china.woff2') format('woff2'); }
 @font-face { font-family: 'Noto japonesa'; src: url('noto-japonesa.woff2') format('woff2'); }
 @font-face { font-family: 'Noto coreana'; src: url('noto-coreana.woff2') format('woff2'); }
