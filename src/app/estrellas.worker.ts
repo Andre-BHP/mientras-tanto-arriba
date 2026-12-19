@@ -7,9 +7,10 @@ addEventListener('message', async ({ data: url }: MessageEvent<string>) => {
   try {
     const r = await fetch(url);
     if (!r.ok) throw new Error(`No se pudo abrir estrellas.json (${r.status})`);
-    const { indice, ...c } = crearCatalogo(await r.json());
-    // El índice (número Hipparcos -> posición) viaja como lista de números: copiar un Map de 41 mil entradas es lento.
-    const hip = Int32Array.from(indice.keys());
+    const archivo = await r.json();
+    const { indice: _, ...c } = crearCatalogo(archivo);
+    // El índice (número Hipparcos -> posición) viaja como la lista del archivo, en su orden: copiar un Map de 41 mil entradas es lento.
+    const hip = Int32Array.from(archivo.hip as number[]);
     postMessage({ catalogo: c, hip }, [c.xyz.buffer, c.mueven.buffer, c.velocidad.buffer, c.mag.buffer, c.bv.buffer, hip.buffer]);
   } catch (e) {
     postMessage({ error: (e as Error).message });

@@ -89,10 +89,10 @@
           <p class="aviso">{{ c.cuando }}</p>
         }
         <div class="acciones">
-          <button type="button" class="boton" (click)="panel.set('culturas')">Cambiar de cultura</button>
-          <button type="button" class="enlace" (click)="panel.set('cultura')">Sobre esta cultura</button>
+          <button type="button" class="boton" (click)="panel.set('culturas')" [disabled]="!cultura()">Cambiar de cultura</button>
+          <button type="button" class="enlace" (click)="panel.set('cultura')" [disabled]="!cultura()">Sobre esta cultura</button>
           @if (!comparada()) {
-            <button type="button" class="enlace" (click)="panel.set('comparar')">Comparar<span class="largo"> con otra</span></button>
+            <button type="button" class="enlace" (click)="panel.set('comparar')" [disabled]="!cultura()">Comparar<span class="largo"> con otra</span></button>
           }
         </div>
         @if (comparada(); as o) {

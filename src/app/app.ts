@@ -97,6 +97,8 @@ export class App {
   private temporizador = 0;
   private medidas: { ocupado: Caja[]; pie: number } | null = null;
   private asa: number | null = null;
+  /** Lo que tenía el segundo lienzo la última vez: durante el trazo animado de la izquierda no hace falta repintarlo. */
+  private pintado2: unknown[] = [];
 
   protected readonly utc = computed(() => aUTC(this.fecha(), this.lugar().zona));
   private readonly firmamento = computed(() => {
@@ -223,11 +225,15 @@ export class App {
     if (e.lugar) this.lugar.set(e.lugar);
     if (e.fecha) this.fecha.set(e.fecha);
     if (e.rumbo !== undefined) this.rumbo.set(e.rumbo);
-    if (e.cultura && e.cultura !== this.cultura()?.ficha.id) void this.elegirCultura(e.cultura);
-    if (e.otra !== this.comparada()?.ficha.id) {
-      if (e.otra) void this.compararCon(e.otra);
-      else this.comparada.set(null);
-    }
+    void this.seguirEnlace(e.cultura, e.otra);
+  }
+
+  /** Primero la cultura principal y después la comparada: si el enlace las intercambia, así no se estorban. */
+  private async seguirEnlace(cultura?: string, otra?: string): Promise<void> {
+    if (cultura && cultura !== this.cultura()?.ficha.id) await this.elegirCultura(cultura);
+    if (otra === this.comparada()?.ficha.id) return;
+    if (otra && otra !== this.cultura()?.ficha.id) await this.compararCon(otra);
+    else this.comparada.set(null);
   }
 
   /** Lo que va en el enlace. */
@@ -251,7 +257,7 @@ export class App {
       const b = await this.datos.base();
       this.base.set(b);
       await this.elegirCultura(b.indice.some((c) => c.id === cultura) ? cultura : 'maya');
-      if (otra && b.indice.some((c) => c.id === otra)) await this.compararCon(otra);
+      if (otra && otra !== this.cultura()?.ficha.id && b.indice.some((c) => c.id === otra)) await this.compararCon(otra);
     } catch (e) {
       console.error(e);
       this.error.set('No se pudieron abrir las estrellas. Recarga la página.');
@@ -279,7 +285,9 @@ export class App {
       this.error.set('');
     } catch (e) {
       console.error(e);
-      this.error.set('No se pudo abrir esta cultura. Intenta de nuevo.');
+      // Si ya hay una cultura a la vista, la tarjeta sigue con ella: el aviso va arriba.
+      if (this.cultura()) this.avisar('No se pudo abrir esa cultura. Intenta de nuevo.');
+      else this.error.set('No se pudo abrir esta cultura. Intenta de nuevo.');
     }
   }
 
@@ -541,7 +549,9 @@ export class App {
     });
     ctx.restore();
     if (mostrar === c) this.dibujadas = dibujadas;
-    if (otra && lienzo2) {
+    const clave2 = [f, otra, estilo, canvas.width, canvas.height, this.rumbo(), this.arrastrando(), mitad && linea, ocupado.map((o) => `${o.x | 0},${o.y | 0},${o.w | 0},${o.h | 0}`).join(' ')];
+    if (otra && lienzo2 && clave2.some((x, i) => x !== this.pintado2[i])) {
+      this.pintado2 = clave2;
       if (lienzo2.width !== canvas.width || lienzo2.height !== canvas.height) {
         lienzo2.width = canvas.width;
         lienzo2.height = canvas.height;

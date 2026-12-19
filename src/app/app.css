@@ -102,9 +102,10 @@ h2 { margin-top: 4px; font-size: 30px; line-height: 1.05; font-weight: 700; }
 :host([data-estilo='cianotipia']) .error { color: #7a3b00; }
 
 .boton { min-height: 44px; padding: 0 var(--e-4); background: var(--toque); color: inherit; border: 1px solid color-mix(in srgb, currentColor 55%, transparent); border-radius: 10px; cursor: pointer; transition: background-color var(--rapido), border-color var(--rapido); }
+.boton:disabled, .enlace:disabled { opacity: 0.55; cursor: default; }
 .boton:hover:not(:disabled) { background: color-mix(in srgb, currentColor 14%, transparent); border-color: currentColor; }
 .enlace { min-height: 44px; padding: 0; background: none; border: 0; color: var(--texto-suave); cursor: pointer; text-decoration: underline 1px; text-underline-offset: 4px; }
-.enlace:hover { color: var(--texto); }
+.enlace:hover:not(:disabled) { color: var(--texto); }
 
 /* Abajo a la derecha: la hora y el rumbo. La pista de la hora pinta el cielo de ese día (dis-082). */
 .mando { grid-area: mando; align-self: end; display: flex; flex-direction: column; align-items: stretch; gap: var(--e-1); width: 340px; padding: 10px 14px 12px; }

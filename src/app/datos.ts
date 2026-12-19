@@ -103,7 +103,13 @@ export class Datos {
     const aqui = () => this.abrir('estrellas.json').then(crearCatalogo);
     if (typeof Worker === 'undefined') return aqui();
     return new Promise<Catalogo>((ok, mal) => {
-      const w = new Worker(new URL('./estrellas.worker', import.meta.url), { type: 'module' });
+      let w: Worker;
+      try {
+        w = new Worker(new URL('./estrellas.worker', import.meta.url), { type: 'module' });
+      } catch {
+        aqui().then(ok, mal);
+        return;
+      }
       w.onmessage = ({ data }: MessageEvent<{ catalogo?: Omit<Catalogo, 'indice'>; hip?: Int32Array; error?: string }>) => {
         w.terminate();
         if (data.catalogo && data.hip) ok({ ...data.catalogo, indice: new Map(Array.from(data.hip, (h, i) => [h, i])) });
