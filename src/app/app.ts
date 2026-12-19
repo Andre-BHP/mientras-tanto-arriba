@@ -512,8 +512,12 @@ export class App {
         pie: alto - Math.min(alto - 120, ...Array.from(this.anfitrion.querySelectorAll('[data-pie]'), (x) => x.getBoundingClientRect().top)),
       };
       // El asa de la cortina va a media altura del cielo que queda libre entre las tarjetas de arriba y las de abajo.
-      const arriba = Math.max(0, ...Array.from(this.anfitrion.querySelectorAll('[data-ocupa]:not([data-pie])'), (x) => x.getBoundingClientRect().bottom));
-      this.anfitrion.style.setProperty('--libre-medio', `${Math.round((arriba + alto - this.medidas.pie) / 2)}px`);
+      // Las marcadas data-pie van abajo en el teléfono; en escritorio la barra de herramientas sube, así que ahí cuenta dónde quedó.
+      const cajas = Array.from(this.anfitrion.querySelectorAll('[data-ocupa]'), (x) => ({ r: x.getBoundingClientRect(), pie: x.hasAttribute('data-pie') })).filter((c) => c.r.width > 0);
+      const deAbajo = (c: (typeof cajas)[number]) => c.pie && (ancho < 900 || c.r.top >= alto / 2);
+      const arriba = Math.max(0, ...cajas.filter((c) => !deAbajo(c)).map((c) => c.r.bottom));
+      const abajo = Math.min(alto, ...cajas.filter(deAbajo).map((c) => c.r.top));
+      this.anfitrion.style.setProperty('--libre-medio', `${Math.round((arriba + abajo) / 2)}px`);
       this.anfitrion.style.setProperty('--pie', `${Math.round(this.medidas.pie)}px`);
     }
     const { ocupado, pie } = this.medidas, angosto = ancho < 900;
