@@ -18,6 +18,8 @@
   --hoja-alta: #4a1c15; --borde: #6e3527; --campo: #2a0c08;
 }
 
+/* La escena llena la ventana: es el punto de referencia del cielo y de las tarjetas. */
+.escena { position: absolute; inset: 0; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
 canvas:active { cursor: grabbing; }
 canvas:focus-visible { outline: 2px solid var(--texto); outline-offset: -6px; }
