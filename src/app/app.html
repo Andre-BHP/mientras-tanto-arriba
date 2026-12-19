@@ -208,7 +208,7 @@
               [indice]="b.indice"
               [elegida]="cultura()?.ficha?.id ?? null"
               titulo="¿Con cuál la comparas?"
-              [ayuda]="'Elige la que irá a la derecha de la cortina, junto a la ' + (cultura()?.ficha?.nombre ?? '') + '.'"
+              [ayuda]="'A la izquierda queda ' + (cultura()?.ficha?.nombre ?? '') + '. Elige la cultura que irá a la derecha de la cortina.'"
               (elegir)="compararCon($event)"
             />
           }

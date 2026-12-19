@@ -32,7 +32,7 @@ SAAO = "Suki Lock, para el Observatorio Astronómico Sudafricano (SAAO), con inf
 CULTURAS = {
     "aztec": ("Mexica", "Centro de México", "América", "Enrique Gómez Candelario", GPL2),
     "maya": ("Maya", "Sureste de México y Centroamérica", "América", "Eduardo Rodas-Quito y Javier Mejuto, Universidad Nacional Autónoma de Honduras", BY_NC_SA),
-    "seri": ("Seri (comca'ac)", "Costa de Sonora, México", "América", "Raúl Pérez-Enríquez", BY_SA4),
+    "seri": ("Seri (comca’ac)", "Costa de Sonora, México", "América", "Raúl Pérez-Enríquez", BY_SA4),
     "tikuna": ("Tikuna", "Alto Amazonas", "América", "Priscila Faulhaber, con Fernando Vieira, Walmir Thomazi Cardoso y Youssif Ghantous Filho", BY_SA4),
     "tukano": ("Tukano", "Noroeste de la Amazonia", "América", "Walmir Thomazi Cardoso, con Antonio Gumercindo Taques dos Santos y Youssif Ghantous Filho", BY_SA4),
     "tupi": ("Tupí", "Brasil", "América", "Paulo Marcelo Pontes", GPL2),
@@ -90,7 +90,7 @@ PUNTOS = {
 CUANDO = {
     "aztec": "Códices y Primeros Memoriales de fray Bernardino de Sahagún, siglo XVI.",
     "maya": "Códice de París, murales de Bonampak y relatos recogidos por etnógrafos.",
-    "seri": "Tradición oral recogida por Arturo Morales Blanco en Bajo el cielo Comca'ac.",
+    "seri": "Tradición oral recogida por Arturo Morales Blanco en Bajo el cielo Comca’ac.",
 }
 AVISOS = {
     "maya": "Los especialistas no se ponen de acuerdo sobre dónde iban varias de estas figuras. Esta es la propuesta de Rodas-Quito y Mejuto.",
