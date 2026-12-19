@@ -503,6 +503,10 @@ export class App {
         // En el teléfono, todo lo de abajo: el horizonte queda justo encima.
         pie: alto - Math.min(alto - 120, ...Array.from(this.anfitrion.querySelectorAll('[data-pie]'), (x) => x.getBoundingClientRect().top)),
       };
+      // El asa de la cortina va a media altura del cielo que queda libre entre las tarjetas de arriba y las de abajo.
+      const arriba = Math.max(0, ...Array.from(this.anfitrion.querySelectorAll('[data-ocupa]:not([data-pie])'), (x) => x.getBoundingClientRect().bottom));
+      this.anfitrion.style.setProperty('--libre-medio', `${Math.round((arriba + alto - this.medidas.pie) / 2)}px`);
+      this.anfitrion.style.setProperty('--pie', `${Math.round(this.medidas.pie)}px`);
     }
     const { ocupado, pie } = this.medidas, angosto = ancho < 900;
     const camara = encuadrar(ancho, alto, this.rumbo(), angosto ? pie + 6 : 58, angosto ? 92 : 120);
