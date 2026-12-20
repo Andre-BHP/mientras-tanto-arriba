@@ -15,7 +15,6 @@ import { CieloRemoto } from './cielo-remoto';
 import { FiguraLigera } from './cielo-mensajes';
 import { Base, Datos, EntradaIndice } from './datos';
 import { aEnlace, ahora, deEnlace, fechaLarga, GUADALAJARA, guardarLugar, Lugar, lugarGuardado, nombreRumbo, textoDesfase, textoHora } from './estado';
-import { hacerLamina } from './lamina';
 import { PanelCulturas } from './panel-culturas';
 import { PanelLugar } from './panel-lugar';
 import { Ubicacion } from './ubicacion';
@@ -279,6 +278,10 @@ export class App {
         this.remoto.alDibujar = (n, cultura, figuras) => this.recibirDibujadas(n, cultura, figuras);
       }
       this.base.set(b);
+      // Los paneles se cargan aparte (@defer): se traen cuando la página ya está quieta, para que abrirlos no espere a la red.
+      const traer = () => void Promise.all([import('./panel-lugar'), import('./panel-culturas'), import('./creditos')]).catch(() => undefined);
+      if ('requestIdleCallback' in window) requestIdleCallback(traer, { timeout: 4000 });
+      else setTimeout(traer, 2000);
       await this.elegirCultura(b.indice.some((c) => c.id === cultura) ? cultura : 'maya');
       if (otra && otra !== this.cultura()?.ficha.id && b.indice.some((c) => c.id === otra)) await this.compararCon(otra);
     } catch (e) {
@@ -428,6 +431,8 @@ export class App {
     this.avisar('Preparando la lámina…');
     try {
       const l = this.lugar();
+      // La lámina se arma con su propio código, que se trae solo cuando se pide.
+      const { hacerLamina } = await import('./lamina');
       const blob = await hacerLamina(b, f, c, this.estilo(), this.color(), this.rumbo(), {
         lugar: l.nombre,
         cuando: `${this.cuando()} (${this.desfase()}), mirando al ${this.mirando()}`,

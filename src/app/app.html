@@ -194,28 +194,44 @@
       }
       @switch (p) {
         @case ('lugar') {
-          <app-panel-lugar [lugar]="lugar()" [fecha]="fecha()" (lugarCambia)="cambiarLugar($event)" (fechaCambia)="cambiarFecha($event)" />
+          @defer (on immediate) {
+            <app-panel-lugar [lugar]="lugar()" [fecha]="fecha()" (lugarCambia)="cambiarLugar($event)" (fechaCambia)="cambiarFecha($event)" />
+          } @placeholder (minimum 0ms) {
+            <p class="nota">Abriendo…</p>
+          }
           <button type="button" class="boton principal" (click)="cerrarDialogo()">Ver el cielo</button>
         }
         @case ('culturas') {
           @if (base(); as b) {
-            <app-panel-culturas [indice]="b.indice" [elegida]="cultura()?.ficha?.id ?? null" (elegir)="elegirCultura($event)" />
+            @defer (on immediate) {
+              <app-panel-culturas [indice]="b.indice" [elegida]="cultura()?.ficha?.id ?? null" (elegir)="elegirCultura($event)" />
+            } @placeholder (minimum 0ms) {
+              <p class="nota">Abriendo…</p>
+            }
           }
         }
         @case ('comparar') {
           @if (base(); as b) {
-            <app-panel-culturas
-              [indice]="b.indice"
-              [elegida]="cultura()?.ficha?.id ?? null"
-              titulo="¿Con cuál la comparas?"
-              [ayuda]="'A la izquierda queda ' + (cultura()?.ficha?.nombre ?? '') + '. Elige la cultura que irá a la derecha de la cortina.'"
-              (elegir)="compararCon($event)"
-            />
+            @defer (on immediate) {
+              <app-panel-culturas
+                [indice]="b.indice"
+                [elegida]="cultura()?.ficha?.id ?? null"
+                titulo="¿Con cuál la comparas?"
+                [ayuda]="'A la izquierda queda ' + (cultura()?.ficha?.nombre ?? '') + '. Elige la cultura que irá a la derecha de la cortina.'"
+                (elegir)="compararCon($event)"
+              />
+            } @placeholder (minimum 0ms) {
+              <p class="nota">Abriendo…</p>
+            }
           }
         }
         @case ('creditos') {
           @if (base(); as b) {
-            <app-creditos [indice]="b.indice" />
+            @defer (on immediate) {
+              <app-creditos [indice]="b.indice" />
+            } @placeholder (minimum 0ms) {
+              <p class="nota">Abriendo…</p>
+            }
           }
         }
         @case ('cultura') {
