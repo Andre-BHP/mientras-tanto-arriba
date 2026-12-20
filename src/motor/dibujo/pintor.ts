@@ -3,7 +3,7 @@ import { aplicar, RAD, Vector } from '../coordenadas';
 import { Cultura, Figura } from '../cultura';
 import { Catalogo, Firmamento } from '../firmamento';
 import { Camara, proyector, Proyector } from '../proyeccion';
-import { Escena, Estilo, FiguraVisible, iluminarZona, Lienzo, Pto, radioEstrella, ViaLactea } from './base';
+import { claveVista, crearLienzo, Escena, Estilo, FiguraVisible, iluminarZona, Lienzo, Pto, radioEstrella, ViaLactea, Superficie } from './base';
 
 export interface Pedido {
   firmamento: Firmamento;
@@ -151,10 +151,40 @@ export function pintar(ctx: Lienzo, pedido: Pedido): FiguraVisible[] {
     estilo.figura(e, { ...elegida, figura: { ...elegida.figura, debate: false } });
   }
   ctx.restore();
-  estilo.estrellas(e);
+  if (avance < 1) estrellasGuardadas(e, estilo);
+  else {
+    capas.delete(ctx.canvas);
+    estilo.estrellas(e);
+  }
   estilo.suelo(e, orillaHorizonte(e));
   if (avance >= 1 && !e.rapido) escribirNombres(e, estilo, familia(cultura.ficha.id), pedido.ocupado, pedido.resaltada ?? null);
   return completas;
+}
+
+/** Estrellas ya pintadas por lienzo, mientras dura el trazo de un cambio de cultura. */
+const capas = new WeakMap<Superficie, { clave: string; capa: Lienzo }>();
+
+/**
+ * Mientras se trazan las figuras el cielo no se mueve: las estrellas se pintan una vez en una capa aparte y cada cuadro solo la copia.
+ * Se pintan encima de las figuras con la mezcla normal, así que la copia da el mismo cuadro que pintarlas de nuevo.
+ */
+function estrellasGuardadas(e: Escena, estilo: Estilo): void {
+  const { ctx } = e, lienzo = ctx.canvas, clave = `${claveVista(e)}|${estilo.id}|${lienzo.width}x${lienzo.height}|${ctx.getTransform().a}`;
+  let g = capas.get(lienzo);
+  if (g?.clave !== clave) {
+    const capa = g && g.capa.canvas.width === lienzo.width && g.capa.canvas.height === lienzo.height ? g.capa : crearLienzo(lienzo.width, lienzo.height);
+    capa.setTransform(1, 0, 0, 1, 0, 0);
+    capa.clearRect(0, 0, lienzo.width, lienzo.height);
+    capa.setTransform(ctx.getTransform());
+    estilo.estrellas({ ...e, ctx: capa });
+    g = { clave, capa };
+    capas.set(lienzo, g);
+  }
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.drawImage(g.capa.canvas, 0, 0);
+  ctx.restore();
 }
 
 /** Distancia de un punto a un tramo recto. */
@@ -192,7 +222,7 @@ function escribirNombres(e: Escena, base: Estilo, letra: string, ocupado: Caja[]
   const estilo: Estilo = { ...base, ...base.tintasSegunCielo?.(e) };
   const { ctx } = e, chico = e.ancho < 600, k = chico ? 0.9 : 1;
   const puestos: Caja[] = [...ocupado];
-  const tinta: Pto[] = e.figuras.flatMap((v) => [...v.trazos.flatMap((t) => conIntermedios(t)), ...v.sueltas, ...v.zona]);
+  const tinta = rejilla(e.figuras.flatMap((v) => [...v.trazos.flatMap((t) => conIntermedios(t)), ...v.sueltas, ...v.zona]));
 
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'center';
@@ -243,6 +273,38 @@ function escribirNombres(e: Escena, base: Estilo, letra: string, ocupado: Caja[]
   });
 }
 
+/** Puntos repartidos en casillas, para contar rápido cuántos caen dentro de una caja. */
+interface Rejilla {
+  /** Cuántos puntos caen dentro de la caja (sin contar la orilla), hasta pasar de `tope`. */
+  dentro(b: Caja, tope: number): number;
+}
+
+const CASILLA = 32;
+
+function rejilla(puntos: Pto[]): Rejilla {
+  const casillas = new Map<number, Pto[]>();
+  const llave = (i: number, j: number) => i * 65536 + j;
+  for (const q of puntos) {
+    const k = llave(Math.floor(q[0] / CASILLA), Math.floor(q[1] / CASILLA));
+    const c = casillas.get(k);
+    if (c) c.push(q);
+    else casillas.set(k, [q]);
+  }
+  return {
+    dentro(b, tope) {
+      let n = 0;
+      const i1 = Math.floor((b.x + b.w) / CASILLA), j1 = Math.floor((b.y + b.h) / CASILLA);
+      for (let i = Math.floor(b.x / CASILLA); i <= i1; i++)
+        for (let j = Math.floor(b.y / CASILLA); j <= j1; j++) {
+          const c = casillas.get(llave(i, j));
+          if (!c) continue;
+          for (const [tx, ty] of c) if (tx > b.x && tx < b.x + b.w && ty > b.y && ty < b.y + b.h && ++n > tope) return n;
+        }
+      return n;
+    },
+  };
+}
+
 /** Puntos cada 12 pixeles a lo largo del trazo. */
 function conIntermedios(t: Pto[]): Pto[] {
   const r: Pto[] = [];
@@ -260,7 +322,7 @@ function caja(q: Pto[]): Caja {
 }
 
 /** Prueba lugares alrededor de la figura y toma el que tape menos trazos. Si no cabe en ninguno, no se escribe. */
-function colocar(e: Escena, estilo: Estilo, l: Letrero, puestos: Caja[], tinta: Pto[]): void {
+function colocar(e: Escena, estilo: Estilo, l: Letrero, puestos: Caja[], tinta: Rejilla): void {
   const { ctx } = e;
   let w = 0, h = 0;
   for (const x of l.lineas) {
@@ -285,10 +347,10 @@ function colocar(e: Escena, estilo: Estilo, l: Letrero, puestos: Caja[], tinta: 
     const aire = { x: x - 6, y: y - 3, w: w + 12, h: h + 6 };
     if (puestos.some((o) => chocan(o, aire)) || bajoElHorizonte(e, b)) return;
     // Cuesta alejarse de la figura y cuesta tapar trazos; lo que tape mucho no sirve.
-    const lejos = Math.min(...l.puntos.map(([a, o]) => Math.hypot(Math.max(x - a, 0, a - x - w), Math.max(y - o, 0, o - y - h))));
-    let tapados = 0;
-    for (const [tx, ty] of tinta) if (tx > aire.x && tx < aire.x + aire.w && ty > aire.y && ty < aire.y + aire.h) tapados++;
+    const tapados = tinta.dentro(aire, 5);
     if (tapados > 5) return;
+    let lejos = Infinity;
+    for (const [a, o] of l.puntos) lejos = Math.min(lejos, Math.hypot(Math.max(x - a, 0, a - x - w), Math.max(y - o, 0, o - y - h)));
     const costo = i * 0.12 + lejos * 0.12 + tapados * 3;
     if (costo < menor) {
       menor = costo;

@@ -1,6 +1,6 @@
 import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { colorCultura } from '../motor/dibujo/estilos';
-import { DatosMapa, Marca, MEXICO, MUNDO, pintarMapa, tocar } from '../motor/dibujo/mapa';
+import { DatosMapa, Marca, MEXICO, MUNDO, pintarMapa, prepararMapa, tocar } from '../motor/dibujo/mapa';
 import { Datos, EntradaIndice } from './datos';
 
 const GRUPOS = ['América', 'Asia', 'Europa', 'Oceanía', 'África'];
@@ -98,7 +98,7 @@ export class PanelCulturas {
   });
 
   constructor() {
-    this.datos.mapa().then((m) => this.mapa.set(m), (e) => console.error(e));
+    this.datos.mapa().then((m) => prepararMapa(m).then(() => this.mapa.set(m)), (e) => console.error(e));
     afterRenderEffect(() => this.dibujar());
   }
 

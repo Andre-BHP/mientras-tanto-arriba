@@ -1,12 +1,12 @@
 /** C. Papel perforado: cada estrella es un agujero con luz cálida detrás y las líneas son el hilo que las cose. */
-import { pasoRapido, cadaEstrella, claveVista, colorEstrella, crearLienzo, dibujarLuna, Escena, Estilo, mezclar, pintarBoveda, radioEstrella, recordar, recortarTrazo, rodearSueltas, rgb, RGB, seguir, sorteo } from './base';
+import { pasoRapido, cadaEstrella, claveVista, colorEstrella, crearLienzo, dibujarLuna, Escena, Estilo, mezclar, pintarBoveda, radioEstrella, recordar, recortarTrazo, rodearSueltas, rgb, RGB, seguir, sorteo, Superficie } from './base';
 
 const LUZ: RGB = [255, 222, 160];
-const guardado = recordar<HTMLCanvasElement>();
-const fibra = recordar<HTMLCanvasElement>();
+const guardado = recordar<Superficie>();
+const fibra = recordar<Superficie>();
 
 /** Papel hecho a mano: fibras largas y grano, en gris medio. */
-function pulpa(ancho: number, alto: number): HTMLCanvasElement {
+function pulpa(ancho: number, alto: number): Superficie {
   const c = crearLienzo(ancho, alto), azar = sorteo(41), img = c.createImageData(ancho, alto);
   for (let i = 0; i < img.data.length; i += 4) {
     const v = 128 + (azar() - 0.5) * 34;
@@ -48,8 +48,8 @@ function agujero(e: Escena, x: number, y: number, r: number, color: RGB): void {
   ctx.stroke();
 }
 
-const resplandores = new Map<string, HTMLCanvasElement>();
-function resplandor(): HTMLCanvasElement {
+const resplandores = new Map<string, Superficie>();
+function resplandor(): Superficie {
   let d = resplandores.get('');
   if (!d) {
     const c = crearLienzo(64, 64), g = c.createRadialGradient(32, 32, 0, 32, 32, 32);

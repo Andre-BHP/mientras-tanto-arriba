@@ -125,8 +125,9 @@ export const RUMBOS = ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste',
 export const nombreRumbo = (grados: number): string => RUMBOS[Math.round((((grados % 360) + 360) % 360) / 45) % 8];
 
 /** «sábado, 14 de febrero de 2026». */
+const FECHA_LARGA = new Intl.DateTimeFormat('es-MX', { dateStyle: 'full', timeZone: 'UTC' });
 export function fechaLarga(f: FechaLocal): string {
-  return new Intl.DateTimeFormat('es-MX', { dateStyle: 'full', timeZone: 'UTC' }).format(Date.UTC(f.anio, f.mes - 1, f.dia));
+  return FECHA_LARGA.format(Date.UTC(f.anio, f.mes - 1, f.dia));
 }
 
 /** «UTC−6». */

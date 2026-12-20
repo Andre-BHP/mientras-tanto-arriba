@@ -1,13 +1,13 @@
 /** B. Cianotipia: papel sensible que se pone azul de Prusia donde le da el sol y queda blanco donde algo lo tapó. */
 import { RAD } from '../coordenadas';
-import { cadaEstrella, claveVista, crearLienzo, pasoRapido, dibujarLuna, Escena, Estilo, Lienzo, pintarBoveda, Pto, radioEstrella, recordar, recortarTrazo, rodearSueltas, RGB, seguir, sorteo } from './base';
+import { cadaEstrella, claveVista, crearLienzo, pasoRapido, dibujarLuna, Escena, Estilo, Lienzo, pintarBoveda, Pto, radioEstrella, recordar, recortarTrazo, rodearSueltas, RGB, seguir, sorteo, Superficie } from './base';
 
 const PAPEL: RGB = [226, 233, 232];
-const guardado = recordar<HTMLCanvasElement>();
-const papel = recordar<HTMLCanvasElement>();
+const guardado = recordar<Superficie>();
+const papel = recordar<Superficie>();
 
 /** Ruido suave: una rejilla chica de valores, estirada. */
-function manchas(ancho: number, alto: number, celda: number, semilla: number): HTMLCanvasElement {
+function manchas(ancho: number, alto: number, celda: number, semilla: number): Superficie {
   const w = Math.ceil(ancho / celda) + 2, h = Math.ceil(alto / celda) + 2, c = crearLienzo(w, h), img = c.createImageData(w, h), azar = sorteo(semilla);
   for (let i = 0; i < img.data.length; i += 4) {
     const v = azar() * 255;
@@ -18,7 +18,7 @@ function manchas(ancho: number, alto: number, celda: number, semilla: number): H
 }
 
 /** Fibras y grano del papel de algodón, en gris medio: se aplica encima aclarando y oscureciendo. */
-function fibras(ancho: number, alto: number): HTMLCanvasElement {
+function fibras(ancho: number, alto: number): Superficie {
   const c = crearLienzo(ancho, alto), azar = sorteo(19);
   c.fillStyle = '#808080';
   c.fillRect(0, 0, ancho, alto);
@@ -45,7 +45,7 @@ function fibras(ancho: number, alto: number): HTMLCanvasElement {
   return c.canvas;
 }
 
-const textura = (e: Escena): HTMLCanvasElement => papel(`${e.ancho}x${e.alto}`, () => fibras(e.ancho, e.alto));
+const textura = (e: Escena): Superficie => papel(`${e.ancho}x${e.alto}`, () => fibras(e.ancho, e.alto));
 
 /** El baño se da a brocha: las cerdas se pasan de la orilla y dejan rayas sueltas sobre el papel. */
 function brochazos(e: Escena, cerdas: number): void {

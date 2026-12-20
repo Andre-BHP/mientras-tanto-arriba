@@ -1,5 +1,5 @@
 /** A. Noche real: el color de la bóveda sale de la altura del Sol. */
-import { pasoRapido, cadaEstrella, claveVista, colorEstrella, contraste, crearLienzo, dibujarLuna, Escena, Estilo, Lienzo, mezclar, pintarBoveda, radioEstrella, recordar, recortarTrazo, rodearSueltas, rgb, RGB, seguir, sorteo } from './base';
+import { pasoRapido, cadaEstrella, claveVista, colorEstrella, contraste, crearLienzo, dibujarLuna, Escena, Estilo, Lienzo, mezclar, pintarBoveda, radioEstrella, recordar, recortarTrazo, rodearSueltas, rgb, RGB, seguir, sorteo, Superficie } from './base';
 
 /** Altura del Sol y color arriba, a media altura, en el horizonte y en el horizonte del lado del Sol. */
 const HORAS: [number, RGB, RGB, RGB, RGB][] = [
@@ -21,12 +21,12 @@ function paletaSol(altura: number): [RGB, RGB, RGB, RGB] {
 /** 0 de noche cerrada, 1 con el Sol arriba. */
 const claridad = (alturaSol: number): number => Math.max(0, Math.min(1, (alturaSol + 18) / 18));
 
-const guardado = recordar<HTMLCanvasElement>();
+const guardado = recordar<Superficie>();
 const tramado = recordar<CanvasPattern>();
 
 /** Destello redondo de un color, para no calcularlo en cada estrella. */
-const destellos = new Map<number, HTMLCanvasElement>();
-function destello(bv: number): HTMLCanvasElement {
+const destellos = new Map<number, Superficie>();
+function destello(bv: number): Superficie {
   const clave = Math.round(bv * 8);
   let d = destellos.get(clave);
   if (!d) {

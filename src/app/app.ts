@@ -11,6 +11,8 @@ import { textoCoordenadas } from '../motor/lugares';
 import { encuadrar } from '../motor/proyeccion';
 import { aUTC, desfaseMinutos, FechaLocal } from '../motor/tiempo';
 import { Creditos } from './creditos';
+import { CieloRemoto } from './cielo-remoto';
+import { FiguraLigera } from './cielo-mensajes';
 import { Base, Datos, EntradaIndice } from './datos';
 import { aEnlace, ahora, deEnlace, fechaLarga, GUADALAJARA, guardarLugar, Lugar, lugarGuardado, nombreRumbo, textoDesfase, textoHora } from './estado';
 import { hacerLamina } from './lamina';
@@ -99,15 +101,23 @@ export class App {
   private asa: number | null = null;
   /** Lo que tenía el segundo lienzo la última vez: durante el trazo animado de la izquierda no hace falta repintarlo. */
   private pintado2: unknown[] = [];
+  /** El worker que pinta el cielo, si el navegador lo permite. Se pide desde el inicio para que esté listo cuando lleguen las estrellas. */
+  private remoto: CieloRemoto | null = null;
+  private readonly pedidoRemoto = CieloRemoto.crear();
 
   protected readonly utc = computed(() => aUTC(this.fecha(), this.lugar().zona));
   private readonly firmamento = computed(() => {
     const b = this.base(), l = this.lugar();
     return b && calcular(b.catalogo, b.series, momento(this.utc(), l.latitud, l.longitud));
   });
-  protected readonly deDia = computed(() => (this.firmamento()?.alturaSol ?? -90) > 0);
+  /** Solo el Sol: el resto del firmamento lo calcula quien pinta (el worker, si lo hay). */
+  private readonly alturaSol = computed(() => {
+    const b = this.base(), l = this.lugar();
+    return b ? alturaYAcimut(sol(b.series, momento(this.utc(), l.latitud, l.longitud)).v).altura : -90;
+  });
+  protected readonly deDia = computed(() => this.alturaSol() > 0);
   /** Qué tan claro está el cielo: 0 de noche cerrada, 1 con el Sol a menos de 6° bajo el horizonte. El vidrio se vuelve más opaco con él. */
-  protected readonly velo = computed(() => Math.min(1, Math.max(0, ((this.firmamento()?.alturaSol ?? -90) + 18) / 12)));
+  protected readonly velo = computed(() => Math.min(1, Math.max(0, (this.alturaSol() + 18) / 12)));
   /** Si el momento es de esta hora, se habla en presente. */
   /** Día del lugar elegido: la pista de la hora solo se recalcula cuando cambia el día o el lugar, no la hora. */
   private readonly dia = computed(() => {
@@ -176,7 +186,9 @@ export class App {
 
     // Cada cambio pide un cuadro; el cuadro se pinta en el siguiente refresco de pantalla.
     effect(() => {
-      this.firmamento();
+      this.base();
+      this.utc();
+      this.lugar();
       this.cultura();
       this.comparada();
       this.estilo();
@@ -184,8 +196,13 @@ export class App {
       this.rumbo();
       this.seleccion();
       this.arrastrando();
-      this.panel();
       this.pedirCuadro();
+    });
+    // Abrir o cerrar un panel no cambia el cielo, pero puede mover las tarjetas que los nombres esquivan. Se vuelve a medir
+    // después de que el panel ya se vio: medir en el mismo cuadro obligaría a acomodar la página dos veces y el toque tardaría en responder.
+    effect(() => {
+      this.panel();
+      untracked(() => setTimeout(() => this.pedirCuadro(), 0));
     });
     // El enlace se actualiza solo, sin llenar el historial.
     effect(() => {
@@ -255,6 +272,12 @@ export class App {
     );
     try {
       const b = await this.datos.base();
+      // Antes de pintar el primer cuadro: un lienzo que ya pintó la página no se le puede entregar al worker.
+      this.remoto = await this.pedidoRemoto;
+      if (this.remoto) {
+        this.remoto.base(b);
+        this.remoto.alDibujar = (n, cultura, figuras) => this.recibirDibujadas(n, cultura, figuras);
+      }
       this.base.set(b);
       await this.elegirCultura(b.indice.some((c) => c.id === cultura) ? cultura : 'maya');
       if (otra && otra !== this.cultura()?.ficha.id && b.indice.some((c) => c.id === otra)) await this.compararCon(otra);
@@ -490,17 +513,12 @@ export class App {
 
   /** Pinta un cuadro. Si hay cambio de cultura en curso, pide el siguiente. */
   private cuadro(): void {
-    const b = this.base(), f = this.firmamento(), c = this.cultura(), estilo = this.estilo(), { ancho, alto } = this.tamano();
-    const canvas = this.lienzo().nativeElement;
-    if (!b || !f || !c) return;
+    const b = this.base(), c = this.cultura(), estilo = this.estilo(), { ancho, alto } = this.tamano();
+    const canvas = this.lienzo().nativeElement, remoto = this.remoto;
+    const f = remoto ? null : this.firmamento();
+    if (!b || !c || (!remoto && !f)) return;
     const inicio = performance.now();
-    const d = Math.min(2, devicePixelRatio || 1);
-    if (canvas.width !== Math.round(ancho * d) || canvas.height !== Math.round(alto * d)) {
-      canvas.width = Math.round(ancho * d);
-      canvas.height = Math.round(alto * d);
-    }
-    const ctx = canvas.getContext('2d')!;
-    ctx.setTransform(d, 0, 0, d, 0, 0);
+    const d = Math.min(2, devicePixelRatio || 1), anchoPx = Math.round(ancho * d), altoPx = Math.round(alto * d);
     // Medir la interfaz obliga al navegador a acomodarla: mientras se arrastra se usan las medidas del cuadro anterior.
     if (!this.arrastrando() || !this.medidas) {
       this.medidas = {
@@ -534,31 +552,62 @@ export class App {
       } else if (t < BORRAR + TRAZAR) avance = suave((t - BORRAR) / TRAZAR);
       else this.animacion = null;
     }
-    const sel = this.seleccion();
+    const sel = this.seleccion(), rapido = this.arrastrando();
     // Con la cortina y mientras se arrastra el cielo, cada lienzo pinta solo su lado: son dos cielos por cuadro.
     // Al soltar se pintan completos, para que mover la cortina no tenga que repintar.
     const otra = this.comparada(), lienzo2 = this.lienzo2()?.nativeElement, linea = (this.corte() / 100) * ancho;
-    const mitad = !!otra && this.arrastrando();
+    const mitad = !!otra && rapido;
+    const color = colorCultura(mostrar.ficha.id, mostrar.ficha.continente), resaltada = mostrar === c ? (sel?.id ?? null) : null;
+    // El segundo lienzo solo se repinta si cambió algo suyo (no durante el trazo de la izquierda). El elemento entra en la clave:
+    // al volver a comparar con la misma cultura hay un lienzo nuevo, en blanco.
+    const clave2 = [b, this.utc(), this.lugar(), lienzo2, otra, estilo, anchoPx, altoPx, this.rumbo(), rapido, mitad && linea, ocupado.map((o) => `${o.x | 0},${o.y | 0},${o.w | 0},${o.h | 0}`).join(' ')];
+    const pintar2 = !!otra && !!lienzo2 && clave2.some((x, i) => x !== this.pintado2[i]);
+    if (pintar2) this.pintado2 = clave2;
+    if (!otra) this.pintado2 = [];
+
+    if (remoto) {
+      // El worker calcula el firmamento con la fecha y el lugar, y pinta. Las figuras dibujadas llegan después, en recibirDibujadas.
+      const l = this.lugar(), comun = { anchoPx, altoPx, d, camara, utc: this.utc(), latitud: l.latitud, longitud: l.longitud, estilo: estilo.id, ocupado, rapido };
+      remoto.adoptar(0, canvas);
+      remoto.cultura(mostrar);
+      remoto.pintar({
+        ...comun, n: 0, cultura: mostrar.ficha.id, color, resaltada, avance,
+        recorte: mitad ? { x: 0, w: linea + 2 } : null,
+        devolver: mostrar === c && !this.animacion && !rapido,
+      });
+      if (otra && lienzo2) {
+        remoto.adoptar(1, lienzo2);
+        remoto.cultura(otra);
+        if (pintar2)
+          remoto.pintar({
+            ...comun, n: 1, cultura: otra.ficha.id, color: colorCultura(otra.ficha.id, otra.ficha.continente), resaltada: null, avance: 1,
+            recorte: mitad ? { x: linea - 2, w: ancho - linea + 2 } : null, devolver: false,
+          });
+      } else remoto.soltar(1);
+      performance.measure('cuadro', { start: inicio });
+      if (this.animacion) this.pedirCuadro();
+      return;
+    }
+
+    if (canvas.width !== anchoPx || canvas.height !== altoPx) {
+      canvas.width = anchoPx;
+      canvas.height = altoPx;
+    }
+    const ctx = canvas.getContext('2d')!;
+    ctx.setTransform(d, 0, 0, d, 0, 0);
     ctx.save();
     if (mitad) {
       ctx.beginPath();
       ctx.rect(0, 0, linea + 2, alto);
       ctx.clip();
     }
-    const dibujadas = pintar(ctx, {
-      firmamento: f, catalogo: b.catalogo, via: b.via, cultura: mostrar, estilo, camara, ocupado, avance,
-      color: colorCultura(mostrar.ficha.id, mostrar.ficha.continente),
-      resaltada: mostrar === c ? sel?.id : null,
-      rapido: this.arrastrando(),
-    });
+    const dibujadas = pintar(ctx, { firmamento: f!, catalogo: b.catalogo, via: b.via, cultura: mostrar, estilo, camara, ocupado, avance, color, resaltada, rapido });
     ctx.restore();
     if (mostrar === c) this.dibujadas = dibujadas;
-    const clave2 = [f, otra, estilo, canvas.width, canvas.height, this.rumbo(), this.arrastrando(), mitad && linea, ocupado.map((o) => `${o.x | 0},${o.y | 0},${o.w | 0},${o.h | 0}`).join(' ')];
-    if (otra && lienzo2 && clave2.some((x, i) => x !== this.pintado2[i])) {
-      this.pintado2 = clave2;
-      if (lienzo2.width !== canvas.width || lienzo2.height !== canvas.height) {
-        lienzo2.width = canvas.width;
-        lienzo2.height = canvas.height;
+    if (otra && lienzo2 && pintar2) {
+      if (lienzo2.width !== anchoPx || lienzo2.height !== altoPx) {
+        lienzo2.width = anchoPx;
+        lienzo2.height = altoPx;
       }
       const ctx2 = lienzo2.getContext('2d')!;
       ctx2.setTransform(d, 0, 0, d, 0, 0);
@@ -569,8 +618,8 @@ export class App {
         ctx2.clip();
       }
       pintar(ctx2, {
-        firmamento: f, catalogo: b.catalogo, via: b.via, cultura: otra, estilo, camara, ocupado, avance: 1,
-        color: colorCultura(otra.ficha.id, otra.ficha.continente), resaltada: null, rapido: this.arrastrando(),
+        firmamento: f!, catalogo: b.catalogo, via: b.via, cultura: otra, estilo, camara, ocupado, avance: 1,
+        color: colorCultura(otra.ficha.id, otra.ficha.continente), resaltada: null, rapido,
       });
       ctx2.restore();
     }
@@ -580,13 +629,28 @@ export class App {
       this.pedirCuadro();
       return;
     }
-    // Lista de las figuras a la vista, para el teclado y los lectores de pantalla.
-    if (!this.arrastrando()) {
-      const vistas = dibujadas
-        .filter((v) => !v.figura.orientacion && [...v.trazos.flat(), ...v.sueltas, ...v.zona].some((q) => q[0] > 0 && q[0] < ancho && q[1] > 0 && q[1] < alto))
-        .map((v) => v.figura);
-      const antes = this.visibles();
-      if (vistas.length !== antes.length || vistas.some((x, i) => x !== antes[i])) this.visibles.set(vistas);
-    }
+    if (!rapido) this.ponerVisibles(dibujadas);
+  }
+
+  /** Figuras que pintó el worker en un cuadro completo: sirven para tocarlas y para la lista de figuras a la vista. */
+  private recibirDibujadas(n: 0 | 1, cultura: string, figuras: FiguraLigera[]): void {
+    const c = this.cultura();
+    if (n !== 0 || c?.ficha.id !== cultura) return;
+    const porId = new Map(c.figuras.map((f) => [f.id, f]));
+    this.dibujadas = figuras.flatMap((v) => {
+      const figura = porId.get(v.id);
+      return figura ? [{ ...v, figura }] : [];
+    });
+    if (!this.arrastrando() && !this.animacion) this.ponerVisibles(this.dibujadas);
+  }
+
+  /** Lista de las figuras a la vista, para el teclado y los lectores de pantalla. */
+  private ponerVisibles(dibujadas: FiguraVisible[]): void {
+    const { ancho, alto } = this.tamano();
+    const vistas = dibujadas
+      .filter((v) => !v.figura.orientacion && [...v.trazos.flat(), ...v.sueltas, ...v.zona].some((q) => q[0] > 0 && q[0] < ancho && q[1] > 0 && q[1] < alto))
+      .map((v) => v.figura);
+    const antes = this.visibles();
+    if (vistas.length !== antes.length || vistas.some((x, i) => x !== antes[i])) this.visibles.set(vistas);
   }
 }

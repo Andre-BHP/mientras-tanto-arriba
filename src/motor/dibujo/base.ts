@@ -4,7 +4,9 @@ import { aplicar, Matriz, RAD, Vector } from '../coordenadas';
 import { Catalogo, Firmamento } from '../firmamento';
 import { Proyector } from '../proyeccion';
 
-export type Lienzo = CanvasRenderingContext2D;
+/** El lienzo puede ser de la página o de un worker (OffscreenCanvas): el cielo se pinta fuera del hilo de la página cuando se puede. */
+export type Lienzo = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+export type Superficie = HTMLCanvasElement | OffscreenCanvas;
 export type RGB = readonly [number, number, number];
 export type Pto = readonly [number, number];
 
@@ -66,6 +68,7 @@ export function sorteo(semilla: number): () => number {
 }
 
 export function crearLienzo(ancho: number, alto: number): Lienzo {
+  if (typeof document === 'undefined') return new OffscreenCanvas(ancho, alto).getContext('2d')!;
   const c = document.createElement('canvas');
   c.width = ancho;
   c.height = alto;
@@ -97,7 +100,7 @@ export const claveVista = (e: Escena): string => {
 /** Paso del fondo en un cuadro de arrastre: los estilos lo usan para estirar la imagen. */
 export const pasoRapido = (e: Pick<Escena, 'ancho' | 'alto'>): number => Math.max(12, Math.round(Math.sqrt((e.ancho * e.alto) / 3500)));
 
-export function pintarBoveda(e: Escena, pasoNormal: number, hacia: (v: Vector, via: () => number, salida: Uint8ClampedArray, i: number) => void): HTMLCanvasElement {
+export function pintarBoveda(e: Escena, pasoNormal: number, hacia: (v: Vector, via: () => number, salida: Uint8ClampedArray, i: number) => void): Superficie {
   // Mientras se arrastra, unas 3,500 muestras sin importar el tamaño de la pantalla.
   const paso = e.rapido ? pasoRapido(e) : pasoNormal;
   const w = Math.ceil(e.ancho / paso) + 1, h = Math.ceil(e.alto / paso) + 1;

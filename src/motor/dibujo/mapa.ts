@@ -35,6 +35,10 @@ const relativa = (lon: number): number => ((((lon - CENTRO) % 360) + 540) % 360)
 export interface Proyeccion {
   ancho: number;
   alto: number;
+  /** Escala y desplazamiento: pantalla = d + k · (x, −y) en unidades del mapa. */
+  k: number;
+  dx: number;
+  dy: number;
   aPantalla(lon: number, lat: number): [number, number];
   /** Anillo -> camino, con las longitudes seguidas (sin saltar de un borde al otro). */
   camino(anillo: number[], cerrado: boolean): Path2D;
@@ -58,6 +62,9 @@ export function proyeccion(ancho: number, alto: number, vista: Vista, margen = 1
   return {
     ancho,
     alto,
+    k,
+    dx,
+    dy,
     aPantalla: (lon, lat) => aPantalla(relativa(lon), lat),
     camino(anillo, cerrado) {
       const r = new Path2D();
@@ -106,6 +113,121 @@ export interface Paleta {
   texto: string;
 }
 
+/**
+ * Costas, fronteras y territorios ya proyectados, en unidades del mapa (x a la derecha, y hacia abajo).
+ * Proyectar los 38 mil puntos tarda; se hace una vez, en tandas cortas para no trabar la página, y cada tamaño
+ * de mapa solo los escala (addPath con una matriz), y al pasar el puntero solo cambian los colores.
+ */
+interface Unidad {
+  datos: DatosMapa;
+  tierra: Path2D[];
+  fronteras: Path2D[];
+  territorios: Map<string, { zona: Path2D; caja: [number, number, number, number] }>;
+}
+let unidad: Unidad | null = null;
+let preparando: { datos: DatosMapa; listo: Promise<void> } | null = null;
+
+/** Anillo -> camino en unidades del mapa, con las longitudes seguidas (sin saltar de un borde al otro). */
+function caminoUnidad(anillo: number[], cerrado: boolean): Path2D {
+  const r = new Path2D();
+  const lons: number[] = [];
+  let previa = 0;
+  for (let i = 0; i < anillo.length; i += 2) {
+    let l = relativa(anillo[i] / 100);
+    if (i) while (l - previa > 180) l -= 360;
+    if (i) while (previa - l > 180) l += 360;
+    lons.push((previa = l));
+  }
+  const min = Math.min(...lons), max = Math.max(...lons);
+  // Si un anillo cruza el corte, se dibuja también del otro lado.
+  for (const c of [0, max > 180 ? -360 : 0, min < -180 ? 360 : 0].filter((v, i) => i === 0 || v !== 0)) {
+    for (let j = 0; j < lons.length; j++) {
+      const [x, y] = equalEarth(Math.max(-180, Math.min(180, lons[j] + c)), anillo[j * 2 + 1] / 100);
+      if (j) r.lineTo(x, -y);
+      else r.moveTo(x, -y);
+    }
+    if (cerrado) r.closePath();
+  }
+  return r;
+}
+
+/** Proyecta el mapa una sola vez, en tandas de pocos milisegundos. */
+export function prepararMapa(datos: DatosMapa): Promise<void> {
+  if (unidad?.datos === datos) return Promise.resolve();
+  if (preparando?.datos === datos) return preparando.listo;
+  const listo = (async () => {
+    const u: Unidad = { datos, tierra: [], fronteras: [], territorios: new Map() };
+    const tareas: (() => void)[] = [
+      ...datos.tierra.map((a) => () => void u.tierra.push(caminoUnidad(a, true))),
+      ...datos.fronteras.map((a) => () => void u.fronteras.push(caminoUnidad(a, false))),
+      ...Object.entries(datos.culturas).map(([id, c]) => () => {
+        if (!c.territorio?.length) return;
+        const zona = new Path2D();
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const a of c.territorio) {
+          zona.addPath(caminoUnidad(a, true));
+          for (let i = 0; i < a.length; i += 2) {
+            const [x, y] = equalEarth(relativa(a[i] / 100), a[i + 1] / 100);
+            x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, -y); y1 = Math.max(y1, -y);
+          }
+        }
+        u.territorios.set(id, { zona, caja: [x0, y0, x1, y1] });
+      }),
+    ];
+    let inicio = performance.now();
+    for (const t of tareas) {
+      t();
+      if (performance.now() - inicio > 8) {
+        await new Promise((r) => setTimeout(r));
+        inicio = performance.now();
+      }
+    }
+    unidad = u;
+  })();
+  preparando = { datos, listo };
+  return listo;
+}
+
+/** Formas del tamaño de este mapa. */
+interface Formas {
+  clave: string;
+  datos: DatosMapa;
+  p: Proyeccion;
+  borde: Path2D;
+  tierra: Path2D[];
+  fronteras: Path2D[];
+  marcas: Omit<Marca, 'color'>[];
+}
+let formas: Formas | null = null;
+
+function proyectarFormas(datos: DatosMapa, vista: Vista, ancho: number, alto: number): Formas {
+  const clave = `${ancho}x${alto}|${vista.caja.join()}`;
+  if (formas?.clave === clave && formas.datos === datos) return formas;
+  if (unidad?.datos !== datos) throw new Error('Falta preparar el mapa.');
+  const u = unidad, p = proyeccion(ancho, alto, vista), { k, dx, dy } = p;
+  const m = new DOMMatrix([k, 0, 0, k, dx, dy]);
+  const escalar = (c: Path2D) => {
+    const r = new Path2D();
+    r.addPath(c, m);
+    return r;
+  };
+  // El contorno de la Tierra.
+  const borde = new Path2D();
+  for (let lat = -90; lat <= 90; lat += 3) borde.lineTo(...p.aPantalla(CENTRO - 179.999, lat));
+  for (let lat = 90; lat >= -90; lat -= 3) borde.lineTo(...p.aPantalla(CENTRO + 179.999, lat));
+  borde.closePath();
+  const marcas = Object.entries(datos.culturas).map(([id, c]) => {
+    const t = u.territorios.get(id);
+    const zona = t ? escalar(t.zona) : null;
+    const area = t ? (t.caja[2] - t.caja[0]) * (t.caja[3] - t.caja[1]) * k * k : Infinity;
+    const centro: [number, number] | null = t ? [dx + ((t.caja[0] + t.caja[2]) / 2) * k, dy + ((t.caja[1] + t.caja[3]) / 2) * k] : null;
+    const punto = c.punto ? p.aPantalla(...c.punto.lugar) : null;
+    return { id, zona, punto, area, centro: punto ?? centro };
+  });
+  formas = { clave, datos, p, borde, tierra: u.tierra.map(escalar), fronteras: u.fronteras.map(escalar), marcas };
+  return formas;
+}
+
 /** Pinta el mapa y devuelve las marcas de cada cultura, para saber qué se tocó. */
 export function pintarMapa(
   ctx: CanvasRenderingContext2D,
@@ -120,41 +242,19 @@ export function pintarMapa(
   letra = 'sans-serif',
 ): { p: Proyeccion; marcas: Marca[] } {
   const { width, height } = ctx.canvas, d = ctx.getTransform().a || 1, ancho = width / d, alto = height / d;
-  const p = proyeccion(ancho, alto, vista);
+  const f = proyectarFormas(datos, vista, ancho, alto), { p, borde } = f;
   ctx.clearRect(0, 0, ancho, alto);
-  // El contorno de la Tierra.
-  const borde = new Path2D();
-  for (let lat = -90; lat <= 90; lat += 3) borde.lineTo(...p.aPantalla(CENTRO - 179.999, lat));
-  for (let lat = 90; lat >= -90; lat -= 3) borde.lineTo(...p.aPantalla(CENTRO + 179.999, lat));
-  borde.closePath();
   ctx.save();
   ctx.fillStyle = paleta.mar;
   ctx.fill(borde);
   ctx.clip(borde);
   ctx.fillStyle = paleta.tierra;
-  for (const a of datos.tierra) ctx.fill(p.camino(a, true));
+  for (const a of f.tierra) ctx.fill(a);
   ctx.strokeStyle = paleta.frontera;
   ctx.lineWidth = vista === MUNDO ? 0.5 : 0.8;
-  for (const a of datos.fronteras) ctx.stroke(p.camino(a, false));
+  for (const a of f.fronteras) ctx.stroke(a);
 
-  const marcas: Marca[] = Object.entries(datos.culturas).map(([id, c]) => {
-    let zona: Path2D | null = null, area = Infinity, centro: [number, number] | null = null;
-    if (c.territorio?.length) {
-      zona = new Path2D();
-      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-      for (const a of c.territorio) {
-        zona.addPath(p.camino(a, true));
-        for (let i = 0; i < a.length; i += 2) {
-          const [x, y] = p.aPantalla(a[i] / 100, a[i + 1] / 100);
-          x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-        }
-      }
-      area = (x1 - x0) * (y1 - y0);
-      centro = [(x0 + x1) / 2, (y0 + y1) / 2];
-    }
-    const punto = c.punto ? p.aPantalla(...c.punto.lugar) : null;
-    return { id, color: colores[id] ?? '#ccc', zona, punto, area, centro: punto ?? centro };
-  });
+  const marcas: Marca[] = f.marcas.map((m) => ({ ...m, color: colores[m.id] ?? '#ccc' }));
 
   // Las grandes primero, para que las chicas queden encima.
   const orden = [...marcas].sort((a, b) => b.area - a.area);
