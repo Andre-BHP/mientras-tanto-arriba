@@ -111,7 +111,7 @@
               [value]="minutos()"
               [style.--pista]="delDia()?.pista"
               (input)="moverHora(+$any($event.target).value)"
-              (pointerdown)="arrastrando.set(true)"
+              (pointerdown)="empezarArrastre()"
               [attr.aria-valuetext]="textoHora()"
             />
             <output [style.--t]="minutos() / 1435">{{ textoHora() }}</output>

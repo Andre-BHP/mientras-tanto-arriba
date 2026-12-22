@@ -164,9 +164,12 @@ export class App {
     return b ? alturaYAcimut(sol(b.series, momento(this.utc(), l.latitud, l.longitud)).v).altura : -90;
   });
   protected readonly deDia = computed(() => this.alturaSol() > 0);
-  /** Qué tan claro está el cielo: 0 de noche cerrada, 1 con el Sol a menos de 6° bajo el horizonte. El vidrio se vuelve más opaco con él. */
-  /** En pasos de 0.05, que no se distinguen: cada cambio obliga a revisar los estilos de toda la página. */
-  protected readonly velo = computed(() => Math.round(Math.min(1, Math.max(0, (this.alturaSol() + 18) / 12)) * 20) / 20);
+  /**
+   * Qué tan claro está el cielo: 0 de noche cerrada, 1 con el Sol a menos de 6° bajo el horizonte. El vidrio se vuelve más opaco con él.
+   * Va en pasos de 0.05, que no se distinguen, y un cuadro después: cada cambio revisa los estilos de toda la página y el toque tardaría en responder.
+   */
+  private readonly veloJusto = computed(() => Math.round(Math.min(1, Math.max(0, (this.alturaSol() + 18) / 12)) * 20) / 20);
+  protected readonly velo = signal(0);
   /** Si el momento es de esta hora, se habla en presente. */
   /** Día del lugar elegido: la pista de la hora solo se recalcula cuando cambia el día o el lugar, no la hora. */
   private readonly dia = computed(() => {
@@ -217,10 +220,12 @@ export class App {
   protected readonly tituloPanel = computed(() =>
     ({ lugar: 'Lugar, fecha y hora', culturas: 'Elegir cultura', comparar: 'Comparar con otra cultura', cultura: 'Sobre esta cultura', creditos: 'Herramientas y créditos' })[this.panel() ?? 'lugar'],
   );
+  /** El cielo lleva medio segundo sin moverse. Antes de eso no se ofrece nada: estorbaría al soltar el dedo. */
+  private readonly quieto = signal(true);
   /** Si aquí casi no hay figuras y en otra dirección sí, se ofrece girar. No se gira solo: marearía. */
   protected readonly haciaDonde = computed(() => {
     const c = this.cultura();
-    if (!c || this.depaso() || this.seleccion() || this.comparada() || this.recibe() || this.mensaje()) return null;
+    if (!c || !this.quieto() || this.seleccion() || this.comparada() || this.recibe() || this.mensaje()) return null;
     const cuentas = this.cuentas(c), aqui = cuentas(this.rumbo()), mejor = mejorRumbo(cuentas, this.rumbo());
     return aqui <= 1 && mejor.cuantas >= aqui + 2 ? { ...mejor, nombre: nombreRumbo(mejor.rumbo) } : null;
   });
@@ -273,6 +278,16 @@ export class App {
       this.depaso();
       this.corteFijo();
       this.pedirCuadro();
+    });
+    effect(() => {
+      const v = this.veloJusto();
+      if (v !== untracked(this.velo)) void otroCuadro().then(() => this.velo.set(this.veloJusto()));
+    });
+    let reposo = 0;
+    effect(() => {
+      clearTimeout(reposo);
+      if (this.depaso()) this.quieto.set(false);
+      else if (!untracked(this.quieto)) reposo = window.setTimeout(() => this.quieto.set(true), 500);
     });
     // Al elegir una figura el cielo gira hasta centrarla; al cerrar su ficha, regresa.
     let antes: Figura | null = null;
@@ -672,7 +687,7 @@ export class App {
         a.rumbo = this.camara.acimut;
         this.seleccion.set(null);
       }
-      this.arrastrando.set(true);
+      this.empezarArrastre();
       this.moviendoCielo.set(true);
     }
     a.movido = true;
@@ -688,16 +703,23 @@ export class App {
       const f = this.delOtroLado(ev.clientX) ? null : tocarFigura(this.dibujadas, ev.clientX, ev.clientY);
       this.seleccion.set(f && f.id !== this.seleccion()?.id ? f : null);
     }
+    this.terminarArrastre();
+  }
+
+  private terminarArrastre(): void {
     this.arrastrando.set(false);
     this.moviendoCielo.set(false);
+  }
+
+  protected empezarArrastre(): void {
+    this.arrastrando.set(true);
   }
 
   protected soltar(ev: Event): void {
     // Si el navegador se queda con el gesto (pointercancel), el arrastre termina ahí.
     if (ev.type === 'pointercancel') this.arrastre = null;
     if (this.arrastre) return;
-    this.arrastrando.set(false);
-    this.moviendoCielo.set(false);
+    this.terminarArrastre();
   }
 
   protected tecla(ev: KeyboardEvent): void {
