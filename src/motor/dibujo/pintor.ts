@@ -181,6 +181,7 @@ export function pintar(ctx: Lienzo, pedido: Pedido): FiguraVisible[] {
     capas.delete(ctx.canvas);
     estilo.estrellas(e);
   }
+  estilo.luces?.(e);
   estilo.suelo(e, orillaHorizonte(e));
   if (avance >= 1 && !e.rapido) escribirNombres(e, estilo, familia(cultura.ficha.id), pedido.ocupado, pedido.resaltada ?? null, pedido.franja ?? { x0: 0, x1: camara.ancho });
   return completas;

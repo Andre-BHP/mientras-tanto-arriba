@@ -56,7 +56,10 @@ export interface Estilo {
   zona: { color?: string; fuerza: number };
   fondo(e: Escena): void;
   figura(e: Escena, v: FiguraVisible): void;
+  /** Estrellas y planetas, con la mezcla normal: durante el trazo se guardan en una capa transparente y otra mezcla la dejaría opaca. */
   estrellas(e: Escena): void;
+  /** Lo que se mezcla con el cielo que tiene debajo, como la luz del Sol. Va directo al lienzo, encima de las estrellas. */
+  luces?(e: Escena): void;
   suelo(e: Escena, orilla: Path2D): void;
 }
 

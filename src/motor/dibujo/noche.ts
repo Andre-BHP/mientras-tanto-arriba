@@ -198,7 +198,10 @@ export const noche: Estilo = {
       ctx.arc(q[0], q[1], r, 0, 2 * Math.PI);
       ctx.fill();
     }
-    const s = e.f.sol.v, q = s[2] > -0.005 && e.p.aPantalla(...s);
+  },
+
+  luces(e) {
+    const { ctx } = e, s = e.f.sol.v, q = s[2] > -0.005 && e.p.aPantalla(...s);
     if (q) {
       // La luz se suma al cielo («screen»): mezclada encima, el amarillo sobre el azul daba gris.
       // Baja sin escalones hasta cero. Alto, el halo es casi blanco; cerca del horizonte, dorado.
