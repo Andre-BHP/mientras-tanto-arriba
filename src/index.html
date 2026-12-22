@@ -82,7 +82,7 @@
         pon('.hora output', h);
         var n = +h.slice(0, 2) * 60 + +h.slice(3);
         r.querySelector('.hora input').value = n;
-        r.querySelector('.tiempo').style.setProperty('--t', n / 1435);
+        r.querySelector('.hora output').style.setProperty('--t', n / 1435);
         var m = q.has('mira') ? +q.get('mira') : g.latitud < 0 ? 0 : 180;
         pon('.rumbo span', 'Mirando al ' + ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'][Math.round((((m % 360) + 360) % 360) / 45) % 8]);
         var e = r.querySelector('input[value="' + (q.get('estilo') || 'noche') + '"]');

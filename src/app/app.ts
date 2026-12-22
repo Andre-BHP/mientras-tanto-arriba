@@ -165,7 +165,8 @@ export class App {
   });
   protected readonly deDia = computed(() => this.alturaSol() > 0);
   /** Qué tan claro está el cielo: 0 de noche cerrada, 1 con el Sol a menos de 6° bajo el horizonte. El vidrio se vuelve más opaco con él. */
-  protected readonly velo = computed(() => Math.min(1, Math.max(0, (this.alturaSol() + 18) / 12)));
+  /** En pasos de 0.05, que no se distinguen: cada cambio obliga a revisar los estilos de toda la página. */
+  protected readonly velo = computed(() => Math.round(Math.min(1, Math.max(0, (this.alturaSol() + 18) / 12)) * 20) / 20);
   /** Si el momento es de esta hora, se habla en presente. */
   /** Día del lugar elegido: la pista de la hora solo se recalcula cuando cambia el día o el lugar, no la hora. */
   private readonly dia = computed(() => {

@@ -360,7 +360,8 @@ export function pintarMapa(
   // Las grandes primero, para que las chicas queden encima.
   const orden = [...marcas].sort((a, b) => Number(a.id === elegida || a.id === encima) - Number(b.id === elegida || b.id === encima) || b.area - a.area);
   for (const m of orden) {
-    if (!m.zona) continue;
+    // Lo que queda fuera del cuadro no se pinta: acercado a México, casi todos los territorios.
+    if (!m.zona || !m.caja || m.caja[2] < 0 || m.caja[0] > ancho || m.caja[3] < 0 || m.caja[1] > alto) continue;
     const fuerte = m.id === elegida || m.id === encima;
     // Solo se rellena la elegida o la señalada: en Asia y Europa se enciman muchas y con todas rellenas no se distinguía ninguna.
     ctx.fillStyle = m.color;

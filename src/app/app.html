@@ -22,7 +22,7 @@
   }
   <p id="ayuda-cielo" class="solo-lector">Flechas izquierda y derecha para girar. Las figuras se eligen en «Sobre esta cultura».</p>
 
-  <div class="capa" [class.recibe]="recibe()" [class.apartada]="moviendoCielo()" [class.con-panel]="!!panel()">
+  <div class="capa" [class.recibe]="recibe()" [class.apartada]="moviendoCielo()" [class.con-panel]="!!adentro()">
     <header class="cabeza vidrio" data-ocupa>
       <h1>Mientras tanto, arriba</h1>
       <button type="button" class="cuando" data-toque="lugar" (click)="panel.set('lugar')">
@@ -100,7 +100,7 @@
         </section>
       }
       <div class="mando vidrio" id="mandos" data-ocupa data-pie>
-        <div class="tiempo" [style.--t]="minutos() / 1435">
+        <div class="tiempo">
           <label class="hora">
             <span class="solo-lector">Hora</span>
             <input
@@ -114,7 +114,7 @@
               (pointerdown)="arrastrando.set(true)"
               [attr.aria-valuetext]="textoHora()"
             />
-            <output>{{ textoHora() }}</output>
+            <output [style.--t]="minutos() / 1435">{{ textoHora() }}</output>
           </label>
           <p class="marcas">
             @for (m of delDia()?.marcas; track m.texto) {

@@ -91,6 +91,8 @@ export class PanelCulturas {
   private readonly tamano = signal(0);
   private marcas: Marca[] = [];
   private vivo = true;
+  private turno = 0;
+  private vistaPintada: unknown = null;
   /** Vista y tamaño que se están preparando. */
   private preparando = '';
 
@@ -191,7 +193,11 @@ export class PanelCulturas {
     ctx.setTransform(d, 0, 0, d, 0, 0);
     const colores = Object.fromEntries(this.indice().map((k) => [k.id, colorCultura(k.id, k.continente)]));
     this.marcas = pintarMapa(ctx, m, vista, colores, PALETA, elegida, encima).marcas;
-    pintarNombres(ctx, m, vista, colores, PALETA, nombres, LETRA);
+    // La primera vez los nombres salen un cuadro después: pintar sus letras junto con el mapa trababa.
+    const letras = () => pintarNombres(ctx, m, vista, colores, PALETA, nombres, LETRA), turno = ++this.turno;
+    if (this.vistaPintada === vista) letras();
+    else void otroCuadro().then(() => this.vivo && turno === this.turno && letras());
+    this.vistaPintada = vista;
   }
 
   private bajo(ev: MouseEvent): string | null {
