@@ -102,6 +102,11 @@ export class App {
   protected readonly panel = signal<Panel | null>(null);
   /** Lo que se ve dentro del panel: va un cuadro atrás de `panel`. El diálogo abre vacío y el foco queda en él. */
   protected readonly adentro = signal<Panel | null>(null);
+  /** Las tarjetas que el panel taparía se esconden, o vuelven, en un cuadro aparte. */
+  protected readonly tapadas = signal(false);
+  /** Media altura del cielo libre y alto de lo que hay abajo, para la cortina y la sugerencia de girar. */
+  protected readonly libreMedio = signal('50%');
+  protected readonly pieCss = signal('130px');
   protected readonly arrastrando = signal(false);
   /** Mientras se arrastra el cielo, las tarjetas se desvanecen. */
   protected readonly moviendoCielo = signal(false);
@@ -330,9 +335,26 @@ export class App {
       if (!d) return;
       if (p && !d.open) d.showModal();
       else if (!p && d.open) d.close();
-      // Abrir y cerrar van en un cuadro; lo de adentro se arma o se quita en el siguiente. Juntos trababan el toque.
-      if (untracked(this.adentro) !== p) void otroCuadro().then(() => this.panel() === p && this.adentro.set(p));
+      if (untracked(() => this.adentro() !== p || this.tapadas() !== !!p)) void this.porCuadros(p);
     });
+  }
+
+  /** Abrir o cerrar va en un cuadro, las tarjetas de atrás en otro y lo de adentro en otro. Juntos trababan el toque. */
+  private async porCuadros(p: Panel | null): Promise<void> {
+    await otroCuadro();
+    if (this.panel() !== p) return;
+    if (p) this.tapadas.set(true);
+    else this.adentro.set(null);
+    await otroCuadro();
+    if (this.panel() !== p) return;
+    if (p) this.adentro.set(p);
+    else this.tapadas.set(false);
+  }
+
+  /** Espera a que el panel termine de cerrarse, y un cuadro más. */
+  private async panelCerrado(): Promise<void> {
+    for (let i = 0; i < 8 && (this.adentro() || this.tapadas()); i++) await otroCuadro();
+    await otroCuadro();
   }
 
   /**
@@ -451,7 +473,7 @@ export class App {
     if (cierra) this.panel.set(null);
     if (id === this.cultura()?.ficha.id) return;
     try {
-      if (cierra) await otroCuadro();
+      if (cierra) await this.panelCerrado();
       const c = await this.abrir(id);
       if (id === this.comparada()?.ficha.id) this.comparada.set(null);
       const previa = this.cultura();
@@ -475,7 +497,7 @@ export class App {
     if (id === this.cultura()?.ficha.id) return this.avisar('Esa ya es la cultura de la izquierda.');
     if (id === this.comparada()?.ficha.id) return;
     try {
-      if (cierra) await otroCuadro();
+      if (cierra) await this.panelCerrado();
       const c = await this.abrir(id);
       this.seleccion.set(null);
       this.corte.set(50);
@@ -774,8 +796,12 @@ export class App {
       // Con la barra en un solo renglón, el horizonte y los rumbos quedan arriba de ella.
       const barra = this.anfitrion.querySelector('.mando')?.getBoundingClientRect();
       if (barra?.height) this.sueloPc = barra.height < 110 ? alto - barra.top + 12 : 58;
-      this.anfitrion.style.setProperty('--libre-medio', `${Math.round((arriba + abajo) / 2)}px`);
-      this.anfitrion.style.setProperty('--pie', `${Math.round(this.medidas.pie)}px`);
+      // Van en los elementos que las usan, no en toda la página: heredarlas obligaría a revisar todos los estilos.
+      this.libreMedio.set(`${Math.round((arriba + abajo) / 2)}px`);
+      this.pieCss.set(`${Math.round(this.medidas.pie)}px`);
+      const linea = this.anfitrion.querySelector<HTMLElement>('.linea-cortina');
+      linea?.style.setProperty('--libre-medio', this.libreMedio());
+      linea?.style.setProperty('--pie', this.pieCss());
       // El asa y los dos letreros de la cortina también se apartan.
       for (const x of Array.from(this.anfitrion.querySelectorAll('.linea-cortina .lado, .linea-cortina .asa'))) {
         const r = x.getBoundingClientRect();
