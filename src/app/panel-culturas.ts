@@ -1,8 +1,9 @@
-import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { colorCultura } from '../motor/dibujo/estilos';
 import { DatosMapa, Marca, MEXICO, MUNDO, pintarMapa, prepararMapa, tocar } from '../motor/dibujo/mapa';
 import { Datos, EntradaIndice } from './datos';
 
+const POR_TANDA = 7;
 const GRUPOS = ['América', 'Asia', 'Europa', 'Oceanía', 'África'];
 
 /** Elegir cultura en el mapa o en la lista. México se puede acercar: ahí hay 7 muy juntas. */
@@ -40,9 +41,9 @@ const GRUPOS = ['América', 'Asia', 'Europa', 'Oceanía', 'África'];
       <p class="nota">Mapa: Natural Earth, dominio público. Territorios: Stellarium y fuentes de cada cultura.</p>
 
       <div class="lista-culturas">
-        @for (g of grupos(); track g.nombre) {
+        @for (g of aLaVista(); track g.nombre) {
           <div class="grupo">
-            <h3>{{ g.nombre }} <span class="cuenta">{{ g.culturas.length }}</span></h3>
+            <h3>{{ g.nombre }} <span class="cuenta">{{ g.total }}</span></h3>
             <ul>
               @for (k of g.culturas; track k.id) {
                 <li>
@@ -92,6 +93,19 @@ export class PanelCulturas {
       ...GRUPOS.map((g) => ({ nombre: g === 'América' ? 'Resto de América' : g, culturas: i.filter((c) => c.continente === g && !c.mexico) })),
     ];
   });
+  /**
+   * La lista entra por tandas, una por cuadro: armar las 42 de un jalón hacía que el panel tardara en aparecer.
+   * El título y el mapa se ven con el toque y la lista termina de llegar enseguida.
+   */
+  private readonly cuantas = signal(0);
+  protected readonly aLaVista = computed(() => {
+    let quedan = this.cuantas();
+    return this.grupos().flatMap((g) => {
+      const culturas = g.culturas.slice(0, Math.max(0, quedan));
+      quedan -= g.culturas.length;
+      return culturas.length ? [{ nombre: g.nombre, total: g.culturas.length, culturas }] : [];
+    });
+  });
   protected readonly marcada = computed(() => {
     const id = this.encima() ?? this.elegida();
     return this.indice().find((c) => c.id === id) ?? null;
@@ -100,6 +114,15 @@ export class PanelCulturas {
   constructor() {
     this.datos.mapa().then((m) => prepararMapa(m).then(() => this.mapa.set(m)), (e) => console.error(e));
     afterRenderEffect(() => this.dibujar());
+    let vivo = true;
+    inject(DestroyRef).onDestroy(() => (vivo = false));
+    // Un cuadro pintado entre tanda y tanda: el temporizador corre después de que el cuadro ya se vio.
+    const tanda = () => requestAnimationFrame(() => setTimeout(() => {
+      if (!vivo) return;
+      this.cuantas.update((n) => n + POR_TANDA);
+      if (this.cuantas() < this.indice().length) tanda();
+    }));
+    tanda();
   }
 
   protected medir(): void {
