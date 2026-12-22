@@ -1,5 +1,7 @@
 /** Mapa del mundo para elegir cultura: costas y fronteras de Natural Earth, territorios de Stellarium. Sin librería de mapas. */
 
+import { crearLienzo } from './base';
+
 export interface DatosMapa {
   fuente: string;
   /** Anillos en centésimas de grado: [lon, lat, lon, lat, ...]. */
@@ -197,6 +199,8 @@ interface Formas {
   tierra: Path2D[];
   fronteras: Path2D[];
   marcas: Omit<Marca, 'color'>[];
+  /** Mar, tierra y fronteras ya pintados: al pasar el puntero solo se repintan los territorios. */
+  fondo: { clave: string; lienzo: CanvasImageSource } | null;
 }
 let formas: Formas | null = null;
 
@@ -224,8 +228,34 @@ function proyectarFormas(datos: DatosMapa, vista: Vista, ancho: number, alto: nu
     const punto = c.punto ? p.aPantalla(...c.punto.lugar) : null;
     return { id, zona, punto, area, centro: punto ?? centro };
   });
-  formas = { clave, datos, p, borde, tierra: u.tierra.map(escalar), fronteras: u.fronteras.map(escalar), marcas };
+  formas = { clave, datos, p, borde, tierra: u.tierra.map(escalar), fronteras: u.fronteras.map(escalar), marcas, fondo: null };
   return formas;
+}
+
+/** Pinta aparte mar, tierra y fronteras. Devuelve true si hizo falta: entonces conviene dejar los territorios para el cuadro siguiente. */
+export function pintarFondo(ctx: CanvasRenderingContext2D, datos: DatosMapa, vista: Vista, paleta: Paleta): boolean {
+  const { width, height } = ctx.canvas, d = ctx.getTransform().a || 1, f = proyectarFormas(datos, vista, width / d, height / d);
+  const clave = `${width}x${height}|${paleta.mar}|${paleta.tierra}|${paleta.frontera}`;
+  const nuevo = f.fondo?.clave !== clave;
+  if (nuevo) {
+    const c = crearLienzo(width, height);
+    c.setTransform(d, 0, 0, d, 0, 0);
+    c.fillStyle = paleta.mar;
+    c.fill(f.borde);
+    c.clip(f.borde);
+    c.fillStyle = paleta.tierra;
+    for (const a of f.tierra) c.fill(a);
+    c.strokeStyle = paleta.frontera;
+    c.lineWidth = vista === MUNDO ? 0.5 : 0.8;
+    for (const a of f.fronteras) c.stroke(a);
+    f.fondo = { clave, lienzo: c.canvas };
+  }
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  ctx.drawImage(f.fondo!.lienzo, 0, 0);
+  ctx.restore();
+  return nuevo;
 }
 
 /** Pinta el mapa y devuelve las marcas de cada cultura, para saber qué se tocó. */
@@ -243,16 +273,9 @@ export function pintarMapa(
 ): { p: Proyeccion; marcas: Marca[] } {
   const { width, height } = ctx.canvas, d = ctx.getTransform().a || 1, ancho = width / d, alto = height / d;
   const f = proyectarFormas(datos, vista, ancho, alto), { p, borde } = f;
-  ctx.clearRect(0, 0, ancho, alto);
+  pintarFondo(ctx, datos, vista, paleta);
   ctx.save();
-  ctx.fillStyle = paleta.mar;
-  ctx.fill(borde);
   ctx.clip(borde);
-  ctx.fillStyle = paleta.tierra;
-  for (const a of f.tierra) ctx.fill(a);
-  ctx.strokeStyle = paleta.frontera;
-  ctx.lineWidth = vista === MUNDO ? 0.5 : 0.8;
-  for (const a of f.fronteras) ctx.stroke(a);
 
   const marcas: Marca[] = f.marcas.map((m) => ({ ...m, color: colores[m.id] ?? '#ccc' }));
 

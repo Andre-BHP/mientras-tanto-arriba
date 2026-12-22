@@ -1,9 +1,10 @@
 import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { colorCultura } from '../motor/dibujo/estilos';
-import { DatosMapa, Marca, MEXICO, MUNDO, pintarMapa, prepararMapa, tocar } from '../motor/dibujo/mapa';
+import { DatosMapa, Marca, MEXICO, MUNDO, pintarFondo, pintarMapa, prepararMapa, tocar } from '../motor/dibujo/mapa';
 import { Datos, EntradaIndice } from './datos';
 
 const POR_TANDA = 7;
+const PALETA = { mar: '#0c1524', tierra: '#1f2c40', frontera: '#3a4a62', orilla: '#46597a', halo: '#0c1524', texto: '#f3ede0' };
 const GRUPOS = ['América', 'Asia', 'Europa', 'Oceanía', 'África'];
 
 /** Elegir cultura en el mapa o en la lista. México se puede acercar: ahí hay 7 muy juntas. */
@@ -141,14 +142,20 @@ export class PanelCulturas {
     const canvas = this.lienzo().nativeElement, r = this.caja().nativeElement.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
     const ancho = Math.round(r.width), alto = Math.round(r.height);
     if (!ancho || !alto) return;
-    canvas.width = ancho * d;
-    canvas.height = alto * d;
+    if (canvas.width !== Math.trunc(ancho * d) || canvas.height !== Math.trunc(alto * d)) {
+      canvas.width = ancho * d;
+      canvas.height = alto * d;
+    }
     const ctx = canvas.getContext('2d')!;
     ctx.setTransform(d, 0, 0, d, 0, 0);
+    // La primera vez, el fondo en un cuadro y los territorios en el siguiente: juntos trababan la entrada del panel.
+    if (pintarFondo(ctx, m, vista, PALETA)) {
+      setTimeout(() => this.medir());
+      return;
+    }
     const colores = Object.fromEntries(this.indice().map((k) => [k.id, colorCultura(k.id, k.continente)]));
     const nombres = Object.fromEntries(this.indice().map((k) => [k.id, k.nombre]));
-    const paleta = { mar: '#0c1524', tierra: '#1f2c40', frontera: '#3a4a62', orilla: '#46597a', halo: '#0c1524', texto: '#f3ede0' };
-    this.marcas = pintarMapa(ctx, m, vista, colores, paleta, elegida, encima, nombres, '"Alegreya Sans", sans-serif').marcas;
+    this.marcas = pintarMapa(ctx, m, vista, colores, PALETA, elegida, encima, nombres, '"Alegreya Sans", sans-serif').marcas;
   }
 
   private bajo(ev: MouseEvent): string | null {
