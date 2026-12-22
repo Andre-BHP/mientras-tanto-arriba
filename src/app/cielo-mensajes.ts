@@ -6,7 +6,7 @@ import { Caja } from '../motor/dibujo/pintor';
 import { Catalogo } from '../motor/firmamento';
 import { Camara } from '../motor/proyeccion';
 
-/** Una letra declarada en fuentes.css, para que el worker la tenga también. */
+/** Una letra declarada en index.html, para que el worker la tenga también. */
 export interface Fuente {
   familia: string;
   src: string;

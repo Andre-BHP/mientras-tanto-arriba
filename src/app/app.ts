@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, PLATFORM_ID, signal, untracked, viewChild } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
 import { sol } from '../motor/astros';
 import { alturaYAcimut, momento } from '../motor/coordenadas';
 import { Estilo, FiguraVisible } from '../motor/dibujo/base';
@@ -13,11 +14,22 @@ import { aUTC, desfaseMinutos, FechaLocal } from '../motor/tiempo';
 import { Creditos } from './creditos';
 import { CieloRemoto } from './cielo-remoto';
 import { FiguraLigera } from './cielo-mensajes';
-import { Base, Datos, EntradaIndice } from './datos';
+import { Base, Datos, EntradaIndice, INDICE_INICIAL } from './datos';
 import { aEnlace, ahora, deEnlace, fechaLarga, GUADALAJARA, guardarLugar, Lugar, lugarGuardado, nombreRumbo, textoDesfase, textoHora } from './estado';
 import { PanelCulturas } from './panel-culturas';
 import { PanelLugar } from './panel-lugar';
 import { Ubicacion } from './ubicacion';
+
+/**
+ * La primera pantalla se escribe en el HTML al construir el sitio (main.server.ts), con la misma plantilla. Ahí no hay cielo, hora ni
+ * enlace: solo las tarjetas.
+ */
+/** Lo que se tocó en la primera pantalla antes de que arrancara la página (lo apunta el script de index.html). */
+declare global {
+  interface Window {
+    toqueTemprano?: { panel?: string; estilo?: string };
+  }
+}
 
 type Panel = 'lugar' | 'culturas' | 'comparar' | 'cultura' | 'creditos' | 'bienvenida';
 
@@ -63,7 +75,9 @@ export class App {
   private readonly lienzo2 = viewChild<ElementRef<HTMLCanvasElement>>('lienzo2');
   private readonly dialogo = viewChild<ElementRef<HTMLDialogElement>>('dialogo');
   private readonly anfitrion = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly reducir = matchMedia('(prefers-reduced-motion: reduce)');
+  /** true solo al construir el sitio. */
+  private readonly alConstruir = isPlatformServer(inject(PLATFORM_ID));
+  private readonly reducir = this.alConstruir ? null : matchMedia('(prefers-reduced-motion: reduce)');
 
   protected readonly estilo = signal(ESTILOS[0]);
   protected readonly base = signal<Base | null>(null);
@@ -88,7 +102,7 @@ export class App {
   protected readonly corte = signal(50);
   protected readonly estilos = ESTILOS;
   protected readonly indiceEstilo = computed(() => ESTILOS.indexOf(this.estilo()));
-  private readonly tamano = signal({ ancho: innerWidth, alto: innerHeight });
+  private readonly tamano = signal(this.alConstruir ? { ancho: 0, alto: 0 } : { ancho: innerWidth, alto: innerHeight });
 
   private animacion: { previa: Cultura; inicio: number } | null = null;
   private dibujadas: FiguraVisible[] = [];
@@ -102,7 +116,7 @@ export class App {
   private pintado2: unknown[] = [];
   /** El worker que pinta el cielo, si el navegador lo permite. Se pide desde el inicio para que esté listo cuando lleguen las estrellas. */
   private remoto: CieloRemoto | null = null;
-  private readonly pedidoRemoto = CieloRemoto.crear();
+  private readonly pedidoRemoto = this.alConstruir ? Promise.resolve(null) : CieloRemoto.crear();
 
   protected readonly utc = computed(() => aUTC(this.fecha(), this.lugar().zona));
   private readonly firmamento = computed(() => {
@@ -139,10 +153,10 @@ export class App {
     return `linear-gradient(90deg, ${paradas.join(', ')})`;
   });
   protected readonly esAhora = computed(() => Math.abs(this.utc() - Date.now()) < 3600000);
-  protected readonly cuando = computed(() => `${fechaLarga(this.fecha())}, ${textoHora(this.fecha())}`);
+  protected readonly cuando = computed(() => (this.alConstruir ? '\u00a0' : `${fechaLarga(this.fecha())}, ${textoHora(this.fecha())}`));
   protected readonly desfase = computed(() => textoDesfase(desfaseMinutos(this.lugar().zona, this.utc())));
   protected readonly minutos = computed(() => this.fecha().hora * 60 + this.fecha().minuto);
-  protected readonly textoHora = computed(() => textoHora(this.fecha()));
+  protected readonly textoHora = computed(() => (this.alConstruir ? '\u00a0' : textoHora(this.fecha())));
   protected readonly mirando = computed(() => nombreRumbo(this.rumbo()));
   /** La que se pidió al abrir la página, y su entrada en la lista mientras llega completa. */
   private readonly pedida = signal('');
@@ -169,6 +183,9 @@ export class App {
   });
 
   constructor() {
+    const indice = inject(INDICE_INICIAL);
+    if (indice) this.recibirIndice(indice, this.alConstruir ? 'maya' : (deEnlace(location.hash).cultura ?? 'maya'));
+    if (this.alConstruir) return;
     const enlace = deEnlace(location.hash), guardado = lugarGuardado();
     const lugar = enlace.lugar ?? guardado ?? GUADALAJARA;
     this.lugar.set(lugar);
@@ -176,9 +193,12 @@ export class App {
     this.rumbo.set(enlace.rumbo ?? (lugar.latitud < 0 ? 0 : 180));
     this.estilo.set(ESTILOS.find((e) => e.id === enlace.estilo) ?? ESTILOS[0]);
     if (!enlace.lugar && !guardado) this.panel.set('bienvenida');
+    const toque = window.toqueTemprano;
+    if (toque?.estilo) this.estilo.set(ESTILOS.find((e) => e.id === toque.estilo) ?? this.estilo());
+    if (toque?.panel === 'lugar' && !this.panel()) this.panel.set('lugar');
     void this.iniciar(enlace.cultura ?? 'maya', enlace.otra);
-    this.reducir.addEventListener('change', () => {
-      if (!this.reducir.matches) return;
+    this.reducir!.addEventListener('change', () => {
+      if (!this.reducir!.matches) return;
       this.animacion = null;
       this.pedirCuadro();
     });
@@ -261,12 +281,14 @@ export class App {
     };
   }
 
+  private recibirIndice(l: EntradaIndice[], cultura: string): void {
+    this.pedida.set(l.some((c) => c.id === cultura) ? cultura : 'maya');
+    this.lista.set(l);
+  }
+
   private async iniciar(cultura: string, otra?: string): Promise<void> {
     this.datos.indice().then(
-      (l) => {
-        this.pedida.set(l.some((c) => c.id === cultura) ? cultura : 'maya');
-        this.lista.set(l);
-      },
+      (l) => this.recibirIndice(l, cultura),
       () => undefined,
     );
     try {
@@ -305,7 +327,7 @@ export class App {
       const c = await this.abrir(id);
       if (id === this.comparada()?.ficha.id) this.comparada.set(null);
       const previa = this.cultura();
-      this.animacion = previa && !this.reducir.matches ? { previa, inicio: performance.now() } : null;
+      this.animacion = previa && !this.reducir!.matches ? { previa, inicio: performance.now() } : null;
       this.seleccion.set(null);
       this.cultura.set(c);
       this.error.set('');

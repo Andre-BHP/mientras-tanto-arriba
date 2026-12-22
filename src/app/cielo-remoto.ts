@@ -3,7 +3,7 @@ import { Cultura } from '../motor/cultura';
 import { Base } from './datos';
 import { FiguraLigera, Fuente, Mensaje, PedidoRemoto, Respuesta } from './cielo-mensajes';
 
-/** Las letras de fuentes.css, con sus direcciones completas. */
+/** Las letras de index.html, con sus direcciones completas. */
 function fuentesDeLaPagina(): Fuente[] {
   const fuentes: Fuente[] = [];
   for (const hoja of Array.from(document.styleSheets)) {

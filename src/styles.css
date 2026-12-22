@@ -10,7 +10,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--cielo); color: var(--tinta); }
-body { font-family: 'Alegreya Sans', sans-serif; font-size: var(--letra-3); line-height: 1.35; -webkit-font-smoothing: antialiased; }
+body { font-family: 'Alegreya Sans', 'Respaldo Arial', 'Respaldo Roboto', sans-serif; font-size: var(--letra-3); line-height: 1.35; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
 button, select, input { font: inherit; color: inherit; }

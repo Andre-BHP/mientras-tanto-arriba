@@ -29,9 +29,64 @@
   <link rel="preload" href="fuentes/alegreya-sans-negrita.woff2" as="font" type="font/woff2" crossorigin>
   <!-- La tarjeta de la cultura sale de este índice (4 kB): se pide junto con la página, sin esperar a que arranque. -->
   <link rel="preload" href="datos/culturas/indice.json" as="fetch" type="application/json" crossorigin>
-  <link rel="stylesheet" href="fuentes/fuentes.css" data-beasties-skip>
+  <!-- Letras de la página, aquí mismo para que la primera pantalla no espere otro archivo. Las rutas salen de <base>.
+       Las de respaldo son letras del sistema encogidas casi al ancho de Alegreya Sans: al llegar la buena, casi nada se mueve. -->
+  <style id="letras" data-beasties-skip>
+    @font-face { font-family: 'Alegreya Sans'; src: url('fuentes/alegreya-sans-regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'Alegreya Sans'; src: url('fuentes/alegreya-sans-cursiva.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+    @font-face { font-family: 'Alegreya Sans'; src: url('fuentes/alegreya-sans-media.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+    @font-face { font-family: 'Alegreya Sans'; src: url('fuentes/alegreya-sans-negrita.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+    @font-face { font-family: 'Noto china'; src: url('fuentes/noto-china.woff2') format('woff2'); }
+    @font-face { font-family: 'Noto japonesa'; src: url('fuentes/noto-japonesa.woff2') format('woff2'); }
+    @font-face { font-family: 'Noto coreana'; src: url('fuentes/noto-coreana.woff2') format('woff2'); }
+    @font-face { font-family: 'Noto tibetana'; src: url('fuentes/noto-tibetana.woff2') format('woff2'); }
+    @font-face { font-family: 'Noto devanagari'; src: url('fuentes/noto-devanagari.woff2') format('woff2'); }
+    @font-face { font-family: 'Noto arabe'; src: url('fuentes/noto-arabe.woff2') format('woff2'); }
+    @font-face { font-family: 'Noto cuneiforme'; src: url('fuentes/noto-cuneiforme.woff2') format('woff2'); }
+    @font-face { font-family: 'Noto latina'; src: url('fuentes/noto-latina.woff2') format('woff2'); }
+    @font-face { font-family: 'Respaldo Arial'; src: local('Arial'), local('Liberation Sans'), local('Helvetica'); font-weight: 400; size-adjust: 92%; ascent-override: 91%; descent-override: 23%; line-gap-override: 0%; }
+    @font-face { font-family: 'Respaldo Arial'; src: local('Arial'), local('Liberation Sans'), local('Helvetica'); font-weight: 500; size-adjust: 92%; ascent-override: 91%; descent-override: 23%; line-gap-override: 0%; }
+    @font-face { font-family: 'Respaldo Arial'; src: local('Arial'), local('Liberation Sans'), local('Helvetica'); font-weight: 700; size-adjust: 88%; ascent-override: 91%; descent-override: 23%; line-gap-override: 0%; }
+    @font-face { font-family: 'Respaldo Roboto'; src: local('Roboto'); font-weight: 400; size-adjust: 93%; ascent-override: 90%; descent-override: 22%; line-gap-override: 0%; }
+    @font-face { font-family: 'Respaldo Roboto'; src: local('Roboto'); font-weight: 500; size-adjust: 93%; ascent-override: 90%; descent-override: 22%; line-gap-override: 0%; }
+    @font-face { font-family: 'Respaldo Roboto'; src: local('Roboto'); font-weight: 700; size-adjust: 93%; ascent-override: 90%; descent-override: 22%; line-gap-override: 0%; }
+  </style>
 </head>
 <body>
   <app-root></app-root>
+  <!-- La primera pantalla ya viene escrita aquí al construir el sitio. Esto le pone el lugar, la fecha, la hora y el estilo que tocan
+       mientras llega el resto; si algo no cuadra, la página lo corrige al arrancar. -->
+  <script id="primera-pantalla">
+    (function () {
+      var r = document.querySelector('app-root'), t = (window.toqueTemprano = {});
+      if (!r.firstElementChild) return;
+      r.addEventListener('click', function (e) { var b = e.target.closest('[data-toque]'); if (b) t.panel = b.getAttribute('data-toque'); });
+      r.addEventListener('change', function (e) { if (e.target.name === 'estilo') t.estilo = e.target.value; });
+      try {
+        var q = new URLSearchParams(location.hash.slice(1)), g = null;
+        try { g = JSON.parse(localStorage.getItem('arriba.lugar')); } catch (e) {}
+        if (q.has('lat')) g = { nombre: q.get('lugar'), zona: q.get('zona'), latitud: +q.get('lat') };
+        g = g || { nombre: 'Guadalajara, Jalisco, México', zona: 'America/Mexico_City', latitud: 20 };
+        var pon = function (s, x) { r.querySelector(s).textContent = x; };
+        var f = q.get('fecha'), h = q.get('hora'), con = !!(f && h), d = con ? new Date(f + 'T00:00:00Z') : new Date(), z = con ? 'UTC' : g.zona;
+        if (!con) h = new Intl.DateTimeFormat('en-GB', { timeZone: z, hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).format(d);
+        pon('.sitio .nombre', g.nombre);
+        pon('.cuando .dia', new Intl.DateTimeFormat('es-MX', { dateStyle: 'full', timeZone: z }).format(d) + ', ' + h);
+        pon('.hora output', h);
+        r.querySelector('.hora input').value = +h.slice(0, 2) * 60 + +h.slice(3);
+        var m = q.has('mira') ? +q.get('mira') : g.latitud < 0 ? 0 : 180;
+        pon('.rumbo span', 'Mirando al ' + ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'][Math.round((((m % 360) + 360) % 360) / 45) % 8]);
+        var c = q.get('cultura'), e = r.querySelector('input[value="' + (q.get('estilo') || 'noche') + '"]');
+        if (c && c !== 'maya') r.querySelector('.ficha').remove();
+        if (e && !e.checked) {
+          r.setAttribute('data-estilo', e.value);
+          r.querySelector('.opcion.activa').classList.remove('activa');
+          e.parentNode.classList.add('activa');
+          e.checked = true;
+          r.querySelector('.estilos').style.setProperty('--i', [].indexOf.call(r.querySelectorAll('.opcion'), e.parentNode));
+        }
+      } catch (e) {}
+    })();
+  </script>
 </body>
 </html>

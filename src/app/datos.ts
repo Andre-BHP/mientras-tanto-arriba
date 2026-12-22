@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable, InjectionToken } from '@angular/core';
 import { SeriesPlanetas } from '../motor/astros';
 import { ConstelacionCruda, Cultura, FichaCultura, leerCultura } from '../motor/cultura';
 import { ViaLactea } from '../motor/dibujo/base';
@@ -27,18 +27,25 @@ export interface Base {
   indice: EntradaIndice[];
 }
 
+/**
+ * El índice de culturas, conocido desde antes de arrancar (al construir, del archivo; en el navegador lo trae main.ts), para que la
+ * tarjeta de la cultura no desaparezca un instante al pasar de la primera pantalla a la página. Si no llegó, es null y se pide como siempre.
+ */
+export const INDICE_INICIAL = new InjectionToken<EntradaIndice[] | null>('indice inicial', { factory: () => null });
+
 /** Trae los archivos propios del sitio. Nunca pide nada a otro servidor. */
 @Injectable({ providedIn: 'root' })
 export class Datos {
   private readonly culturas = new Map<string, Promise<Cultura>>();
   private baseCargada?: Promise<Base>;
+  private readonly indiceInicial = inject(INDICE_INICIAL);
   private indiceCargado?: Promise<EntradaIndice[]>;
   private lugaresCargados?: Promise<Lugares>;
   private mapaCargado?: Promise<DatosMapa>;
 
   /** La lista de culturas llega antes que las estrellas: con ella la tarjeta de abajo se muestra de inmediato. */
   indice(): Promise<EntradaIndice[]> {
-    const i = (this.indiceCargado ??= this.abrir('culturas/indice.json'));
+    const i = (this.indiceCargado ??= this.indiceInicial ? Promise.resolve(this.indiceInicial) : this.abrir('culturas/indice.json'));
     i.catch(() => (this.indiceCargado = undefined));
     return i;
   }
