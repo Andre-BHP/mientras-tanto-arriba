@@ -5,6 +5,10 @@ import { ViaLactea } from '../motor/dibujo/base';
 import { anillosGeojson, DatosMapa } from '../motor/dibujo/mapa';
 import { Catalogo, crearCatalogo } from '../motor/firmamento';
 import { leerLugares, Lugares } from '../motor/lugares';
+import { otraTarea } from './pausa';
+
+/** Figuras que se leen por tarea. */
+const POR_PARTE = 60;
 
 export interface EntradaIndice {
   id: string;
@@ -131,15 +135,27 @@ export class Datos {
     });
   }
 
+  /** Una cultura grande (la china trae más de 300 figuras) se lee por partes, para no trabar la página. */
+  private async leer(ficha: FichaCultura, crudas: ConstelacionCruda[], descripcion?: string): Promise<Cultura> {
+    const { catalogo } = await this.base(), c = leerCultura(ficha, crudas.slice(0, POR_PARTE), catalogo, descripcion);
+    for (let i = POR_PARTE; i < crudas.length; i += POR_PARTE) {
+      await otraTarea();
+      const parte = leerCultura(ficha, crudas.slice(i, i + POR_PARTE), catalogo, descripcion);
+      c.figuras.push(...parte.figuras);
+      c.faltantes.push(...parte.faltantes);
+    }
+    return c;
+  }
+
   private async cargarCultura(id: string): Promise<Cultura> {
     const ficha: FichaCultura = await this.abrir(`culturas/${id}.json`);
-    if (ficha.constelaciones) return leerCultura(ficha, ficha.constelaciones, (await this.base()).catalogo);
+    if (ficha.constelaciones) return this.leer(ficha, ficha.constelaciones);
     // CC BY-ND: el index.json y el description.md de Stellarium, tal cual.
     const [original, descripcion] = await Promise.all([
       this.abrir(`culturas/${ficha.original}/index.json`),
       fetch(`datos/culturas/${ficha.original}/description.md`).then((r) => (r.ok ? r.text() : '')),
     ]);
-    return leerCultura(ficha, original.constellations as ConstelacionCruda[], (await this.base()).catalogo, descripcion);
+    return this.leer(ficha, original.constellations as ConstelacionCruda[], descripcion);
   }
 
   private async abrir(ruta: string) {

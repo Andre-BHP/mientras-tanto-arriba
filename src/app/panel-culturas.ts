@@ -1,9 +1,11 @@
 import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { colorCultura } from '../motor/dibujo/estilos';
-import { DatosMapa, Marca, MEXICO, MUNDO, pintarFondo, pintarMapa, prepararMapa, tocar } from '../motor/dibujo/mapa';
+import { DatosMapa, Marca, MEXICO, MUNDO, pintarMapa, pintarNombres, prepararMapa, prepararVista, tocar, vistaLista } from '../motor/dibujo/mapa';
 import { Datos, EntradaIndice } from './datos';
+import { otroCuadro } from './pausa';
 
-const POR_TANDA = 7;
+const LETRA = '"Alegreya Sans", sans-serif';
+const POR_TANDA = 5;
 const PALETA = { mar: '#0c1524', tierra: '#1f2c40', frontera: '#3a4a62', orilla: '#46597a', halo: '#0c1524', texto: '#f3ede0' };
 const GRUPOS = ['América', 'Asia', 'Europa', 'Oceanía', 'África'];
 
@@ -88,6 +90,9 @@ export class PanelCulturas {
   protected readonly mapa = signal<DatosMapa | null>(null);
   private readonly tamano = signal(0);
   private marcas: Marca[] = [];
+  private vivo = true;
+  /** Vista y tamaño que se están preparando. */
+  private preparando = '';
 
   protected readonly grupos = computed(() => {
     const i = this.indice();
@@ -115,17 +120,30 @@ export class PanelCulturas {
   });
 
   constructor() {
-    this.datos.mapa().then((m) => prepararMapa(m).then(() => this.mapa.set(m)), (e) => console.error(e));
+    inject(DestroyRef).onDestroy(() => (this.vivo = false));
     afterRenderEffect(() => this.dibujar());
-    let vivo = true;
-    inject(DestroyRef).onDestroy(() => (vivo = false));
-    // Un cuadro pintado entre tanda y tanda: el temporizador corre después de que el cuadro ya se vio.
-    const tanda = () => requestAnimationFrame(() => setTimeout(() => {
-      if (!vivo) return;
+    void this.traerMapa();
+    void this.traerLista();
+  }
+
+  private async traerMapa(): Promise<void> {
+    try {
+      await otroCuadro();
+      const m = await this.datos.mapa();
+      await prepararMapa(m);
+      if (this.vivo) this.mapa.set(m);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  /** Un cuadro pintado entre tanda y tanda. */
+  private async traerLista(): Promise<void> {
+    do {
+      await otroCuadro();
+      if (!this.vivo) return;
       this.cuantas.update((n) => n + POR_TANDA);
-      if (this.cuantas() < this.indice().length) tanda();
-    }));
-    tanda();
+    } while (this.cuantas() < this.indice().length);
   }
 
   protected acercar(si: boolean): void {
@@ -150,20 +168,30 @@ export class PanelCulturas {
     const canvas = this.lienzo().nativeElement, r = this.caja().nativeElement.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
     const ancho = Math.round(r.width), alto = Math.round(r.height);
     if (!ancho || !alto) return;
+    const nombres = Object.fromEntries(this.indice().map((k) => [k.id, k.nombre]));
+    // La primera vez, esta vista se prepara en trozos cortos y se pinta al terminar: de un jalón trababa la entrada del panel.
+    const encargo = { datos: m, vista, ancho, alto, d, paleta: PALETA, nombres, letra: LETRA };
+    if (!vistaLista(encargo)) {
+      const cual = `${ancho}x${alto}|${d}|${vista === MEXICO}`;
+      if (cual === this.preparando) return;
+      this.preparando = cual;
+      // Lo que se ve es de la vista anterior: mientras tanto no se puede tocar.
+      this.marcas = [];
+      void prepararVista(encargo, () => this.vivo && cual === this.preparando).then((lista) => {
+        if (cual === this.preparando) this.preparando = '';
+        if (lista) this.medir();
+      });
+      return;
+    }
     if (canvas.width !== Math.trunc(ancho * d) || canvas.height !== Math.trunc(alto * d)) {
       canvas.width = ancho * d;
       canvas.height = alto * d;
     }
     const ctx = canvas.getContext('2d')!;
     ctx.setTransform(d, 0, 0, d, 0, 0);
-    // La primera vez, el fondo en un cuadro y los territorios en el siguiente: juntos trababan la entrada del panel.
-    if (pintarFondo(ctx, m, vista, PALETA)) {
-      setTimeout(() => this.medir());
-      return;
-    }
     const colores = Object.fromEntries(this.indice().map((k) => [k.id, colorCultura(k.id, k.continente)]));
-    const nombres = Object.fromEntries(this.indice().map((k) => [k.id, k.nombre]));
-    this.marcas = pintarMapa(ctx, m, vista, colores, PALETA, elegida, encima, nombres, '"Alegreya Sans", sans-serif').marcas;
+    this.marcas = pintarMapa(ctx, m, vista, colores, PALETA, elegida, encima).marcas;
+    pintarNombres(ctx, m, vista, colores, PALETA, nombres, LETRA);
   }
 
   private bajo(ev: MouseEvent): string | null {

@@ -1,6 +1,6 @@
 /** Mapa del mundo para elegir cultura: costas y fronteras de Natural Earth, territorios de Stellarium. Sin librería de mapas. */
 
-import { crearLienzo } from './base';
+import { crearLienzo, Lienzo } from './base';
 
 export interface DatosMapa {
   fuente: string;
@@ -101,6 +101,8 @@ export interface Marca {
   /** Territorio ya pasado a la pantalla, o nada si la cultura solo tiene un punto. */
   zona: Path2D | null;
   punto: [number, number] | null;
+  /** Caja del territorio: x0, y0, x1, y1. */
+  caja: [number, number, number, number] | null;
   /** Tamaño aproximado del territorio, para que al tocar gane el más chico. */
   area: number;
   /** Centro de la caja del territorio, o el punto. */
@@ -177,14 +179,7 @@ export function prepararMapa(datos: DatosMapa): Promise<void> {
         u.territorios.set(id, { zona, caja: [x0, y0, x1, y1] });
       }),
     ];
-    let inicio = performance.now();
-    for (const t of tareas) {
-      t();
-      if (performance.now() - inicio > 8) {
-        await new Promise((r) => setTimeout(r));
-        inicio = performance.now();
-      }
-    }
+    await porPartes(tareas);
     unidad = u;
   })();
   preparando = { datos, listo };
@@ -202,12 +197,16 @@ interface Formas {
   marcas: Omit<Marca, 'color'>[];
   /** Mar, tierra y fronteras ya pintados: al pasar el puntero solo se repintan los territorios. */
   fondo: { clave: string; lienzo: CanvasImageSource } | null;
+  /** Dónde va cada nombre: no depende de qué esté elegido, se calcula una vez. */
+  letreros: { clave: string; lista: Letrero[] } | null;
 }
-let formas: Formas | null = null;
+/** Nombre junto a su marca: orilla izquierda, media altura, ancho y distancia (si no es 0, lleva línea guía). */
+interface Letrero { m: Omit<Marca, 'color'>; nombre: string; x: number; y: number; w: number; r: number }
+/** Las últimas vistas ya proyectadas (el mundo y México), para no repetirlas al volver a abrir el panel. */
+let vistas: Formas[] = [];
 
-function proyectarFormas(datos: DatosMapa, vista: Vista, ancho: number, alto: number): Formas {
-  const clave = `${ancho}x${alto}|${vista.caja.join()}`;
-  if (formas?.clave === clave && formas.datos === datos) return formas;
+/** Los pasos para pasar el mapa a este tamaño. El último lo deja guardado en `vistas`. */
+function pasosDeFormas(datos: DatosMapa, vista: Vista, ancho: number, alto: number): (() => void)[] {
   if (unidad?.datos !== datos) throw new Error('Falta preparar el mapa.');
   const u = unidad, p = proyeccion(ancho, alto, vista), { k, dx, dy } = p;
   const m = new DOMMatrix([k, 0, 0, k, dx, dy]);
@@ -216,47 +215,128 @@ function proyectarFormas(datos: DatosMapa, vista: Vista, ancho: number, alto: nu
     r.addPath(c, m);
     return r;
   };
-  // El contorno de la Tierra.
-  const borde = new Path2D();
-  for (let lat = -90; lat <= 90; lat += 3) borde.lineTo(...p.aPantalla(CENTRO - 179.999, lat));
-  for (let lat = 90; lat >= -90; lat -= 3) borde.lineTo(...p.aPantalla(CENTRO + 179.999, lat));
-  borde.closePath();
-  const marcas = Object.entries(datos.culturas).map(([id, c]) => {
-    const t = u.territorios.get(id);
-    const zona = t ? escalar(t.zona) : null;
-    const area = t ? (t.caja[2] - t.caja[0]) * (t.caja[3] - t.caja[1]) * k * k : Infinity;
-    const centro: [number, number] | null = t ? [dx + ((t.caja[0] + t.caja[2]) / 2) * k, dy + ((t.caja[1] + t.caja[3]) / 2) * k] : null;
-    const punto = c.punto ? p.aPantalla(...c.punto.lugar) : null;
-    return { id, zona, punto, area, centro: punto ?? centro };
-  });
-  formas = { clave, datos, p, borde, tierra: u.tierra.map(escalar), fronteras: u.fronteras.map(escalar), marcas, fondo: null };
-  return formas;
+  const f: Formas = { clave: claveDe(vista, ancho, alto), datos, p, borde: new Path2D(), tierra: [], fronteras: [], marcas: [], fondo: null, letreros: null };
+  return [
+    () => {
+      // El contorno de la Tierra.
+      for (let lat = -90; lat <= 90; lat += 3) f.borde.lineTo(...p.aPantalla(CENTRO - 179.999, lat));
+      for (let lat = 90; lat >= -90; lat -= 3) f.borde.lineTo(...p.aPantalla(CENTRO + 179.999, lat));
+      f.borde.closePath();
+    },
+    ...u.tierra.map((c) => () => void f.tierra.push(escalar(c))),
+    ...u.fronteras.map((c) => () => void f.fronteras.push(escalar(c))),
+    ...Object.entries(datos.culturas).map(([id, c]) => () => {
+      const t = u.territorios.get(id);
+      const zona = t ? escalar(t.zona) : null;
+      const area = t ? (t.caja[2] - t.caja[0]) * (t.caja[3] - t.caja[1]) * k * k : Infinity;
+      const centro: [number, number] | null = t ? [dx + ((t.caja[0] + t.caja[2]) / 2) * k, dy + ((t.caja[1] + t.caja[3]) / 2) * k] : null;
+      const punto = c.punto ? p.aPantalla(...c.punto.lugar) : null;
+      const caja: Marca['caja'] = t ? [dx + t.caja[0] * k, dy + t.caja[1] * k, dx + t.caja[2] * k, dy + t.caja[3] * k] : null;
+      f.marcas.push({ id, zona, punto, caja, area, centro: punto ?? centro });
+    }),
+    () => void (vistas = [f, ...vistas.filter((x) => x.clave !== f.clave)].slice(0, 3)),
+  ];
 }
 
-/** Pinta aparte mar, tierra y fronteras. Devuelve true si hizo falta: entonces conviene dejar los territorios para el cuadro siguiente. */
-export function pintarFondo(ctx: CanvasRenderingContext2D, datos: DatosMapa, vista: Vista, paleta: Paleta): boolean {
-  const { width, height } = ctx.canvas, d = ctx.getTransform().a || 1, f = proyectarFormas(datos, vista, width / d, height / d);
-  const clave = `${width}x${height}|${paleta.mar}|${paleta.tierra}|${paleta.frontera}`;
-  const nuevo = f.fondo?.clave !== clave;
-  if (nuevo) {
-    const c = crearLienzo(width, height);
-    c.setTransform(d, 0, 0, d, 0, 0);
-    c.fillStyle = paleta.mar;
-    c.fill(f.borde);
-    c.clip(f.borde);
-    c.fillStyle = paleta.tierra;
-    for (const a of f.tierra) c.fill(a);
-    c.strokeStyle = paleta.frontera;
-    c.lineWidth = vista === MUNDO ? 0.5 : 0.8;
-    for (const a of f.fronteras) c.stroke(a);
-    f.fondo = { clave, lienzo: c.canvas };
+const claveDe = (vista: Vista, ancho: number, alto: number) => `${ancho}x${alto}|${vista.caja.join()}`;
+const yaProyectada = (datos: DatosMapa, vista: Vista, ancho: number, alto: number) => vistas.find((x) => x.datos === datos && x.clave === claveDe(vista, ancho, alto));
+
+function proyectarFormas(datos: DatosMapa, vista: Vista, ancho: number, alto: number): Formas {
+  const lista = yaProyectada(datos, vista, ancho, alto);
+  if (lista) return lista;
+  for (const paso of pasosDeFormas(datos, vista, ancho, alto)) paso();
+  return vistas[0];
+}
+
+const claveFondo = (width: number, height: number, paleta: Paleta) => `${width}x${height}|${paleta.mar}|${paleta.tierra}|${paleta.frontera}`;
+
+/**
+ * Los pasos para pintar aparte mar, tierra y fronteras. Cada pocas formas se vuelca lo pintado: el lienzo guarda los trazos
+ * y, si no, los pinta todos de golpe al mostrarse.
+ */
+function pasosDeFondo(f: Formas, vista: Vista, width: number, height: number, d: number, paleta: Paleta): (() => void)[] {
+  const aparte = typeof OffscreenCanvas === 'undefined' ? null : new OffscreenCanvas(width, height), c: Lienzo = aparte?.getContext('2d') ?? crearLienzo(width, height);
+  const volcar = () => {
+    if (!aparte || c.canvas !== aparte) return;
+    const pintado = aparte.transferToImageBitmap();
+    c.save();
+    c.resetTransform();
+    c.drawImage(pintado, 0, 0);
+    c.restore();
+    pintado.close();
+  };
+  const conVolcado = (formas: Path2D[], pinta: (a: Path2D) => void) => formas.flatMap((a, i) => [() => pinta(a), ...(i % 40 === 39 ? [volcar] : [])]);
+  return [
+    () => {
+      c.setTransform(d, 0, 0, d, 0, 0);
+      c.fillStyle = paleta.mar;
+      c.fill(f.borde);
+      c.clip(f.borde);
+      c.fillStyle = paleta.tierra;
+      c.strokeStyle = paleta.frontera;
+      c.lineWidth = vista === MUNDO ? 0.5 : 0.8;
+    },
+    ...conVolcado(f.tierra, (a) => c.fill(a)),
+    volcar,
+    ...conVolcado(f.fronteras, (a) => c.stroke(a)),
+    volcar,
+    () => void (f.fondo = { clave: claveFondo(width, height, paleta), lienzo: c.canvas }),
+  ];
+}
+
+/** Corre los pasos en tareas de unos 8 ms. Devuelve false si `vivo` dejó de serlo a medio camino. */
+async function porPartes(pasos: (() => void)[], vivo = () => true): Promise<boolean> {
+  let inicio = performance.now();
+  for (const paso of pasos) {
+    paso();
+    if (performance.now() - inicio > 8) {
+      await new Promise((r) => setTimeout(r));
+      if (!vivo()) return false;
+      inicio = performance.now();
+    }
   }
+  return true;
+}
+
+/** Todo lo que define cómo se ve una vista del mapa, menos qué cultura está elegida. */
+export interface Encargo {
+  datos: DatosMapa;
+  vista: Vista;
+  /** Tamaño en pixeles de la página, y pixeles del lienzo por cada uno. */
+  ancho: number;
+  alto: number;
+  d: number;
+  paleta: Paleta;
+  nombres: Record<string, string>;
+  letra: string;
+}
+/** El lienzo solo tiene pixeles enteros: el tamaño que de verdad se pinta. */
+const justo = ({ ancho, alto, d }: Encargo) => ({ width: Math.trunc(ancho * d), height: Math.trunc(alto * d), ancho: Math.trunc(ancho * d) / d, alto: Math.trunc(alto * d) / d });
+const claveNombres = (nombres: Record<string, string>, letra: string) => `${letra}|${Object.values(nombres).join()}`;
+
+/** ¿Ya se puede pintar esta vista sin trabar la página? */
+export function vistaLista(e: Encargo): boolean {
+  const t = justo(e), f = yaProyectada(e.datos, e.vista, t.ancho, t.alto);
+  return !!f && f.fondo?.clave === claveFondo(t.width, t.height, e.paleta) && (e.vista === MUNDO || f.letreros?.clave === claveNombres(e.nombres, e.letra));
+}
+
+/** Deja lista la vista en trozos cortos. Devuelve false si `vivo` dejó de serlo antes de terminar. */
+export async function prepararVista(e: Encargo, vivo: () => boolean): Promise<boolean> {
+  const t = justo(e);
+  if (!yaProyectada(e.datos, e.vista, t.ancho, t.alto) && !(await porPartes(pasosDeFormas(e.datos, e.vista, t.ancho, t.alto), vivo))) return false;
+  const f = proyectarFormas(e.datos, e.vista, t.ancho, t.alto);
+  if (!(await porPartes(pasosDeFondo(f, e.vista, t.width, t.height, e.d, e.paleta), vivo))) return false;
+  return e.vista === MUNDO || porPartes(pasosDeNombres(f, e.nombres, e.letra, t.ancho, t.alto), vivo);
+}
+
+function pintarFondo(ctx: CanvasRenderingContext2D, f: Formas, vista: Vista, paleta: Paleta): void {
+  const { width, height } = ctx.canvas, d = ctx.getTransform().a || 1;
+  if (f.fondo?.clave !== claveFondo(width, height, paleta)) for (const paso of pasosDeFondo(f, vista, width, height, d, paleta)) paso();
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, width, height);
   ctx.drawImage(f.fondo!.lienzo, 0, 0);
   ctx.restore();
-  return nuevo;
 }
 
 /** Pinta el mapa y devuelve las marcas de cada cultura, para saber qué se tocó. */
@@ -268,13 +348,10 @@ export function pintarMapa(
   paleta: Paleta,
   elegida: string | null,
   encima: string | null,
-  /** Nombres para escribir junto a cada marca. Solo en vistas acercadas: en el mundo no caben. */
-  nombres: Record<string, string> = {},
-  letra = 'sans-serif',
 ): { p: Proyeccion; marcas: Marca[] } {
   const { width, height } = ctx.canvas, d = ctx.getTransform().a || 1, ancho = width / d, alto = height / d;
   const f = proyectarFormas(datos, vista, ancho, alto), { p, borde } = f;
-  pintarFondo(ctx, datos, vista, paleta);
+  pintarFondo(ctx, f, vista, paleta);
   ctx.save();
   ctx.clip(borde);
 
@@ -309,58 +386,77 @@ export function pintarMapa(
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
-  if (vista !== MUNDO) {
-    ctx.font = `500 14px ${letra}`;
-    ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round';
-    const puntos = marcas.flatMap((m) => (m.punto ? [m.punto] : [])), puestos: [number, number, number, number][] = [];
-    const visibles = marcas.filter((m) => nombres[m.id] && m.centro && m.centro[0] >= 0 && m.centro[0] <= ancho && m.centro[1] >= 0 && m.centro[1] <= alto && (m.area <= ancho * alto * 0.5 || m.punto));
-    // Primero los territorios, que llevan el nombre encima; luego los puntos, de arriba abajo.
-    visibles.sort((a, b) => Number(!!a.punto) - Number(!!b.punto) || a.centro![1] - b.centro![1]);
-    const ajena = (id: string, x: number, y: number) => marcas.some((o) => o.id !== id && o.zona && o.area < ancho * alto * 0.5 && ctx.isPointInPath(o.zona, x * d, y * d, 'evenodd'));
-    for (const m of visibles) {
-      const nombre = nombres[m.id], w = ctx.measureText(nombre).width, [cx, cy] = m.centro!;
-      // Junto a su marca si cabe. Si ahí choca con otro nombre, otro punto o el territorio de otra cultura, más lejos y con una línea guía.
-      const opciones: [number, number, number][] = m.punto
-        ? [[cx + 11, cy, 0], [cx - w - 11, cy, 0], [cx - w / 2, cy + 18, 0], [cx - w / 2, cy - 18, 0]]
-        : [[cx - w / 2, cy, 0], [cx - w / 2, cy + 17, 0], [cx - w / 2, cy - 17, 0]];
-      for (const r of [30, 46, 64, 84]) for (const g of [90, 135, 45, 180, 0, 225, 315, 270]) {
-        const a = g * GRADOS, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
-        opciones.push([Math.cos(a) > 0.3 ? x : Math.cos(a) < -0.3 ? x - w : x - w / 2, y, r]);
-      }
-      let mejor: [number, number, number] | null = null, menor = Infinity;
-      for (const [x, y, r] of opciones) {
-        if (x < 6 || x + w > ancho - 6 || y < 10 || y > alto - 10) continue;
-        if (puestos.some(([a, b, c, e]) => x - 4 < a + c && a < x + w + 4 && y - 10 < b + e && b < y + 10)) continue;
-        if (puntos.some(([a, b]) => a > x - 8 && a < x + w + 8 && b > y - 15 && b < y + 15)) continue;
-        const costo = r + 60 * [x, x + w / 2, x + w].filter((q) => ajena(m.id, q, y)).length;
-        if (costo < menor) {
-          menor = costo;
-          mejor = [x, y, r];
-        }
-      }
-      if (!mejor) continue;
-      const [x, y, r] = mejor;
-      puestos.push([x, y - 8, w, 16]);
-      if (r) {
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(Math.min(x + w, Math.max(x, cx)), y + (Math.abs(y - cy) < 9 ? 0 : y > cy ? -8 : 8));
-        ctx.strokeStyle = m.color;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-      ctx.strokeStyle = paleta.halo;
-      ctx.lineWidth = 4;
-      ctx.strokeText(nombre, x, y);
-      ctx.fillStyle = paleta.texto;
-      ctx.fillText(nombre, x, y);
-    }
-  }
   ctx.strokeStyle = paleta.orilla;
   ctx.lineWidth = 1;
   ctx.stroke(borde);
   return { p, marcas };
+}
+
+/** Escribe los nombres de la vista acercada, encima de lo que ya pintó pintarMapa. En el mundo no caben. */
+export function pintarNombres(ctx: CanvasRenderingContext2D, datos: DatosMapa, vista: Vista, colores: Record<string, string>, paleta: Paleta, nombres: Record<string, string>, letra: string): void {
+  if (vista === MUNDO) return;
+  const { width, height } = ctx.canvas, d = ctx.getTransform().a || 1, ancho = width / d, alto = height / d, f = proyectarFormas(datos, vista, ancho, alto);
+  if (f.letreros?.clave !== claveNombres(nombres, letra)) for (const paso of pasosDeNombres(f, nombres, letra, ancho, alto)) paso();
+  ctx.font = `500 14px ${letra}`;
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  for (const { m, nombre, x, y, w, r } of f.letreros!.lista) {
+    const [cx, cy] = m.centro!;
+    if (r) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(Math.min(x + w, Math.max(x, cx)), y + (Math.abs(y - cy) < 9 ? 0 : y > cy ? -8 : 8));
+      ctx.strokeStyle = colores[m.id] ?? '#ccc';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    ctx.strokeStyle = paleta.halo;
+    ctx.lineWidth = 4;
+    ctx.strokeText(nombre, x, y);
+    ctx.fillStyle = paleta.texto;
+    ctx.fillText(nombre, x, y);
+  }
+}
+
+/** Los pasos para acomodar los nombres, uno por cultura. */
+function pasosDeNombres(f: Formas, nombres: Record<string, string>, letra: string, ancho: number, alto: number): (() => void)[] {
+  const ctx = crearLienzo(1, 1), { marcas } = f;
+  ctx.font = `500 14px ${letra}`;
+  const puntos = marcas.flatMap((m) => (m.punto ? [m.punto] : [])), puestos: [number, number, number, number][] = [], lista: Letrero[] = [];
+  const visibles = marcas.filter((m) => nombres[m.id] && m.centro && m.centro[0] >= 0 && m.centro[0] <= ancho && m.centro[1] >= 0 && m.centro[1] <= alto && (m.area <= ancho * alto * 0.5 || m.punto));
+  // Primero los territorios, que llevan el nombre encima; luego los puntos, de arriba abajo.
+  visibles.sort((a, b) => Number(!!a.punto) - Number(!!b.punto) || a.centro![1] - b.centro![1]);
+  const ajena = (id: string, x: number, y: number) =>
+    marcas.some((o) => o.id !== id && o.caja && o.area < ancho * alto * 0.5 && x >= o.caja[0] && x <= o.caja[2] && y >= o.caja[1] && y <= o.caja[3] && ctx.isPointInPath(o.zona!, x, y, 'evenodd'));
+  const acomodar = (m: (typeof visibles)[number]) => {
+    const nombre = nombres[m.id], w = ctx.measureText(nombre).width, [cx, cy] = m.centro!;
+    // Junto a su marca si cabe. Si ahí choca con otro nombre, otro punto o el territorio de otra cultura, más lejos y con una línea guía.
+    const opciones: [number, number, number][] = m.punto
+      ? [[cx + 11, cy, 0], [cx - w - 11, cy, 0], [cx - w / 2, cy + 18, 0], [cx - w / 2, cy - 18, 0]]
+      : [[cx - w / 2, cy, 0], [cx - w / 2, cy + 17, 0], [cx - w / 2, cy - 17, 0]];
+    for (const r of [30, 46, 64, 84]) for (const g of [90, 135, 45, 180, 0, 225, 315, 270]) {
+      const a = g * GRADOS, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+      opciones.push([Math.cos(a) > 0.3 ? x : Math.cos(a) < -0.3 ? x - w : x - w / 2, y, r]);
+    }
+    let mejor: [number, number, number] | null = null, menor = Infinity;
+    for (const [x, y, r] of opciones) {
+      // Van de cerca a lejos: si ya hay una mejor que esta distancia, no puede haber otra.
+      if (r >= menor) break;
+      if (x < 6 || x + w > ancho - 6 || y < 10 || y > alto - 10) continue;
+      if (puestos.some(([a, b, c, e]) => x - 4 < a + c && a < x + w + 4 && y - 10 < b + e && b < y + 10)) continue;
+      if (puntos.some(([a, b]) => a > x - 8 && a < x + w + 8 && b > y - 15 && b < y + 15)) continue;
+      const costo = r + 60 * [x, x + w / 2, x + w].filter((q) => ajena(m.id, q, y)).length;
+      if (costo < menor) {
+        menor = costo;
+        mejor = [x, y, r];
+      }
+    }
+    if (!mejor) return;
+    const [x, y, r] = mejor;
+    puestos.push([x, y - 8, w, 16]);
+    lista.push({ m, nombre, x, y, w, r });
+  };
+  return [...visibles.map((m) => () => acomodar(m)), () => void (f.letreros = { clave: claveNombres(nombres, letra), lista })];
 }
 
 /** Qué cultura hay bajo el punto: primero los puntos (a 12 px), luego el territorio más chico que lo contenga. */

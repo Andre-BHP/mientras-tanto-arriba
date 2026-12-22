@@ -18,6 +18,7 @@ import { Base, Datos, EntradaIndice, INDICE_INICIAL } from './datos';
 import { aEnlace, ahora, ANIO_MAX, deEnlace, fechaCorta, fechaLarga, GUADALAJARA, guardarLugar, Lugar, lugarGuardado, nombreRumbo, textoDesfase, textoHora } from './estado';
 import { PanelCulturas } from './panel-culturas';
 import { PanelLugar } from './panel-lugar';
+import { otroCuadro } from './pausa';
 import { Ubicacion } from './ubicacion';
 
 /**
@@ -99,6 +100,8 @@ export class App {
   protected readonly rumbo = signal(180);
   protected readonly seleccion = signal<Figura | null>(null);
   protected readonly panel = signal<Panel | null>(null);
+  /** Lo que se ve dentro del panel: va un cuadro atrás de `panel`. El diálogo abre vacío y el foco queda en él. */
+  protected readonly adentro = signal<Panel | null>(null);
   protected readonly arrastrando = signal(false);
   /** Mientras se arrastra el cielo, las tarjetas se desvanecen. */
   protected readonly moviendoCielo = signal(false);
@@ -311,6 +314,8 @@ export class App {
       if (!d) return;
       if (p && !d.open) d.showModal();
       else if (!p && d.open) d.close();
+      // Abrir y cerrar van en un cuadro; lo de adentro se arma o se quita en el siguiente. Juntos trababan el toque.
+      if (untracked(this.adentro) !== p) void otroCuadro().then(() => this.panel() === p && this.adentro.set(p));
     });
   }
 
@@ -426,9 +431,11 @@ export class App {
   }
 
   protected async elegirCultura(id: string, girar = false): Promise<void> {
-    if (this.panel() === 'culturas') this.panel.set(null);
+    const cierra = this.panel() === 'culturas';
+    if (cierra) this.panel.set(null);
     if (id === this.cultura()?.ficha.id) return;
     try {
+      if (cierra) await otroCuadro();
       const c = await this.abrir(id);
       if (id === this.comparada()?.ficha.id) this.comparada.set(null);
       const previa = this.cultura();
@@ -447,10 +454,12 @@ export class App {
   }
 
   protected async compararCon(id: string): Promise<void> {
-    if (this.panel() === 'comparar') this.panel.set(null);
+    const cierra = this.panel() === 'comparar';
+    if (cierra) this.panel.set(null);
     if (id === this.cultura()?.ficha.id) return this.avisar('Esa ya es la cultura de la izquierda.');
     if (id === this.comparada()?.ficha.id) return;
     try {
+      if (cierra) await otroCuadro();
       const c = await this.abrir(id);
       this.seleccion.set(null);
       this.corte.set(50);

@@ -225,7 +225,7 @@
 </main>
 
 <dialog #dialogo [attr.aria-label]="tituloPanel()" (close)="cerrarDialogo()" (click)="fondoDialogo($event)" [class.ancho]="panel() === 'culturas' || panel() === 'comparar' || panel() === 'creditos'">
-  @if (panel(); as p) {
+  @if (adentro(); as p) {
     <div class="hoja">
       <button type="button" class="cerrar" (click)="cerrarDialogo()" aria-label="Cerrar">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" fill="none" /></svg>
