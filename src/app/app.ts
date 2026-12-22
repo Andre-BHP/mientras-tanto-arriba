@@ -534,8 +534,14 @@ export class App {
     this.fecha.update((f) => ({ ...f, hora: Math.floor(minutos / 60), minuto: minutos % 60 }));
   }
 
-  protected girar(grados: number): void {
+  /** Deja la figura elegida y sigue mirando hacia donde se estaba viendo. */
+  private soltarFigura(): void {
+    if (this.seleccion() && this.camara) this.rumbo.set(((this.camara.acimut % 360) + 360) % 360);
     this.seleccion.set(null);
+  }
+
+  protected girar(grados: number): void {
+    this.soltarFigura();
     this.rumbo.update((r) => (((Math.round((r + grados) / 45) * 45) % 360) + 360) % 360);
   }
 
@@ -675,7 +681,7 @@ export class App {
     const pasos: Record<string, number> = { ArrowLeft: -15, ArrowRight: 15 };
     if (ev.key in pasos) {
       ev.preventDefault();
-      this.seleccion.set(null);
+      this.soltarFigura();
       this.rumbo.update((r) => (((r + pasos[ev.key]) % 360) + 360) % 360);
     } else if (ev.key === 'Escape') this.seleccion.set(null);
   }
