@@ -9,7 +9,7 @@ import { Caja, familia, pintar, tocarFigura } from '../motor/dibujo/pintor';
 import { calcular } from '../motor/firmamento';
 import { listaReferencias } from '../motor/historia';
 import { textoCoordenadas } from '../motor/lugares';
-import { Camara, centrar, encuadrar } from '../motor/proyeccion';
+import { Camara, centrar, encuadrar, proyector } from '../motor/proyeccion';
 import { aUTC, desfaseMinutos, FechaLocal, sumarMinutos } from '../motor/tiempo';
 import { Creditos } from './creditos';
 import { CieloRemoto } from './cielo-remoto';
@@ -142,6 +142,7 @@ export class App {
   private asa: number | null = null;
   /** Alto de las tarjetas de abajo en escritorio. */
   private pieAbajo = 0;
+  private sueloPc = 58;
   private turno = 0;
   /** Lo que tenía el segundo lienzo la última vez: durante el trazo animado de la izquierda no hace falta repintarlo. */
   private pintado2: unknown[] = [];
@@ -277,6 +278,8 @@ export class App {
         if (f === antes) return;
         antes = f;
         this.medidas = null;
+        // En el teléfono la hoja desplegada asomaría detrás de la ficha.
+        if (f) this.abierta.set(false);
         if (this.camara && !this.reducir!.matches && !document.hidden) {
           this.viaje = { desde: this.camara, inicio: performance.now() };
           this.viajando.set(true);
@@ -366,7 +369,9 @@ export class App {
   private camaraFigura(f: Figura, normal: Camara): Camara {
     const l = this.lugar(), m = momento(this.utc(), l.latitud, l.longitud).deJ2000, { ancho, alto } = normal;
     // Solo cuenta lo que está sobre el horizonte: hay figuras largas con el centro ya puesto.
-    const puntos = [...f.trazos.flat(), ...f.sueltas, ...f.zona, f.centro].map((p) => aplicar(m, p)).filter((p) => p[2] > 0.02);
+    // Los tramos se parten: uno que se mete bajo el horizonte cuenta hasta donde se ve.
+    const tramos = f.trazos.flatMap((t) => t.slice(1).flatMap((b, i) => [0, 0.2, 0.4, 0.6, 0.8, 1].map((k): Vector => [t[i][0] + (b[0] - t[i][0]) * k, t[i][1] + (b[1] - t[i][1]) * k, t[i][2] + (b[2] - t[i][2]) * k])));
+    const puntos = [...tramos, ...f.sueltas, ...f.zona].map((p) => aplicar(m, p)).filter((p) => p[2] > 0);
     if (!puntos.length) return normal;
     const suma = puntos.reduce<Vector>((s, p) => [s[0] + p[0], s[1] + p[1], s[2] + p[2]], [0, 0, 0]), largo = Math.hypot(...suma) || 1;
     const centro: Vector = [suma[0] / largo, suma[1] / largo, suma[2] / largo], donde = alturaYAcimut(centro);
@@ -375,7 +380,15 @@ export class App {
     const abajo = angosto ? (r?.top ?? alto) : alto - this.pieAbajo, derecha = angosto ? ancho : (r?.left ?? ancho), izquierda = angosto ? 0 : 60;
     const radio = Math.max(2, ...puntos.map((p) => separacion(p, centro))) * RAD;
     const lado = Math.min(derecha - izquierda, abajo - arriba), escala = (0.3 * lado) / (2 * Math.tan(Math.min(1, radio) / 2));
-    return centrar(ancho, alto, donde, (izquierda + derecha) / 2, (arriba + abajo) / 2, Math.min(normal.escala * 2.4, Math.max(normal.escala * 0.7, escala)));
+    const x = (izquierda + derecha) / 2, y = (arriba + abajo) / 2, dentro = [(derecha - izquierda) / 2 - 24, (abajo - arriba) / 2 - 24];
+    let c = centrar(ancho, alto, donde, x, y, Math.min(normal.escala * 2.4, escala));
+    // Se aleja hasta que la figura completa quepa en el cielo libre.
+    for (let i = 0; i < 6; i++) {
+      const p = proyector(c), sobra = Math.max(...puntos.map((v) => p.aPantalla(...v)).map((q) => (q ? Math.max(Math.abs(q[0] - x) / dentro[0], Math.abs(q[1] - y) / dentro[1]) : 3)));
+      if (sobra <= 1) break;
+      c = centrar(ancho, alto, donde, x, y, Math.max(normal.escala * 0.35, c.escala / Math.min(2, sobra * 1.03)));
+    }
+    return c;
   }
 
   private async iniciar(cultura: string, otra: string | undefined, girar: boolean): Promise<void> {
@@ -726,6 +739,9 @@ export class App {
       const arriba = Math.max(0, ...cajas.filter((c) => !deAbajo(c)).map((c) => c.r.bottom));
       const abajo = Math.min(alto, ...cajas.filter(deAbajo).map((c) => c.r.top));
       this.pieAbajo = alto - abajo;
+      // Con la barra en un solo renglón, el horizonte y los rumbos quedan arriba de ella.
+      const barra = this.anfitrion.querySelector('.mando')?.getBoundingClientRect();
+      if (barra?.height) this.sueloPc = barra.height < 110 ? alto - barra.top + 12 : 58;
       this.anfitrion.style.setProperty('--libre-medio', `${Math.round((arriba + abajo) / 2)}px`);
       this.anfitrion.style.setProperty('--pie', `${Math.round(this.medidas.pie)}px`);
       // El asa y los dos letreros de la cortina también se apartan.
@@ -735,7 +751,7 @@ export class App {
       }
     }
     const { ocupado, pie } = this.medidas, angosto = ancho < 900;
-    const normal = encuadrar(ancho, alto, this.rumbo(), angosto ? pie + 6 : 58, angosto ? 92 : 120), elegida = this.seleccion();
+    const normal = encuadrar(ancho, alto, this.rumbo(), angosto ? pie + 6 : this.sueloPc, angosto ? 92 : 120), elegida = this.seleccion();
     let camara = elegida ? this.camaraFigura(elegida, normal) : normal;
     const v = this.viaje;
     if (v) {

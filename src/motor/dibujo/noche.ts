@@ -45,6 +45,18 @@ function destello(bv: number): Superficie {
   return d;
 }
 
+const GRADO = Math.PI / 180;
+/** Círculo que pasa por tres puntos. */
+function circulo(q: (readonly number[] | null)[]): { x: number; y: number; r: number } | null {
+  const [a, b, c] = q;
+  if (!a || !b || !c) return null;
+  const d = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1]));
+  if (Math.abs(d) < 1e-6) return null;
+  const n = (p: readonly number[]) => p[0] * p[0] + p[1] * p[1];
+  const x = (n(a) * (b[1] - c[1]) + n(b) * (c[1] - a[1]) + n(c) * (a[1] - b[1])) / d, y = (n(a) * (c[0] - b[0]) + n(b) * (a[0] - c[0]) + n(c) * (b[0] - a[0])) / d;
+  return { x, y, r: Math.hypot(a[0] - x, a[1] - y) };
+}
+
 const puntos = new Map<number, Superficie>();
 /** Punto redondo de orilla suave para una estrella tenue en movimiento, por grupos de B-V. */
 function punto(bv: number): Superficie {
@@ -186,12 +198,15 @@ export const noche: Estilo = {
     const s = e.f.sol.v, q = s[2] > -0.005 && e.p.aPantalla(...s);
     if (q) {
       // La luz se suma al cielo («screen»): mezclada encima, el amarillo sobre el azul daba gris.
-      const R = 210, g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], R);
+      // Baja sin escalones hasta cero. Alto, el halo es casi blanco; cerca del horizonte, dorado.
+      const R = 260, g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], R), alto = Math.max(0, Math.min(1, e.f.alturaSol / 25));
+      const tono = mezclar([255, 206, 132], [236, 240, 244], alto);
       g.addColorStop(0, 'rgb(255,253,246)');
-      g.addColorStop(0.062, 'rgb(255,252,240)');
-      g.addColorStop(0.085, 'rgb(236,214,160)');
-      g.addColorStop(0.2, 'rgb(150,122,74)');
-      g.addColorStop(0.5, 'rgb(58,42,22)');
+      g.addColorStop(0.05, 'rgb(255,252,240)');
+      for (let t = 0.065; t < 1; t += 0.055) {
+        const k = 0.8 * Math.exp(-4.6 * t) * (1 - t) ** 2;
+        g.addColorStop(t, rgb([tono[0] * k, tono[1] * k, tono[2] * k]));
+      }
       g.addColorStop(1, 'rgb(0,0,0)');
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
@@ -212,15 +227,14 @@ export const noche: Estilo = {
     g.addColorStop(1, rgb(cerca));
     ctx.fillStyle = g;
     ctx.fill(orilla);
-    // Resplandor que sigue la curva: la bruma del horizonte alumbra la orilla del suelo.
-    ctx.save();
-    ctx.clip(orilla);
-    ctx.strokeStyle = rgb(horizonte, 0.012 + luz * 0.012);
-    // Muchas pasadas tenues: con pocas se notan los escalones.
-    for (let w = 168; w > 4; w -= 8) {
-      ctx.lineWidth = w;
-      ctx.stroke(orilla);
-    }
-    ctx.restore();
+    // Resplandor que sigue la curva: la bruma del horizonte alumbra la orilla del suelo. En esta proyección el horizonte es un círculo.
+    const o = c.altura > 2 && circulo([-60, 0, 60].map((a) => e.p.aPantalla(Math.sin((c.acimut + a) * GRADO), Math.cos((c.acimut + a) * GRADO), 0)));
+    if (!o) return;
+    const brillo = ctx.createRadialGradient(o.x, o.y, o.r, o.x, o.y, o.r + 96);
+    brillo.addColorStop(0, rgb(horizonte, 0.16 + luz * 0.2));
+    brillo.addColorStop(0.35, rgb(horizonte, 0.06 + luz * 0.08));
+    brillo.addColorStop(1, rgb(horizonte, 0));
+    ctx.fillStyle = brillo;
+    ctx.fill(orilla);
   },
 };

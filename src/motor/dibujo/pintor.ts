@@ -174,7 +174,7 @@ export function pintar(ctx: Lienzo, pedido: Pedido): FiguraVisible[] {
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
-    estilo.figura(e, { ...elegida, figura: { ...elegida.figura, debate: false } });
+    estilo.figura(e, elegida);
   }
   if (avance < 1) estrellasGuardadas(e, estilo);
   else {
@@ -388,7 +388,7 @@ function colocar(e: Escena, estilo: Estilo, l: Letrero, puestos: Caja[], tinta: 
     if (tapados > 5) return;
     let lejos = Infinity;
     for (const [a, o] of l.puntos) lejos = Math.min(lejos, Math.hypot(Math.max(x - a, 0, a - x - w), Math.max(y - o, 0, o - y - h)));
-    const costo = i * 0.12 + lejos * 0.12 + tapados * 3;
+    const costo = i * 0.12 + lejos * 0.2 + tapados * 3;
     if (costo < menor) {
       menor = costo;
       mejor = b;
@@ -396,6 +396,26 @@ function colocar(e: Escena, estilo: Estilo, l: Letrero, puestos: Caja[], tinta: 
   });
   if (!mejor) return false;
   const b = mejor as Caja;
+  // Si quedó lejos, una línea guía lo une con el punto más cercano de su figura.
+  let cerca = Infinity, hasta: Pto | null = null;
+  for (const q of l.puntos) {
+    const n = Math.hypot(Math.max(b.x - q[0], 0, q[0] - b.x - w), Math.max(b.y - q[1], 0, q[1] - b.y - h));
+    if (n < cerca) {
+      cerca = n;
+      hasta = q;
+    }
+  }
+  if (hasta && cerca > 26 && !l.m) {
+    const x = Math.min(b.x + w, Math.max(b.x, hasta[0])), y = Math.min(b.y + h, Math.max(b.y, hasta[1])), k = 5 / cerca;
+    ctx.globalAlpha = 0.6 * l.alfa;
+    ctx.strokeStyle = estilo.tintaSuave;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x + (hasta[0] - x) * k, y + (hasta[1] - y) * k);
+    ctx.lineTo(hasta[0] + (x - hasta[0]) * k, hasta[1] + (y - hasta[1]) * k);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
   puestos.push(b);
   let y = b.y;
   for (const x of l.lineas) {

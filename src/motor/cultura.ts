@@ -158,9 +158,9 @@ export function leerCultura(ficha: FichaCultura, constelaciones: ConstelacionCru
     const todos = [...trazos.flat(), ...sueltas, ...zona];
     const suma = todos.reduce<[number, number, number]>((s, v) => [s[0] + v[0], s[1] + v[1], s[2] + v[2]], [0, 0, 0]);
     // Si Stellarium puso el nombre inglés en el lugar del nativo, se muestra solo el español.
-    const { native = '', english = '' } = k.common_name, repetido = k.es && k.es !== native && native === english;
+    const { native = '', english = '' } = k.common_name;
     // La occidental es la de aquí: su nombre en español va primero y el latino después, si es distinto.
-    const occidental = ficha.nombre.startsWith('Occidental') && !!k.es;
+    const occidental = ficha.nombre.startsWith('Occidental') && !!k.es, repetido = !occidental && k.es && k.es !== native && native === english;
     const nativo = repetido ? '' : mayuscula(signos((occidental ? k.es! : native).trim()));
     const otro = mayuscula(signos(occidental ? native : (k.es ?? english)));
     return {

@@ -64,9 +64,8 @@
             {{ abierta() ? 'Menos' : 'Más' }}
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 10l5-5 5 5" stroke="currentColor" stroke-width="1.6" fill="none" /></svg>
           </button>
-          <p class="eyebrow"><span class="punto" [style.background]="color()" aria-hidden="true"></span>Constelaciones de la cultura</p>
-          <h2>{{ c.nombre }}@if (comparada(); as o) { y {{ o.ficha.nombre }}}</h2>
-          <p class="lugar">{{ c.lugar !== c.nombre ? c.lugar : c.continente }}</p>
+          <h2><span class="punto" [style.background]="color()" aria-hidden="true"></span>{{ c.nombre }}@if (comparada(); as o) { y {{ o.ficha.nombre }}}</h2>
+          <p class="lugar">@if (comparada()) { El mismo cielo, dos culturas } @else { {{ c.lugar !== c.nombre ? c.lugar : c.continente }} }</p>
           @if (c.aviso) {
             <p class="aviso">{{ c.aviso }}</p>
           } @else if (c.cuando) {
