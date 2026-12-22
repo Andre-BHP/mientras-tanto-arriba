@@ -8,17 +8,21 @@ Son 42, no todas: faltan, entre otras, la purépecha, la wixárika, la zapoteca 
 
 ## Qué hace
 
-- **Desde cualquier lugar.** Al entrar pregunta desde dónde miras. Hay tres formas:
+- **Desde cualquier lugar.** La primera vez, una franja junto al título invita a poner un lugar; el cielo se ve desde el principio. Hay tres formas:
   - Ubicación aproximada: la ciudad más cercana.
   - Ubicación exacta: tus coordenadas.
   - Buscar entre 162 mil ciudades, en español, o escribir coordenadas como `20.67, -103.35` o `20°40' N 103°21' O`.
 
   La ubicación no sale del navegador. Si el punto queda a más de 300 km de cualquier ciudad, por ejemplo en altamar, usa la hora solar de esa longitud y lo avisa.
 - **Fecha y hora** de 1900 a 2100, con el horario de verano de cada lugar. La pista de la hora se pinta con el color del cielo de ese día: se ve dónde amanece y dónde anochece.
-- **Girar** con las flechas, arrastrando o con el teclado.
+- **Dejar correr la noche.** El cielo avanza solo, 45 minutos por segundo, y se detiene al amanecer. De día empieza al anochecer. Con «reducir movimiento» salta de media hora en media hora. «Ahora» regresa al momento actual.
+- **Girar** con las flechas, arrastrando o con el teclado. Mientras se arrastra, las tarjetas se desvanecen. Si hacia donde se mira hay pocas figuras, un aviso dice hacia dónde se ven más.
+- **Ir a la figura.** Al elegir una figura, el cielo gira en 0.65 s hasta centrarla completa y atenúa las demás; al cerrar su ficha regresa. Con «reducir movimiento» llega sin girar.
+- **En el teléfono**, los controles van en una sola hoja: cerrada deja libre el 78 % de la pantalla (medido a 390×844) y «Más» la despliega.
+- **La Luna** muestra su fase y sus mares, inclinados como se ven desde el lugar. Los mares son un croquis de círculos, no una foto.
 - **42 culturas** en un mapa (Natural Earth) y en una lista por región. Al cambiar de cultura, las líneas de la anterior se borran en 0.35 s y las nuevas se trazan en 1.25 s; con «reducir movimiento» aparecen de golpe.
 - **Comparar dos culturas** con una cortina: «Comparar con otra» pone una segunda cultura a la derecha, sobre el mismo cielo. La línea se arrastra con el asa o se mueve con el control «Cortina entre…» y las flechas del teclado. Mover la cortina no vuelve a pintar el cielo: el segundo lienzo se recorta con `clip-path`. La segunda cultura también va en el enlace (`otra=`).
-- **Nombres legibles de día.** En Noche real los nombres pasan a tinta oscura cuando, con el cielo ya claro, esa tinta tiene más contraste (WCAG) que la clara.
+- **Nombres y líneas legibles a toda hora.** En Noche real, los nombres y las líneas pasan juntos a tinta oscura solo cuando esa tinta se lee bien hasta en la parte más oscura del cielo (contraste WCAG). En el crepúsculo siguen claros, con sombra. Si un nombre queda lejos de su figura, una línea guía los une.
 - **Carga ligera.** Las 41 mil estrellas se leen y se preparan en un web worker, fuera del hilo de la página. La tarjeta de la cultura sale de la lista de culturas (4 kB) sin esperar a las estrellas. Las letras usan `font-display: swap`; el lienzo igual espera a sus letras antes de escribir.
 - **Cielo pintado fuera de la página.** Donde el navegador lo permite (`OffscreenCanvas` y letras dentro de un worker: Chrome, Edge y Firefox recientes), los lienzos se le entregan a un worker que calcula el firmamento y pinta; la página solo mide la interfaz y manda pedidos. Arrastrar, mover la hora o cambiar de cultura ya no traba los botones ni la lectura de pantalla. Donde no se puede, la página pinta sola, igual que antes; el cuadro sale idéntico, pixel por pixel.
 - **Cuadros más baratos.** Durante el trazo de un cambio de cultura las estrellas se pintan una vez en una capa y cada cuadro la copia. Los nombres se acomodan con una rejilla en vez de revisar cada punto de cada trazo. El mapa de culturas se proyecta una sola vez, en tandas cortas, y al pasar el puntero solo cambian los colores.
@@ -32,7 +36,7 @@ Son 42, no todas: faltan, entre otras, la purépecha, la wixárika, la zapoteca 
 - **Créditos** dentro de la página.
 - **Para compartir:** Open Graph y tarjeta grande con `compartir.png` (1200×630, un cielo maya sobre Guadalajara), íconos PNG y adaptable, y `manifest.webmanifest` para instalarla en el teléfono.
 
-Las tarjetas son de vidrio esmerilado (`backdrop-filter`). De día el vidrio se vuelve más opaco para que el texto se siga leyendo. En pantallas de menos de 900 px las tarjetas se apilan; en teléfonos bajitos se compactan.
+Las tarjetas son de vidrio esmerilado (`backdrop-filter`). De día el vidrio se vuelve más opaco para que el texto se siga leyendo. En pantallas de menos de 900 px los controles pasan a una hoja plegable.
 
 ## Abrirla
 
@@ -100,7 +104,9 @@ Las pruebas de la etapa 2 (`pruebas/etapa2.spec.ts`) revisan:
 - Que los textos no tengan restos de marcas ni huecos de citas.
 - Que más del 90 % de las 596 historias estén en español.
 
-En total son 166 pruebas.
+`pruebas/culturas.spec.ts` revisa los archivos de las culturas, y `pruebas/primera-pantalla.spec.ts`, que el HTML inicial diga lo mismo que la página.
+
+En total son 228 pruebas.
 
 Además se comprobó en Edge, con la página abierta:
 - **Las 42 culturas** abren sin errores.
@@ -138,6 +144,8 @@ Cada archivo conserva su licencia original, no la del proyecto. A las de Stellar
 - **CC BY-ND** (babilónica, árabe, zulú, xhosa, khoi y san): sus archivos están intactos en `public/datos/culturas/nd/` y se dibujan al vuelo. Su texto queda en su idioma.
 - **CC BY-NC-SA** (maya): uso no comercial. Esta página no puede vender ni llevar anuncios.
 - **Maya:** los especialistas no se ponen de acuerdo sobre dónde iban varias de estas figuras. Esta es la propuesta de Rodas-Quito y Mejuto.
+  La introducción maya se reescribió en español más claro, con lo mismo que dice la fuente. La nota sobre el Códice Maya de México cita al [semanario Zeta](https://zetatijuana.com/2018/08/el-inah-confirma-que-el-codice-maya-de-mexico-es-el-manuscrito-mas-antiguo-de-america/) (31 de agosto de 2018), que recoge el comunicado del INAH.
+- **Occidental:** los nombres en español son los de uso corriente (Géminis, Osa Mayor, Erídano), con el latino debajo cuando cambia.
 - **Potawatomi:** saber tradicional del pueblo potawatomi, con etiquetas TK: de temporada, no comercial, creativa y voz de la comunidad. No se usan sus dibujos.
 
 | Cultura | Autores | Fuente | Licencia |
@@ -200,6 +208,7 @@ Se buscaron fuentes académicas con estrellas identificadas (no solo nombres) en
 
 ### Datos del cielo
 
+- Mares de la Luna: posición y diámetro, de la tabla [List of maria on the Moon](https://en.wikipedia.org/wiki/List_of_maria_on_the_Moon) de Wikipedia (CC BY-SA 4.0). El océano de las Tormentas va aproximado con tres manchas.
 - [d3-celestial](https://github.com/ofrohn/d3-celestial), de Olaf Frohn: estrellas y Vía Láctea. BSD-3, texto en `public/datos/LICENCIA-d3-celestial.txt`.
 - Catálogo Hipparcos (ESA, 1997; VizieR I/239): 42 estrellas que faltaban y el movimiento propio.
 - VSOP87, de P. Bretagnon y G. Francou (Bureau des Longitudes, hoy IMCCE): órbitas de los planetas.
