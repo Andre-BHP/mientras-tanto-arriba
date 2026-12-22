@@ -77,7 +77,7 @@ function cuadro(): void {
     }
     const dibujadas = pintar(ctx, {
       firmamento: firmamento(p.utc, p.latitud, p.longitud), catalogo: base.catalogo, via: base.via, cultura: c,
-      estilo: ESTILOS.find((e) => e.id === p.estilo) ?? ESTILOS[0], camara: p.camara, ocupado: p.ocupado, avance: p.avance,
+      estilo: ESTILOS.find((e) => e.id === p.estilo) ?? ESTILOS[0], camara: p.camara, ocupado: p.ocupado, franja: p.franja, avance: p.avance,
       color: p.color, resaltada: p.resaltada, rapido: p.rapido,
     });
     ctx.restore();

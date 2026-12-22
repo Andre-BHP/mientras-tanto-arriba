@@ -280,15 +280,17 @@ export function pintarMapa(
   const marcas: Marca[] = f.marcas.map((m) => ({ ...m, color: colores[m.id] ?? '#ccc' }));
 
   // Las grandes primero, para que las chicas queden encima.
-  const orden = [...marcas].sort((a, b) => b.area - a.area);
+  const orden = [...marcas].sort((a, b) => Number(a.id === elegida || a.id === encima) - Number(b.id === elegida || b.id === encima) || b.area - a.area);
   for (const m of orden) {
     if (!m.zona) continue;
     const fuerte = m.id === elegida || m.id === encima;
-    // Relleno tenue: donde se enciman varias culturas (China, Japón, Corea…) se siguen viendo las orillas de cada una.
-    ctx.globalAlpha = fuerte ? 0.5 : 0.12;
+    // Solo se rellena la elegida o la señalada: en Asia y Europa se enciman muchas y con todas rellenas no se distinguía ninguna.
     ctx.fillStyle = m.color;
-    ctx.fill(m.zona, 'evenodd');
-    ctx.globalAlpha = fuerte ? 1 : 0.75;
+    if (fuerte) {
+      ctx.globalAlpha = 0.55;
+      ctx.fill(m.zona, 'evenodd');
+    }
+    ctx.globalAlpha = fuerte ? 1 : 0.38;
     ctx.strokeStyle = m.color;
     ctx.lineWidth = fuerte ? 2 : 1;
     ctx.stroke(m.zona);

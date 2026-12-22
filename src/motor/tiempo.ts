@@ -88,3 +88,9 @@ export function tiempoSidereo(dj: number): number {
   const g = 280.46061837 + 360.98564736629 * (dj - 2451545) + 0.000387933 * t * t - (t * t * t) / 38710000;
   return ((g % 360) + 360) % 360;
 }
+
+/** Avanza la hora del reloj unos minutos, cambiando de día si hace falta. */
+export function sumarMinutos(f: FechaLocal, n: number): FechaLocal {
+  const d = new Date(Date.UTC(f.anio, f.mes - 1, f.dia, f.hora, f.minuto + n));
+  return { anio: d.getUTCFullYear(), mes: d.getUTCMonth() + 1, dia: d.getUTCDate(), hora: d.getUTCHours(), minuto: d.getUTCMinutes() };
+}

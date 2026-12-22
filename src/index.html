@@ -65,19 +65,27 @@
       try {
         var q = new URLSearchParams(location.hash.slice(1)), g = null;
         try { g = JSON.parse(localStorage.getItem('arriba.lugar')); } catch (e) {}
+        var c = q.get('cultura');
+        if (c && c !== 'maya') r.querySelector('.ficha').remove();
         if (q.has('lat')) g = { nombre: q.get('lugar'), zona: q.get('zona'), latitud: +q.get('lat') };
+        if (g) {
+          r.querySelector('.capa').classList.remove('recibe');
+          r.querySelector('.bienvenida').remove();
+        }
         g = g || { nombre: 'Guadalajara, Jalisco, México', zona: 'America/Mexico_City', latitud: 20 };
         var pon = function (s, x) { r.querySelector(s).textContent = x; };
         var f = q.get('fecha'), h = q.get('hora'), con = !!(f && h), d = con ? new Date(f + 'T00:00:00Z') : new Date(), z = con ? 'UTC' : g.zona;
         if (!con) h = new Intl.DateTimeFormat('en-GB', { timeZone: z, hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).format(d);
         pon('.sitio .nombre', g.nombre);
         pon('.cuando .dia', new Intl.DateTimeFormat('es-MX', { dateStyle: 'full', timeZone: z }).format(d) + ', ' + h);
+        pon('.cuando .corta', new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: z }).format(d).replace(/,/g, ''));
         pon('.hora output', h);
-        r.querySelector('.hora input').value = +h.slice(0, 2) * 60 + +h.slice(3);
+        var n = +h.slice(0, 2) * 60 + +h.slice(3);
+        r.querySelector('.hora input').value = n;
+        r.querySelector('.tiempo').style.setProperty('--t', n / 1435);
         var m = q.has('mira') ? +q.get('mira') : g.latitud < 0 ? 0 : 180;
         pon('.rumbo span', 'Mirando al ' + ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'][Math.round((((m % 360) + 360) % 360) / 45) % 8]);
-        var c = q.get('cultura'), e = r.querySelector('input[value="' + (q.get('estilo') || 'noche') + '"]');
-        if (c && c !== 'maya') r.querySelector('.ficha').remove();
+        var e = r.querySelector('input[value="' + (q.get('estilo') || 'noche') + '"]');
         if (e && !e.checked) {
           r.setAttribute('data-estilo', e.value);
           r.querySelector('.opcion.activa').classList.remove('activa');

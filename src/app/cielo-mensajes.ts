@@ -34,6 +34,8 @@ export interface PedidoRemoto {
   rapido: boolean;
   /** Mientras se arrastra con la cortina, cada lienzo pinta solo su lado. */
   recorte: { x: number; w: number } | null;
+  /** Con la cortina, la franja donde caben los nombres de este lado. */
+  franja: { x0: number; x1: number } | null;
   /** Si hay que devolver las figuras dibujadas (para tocarlas y para la lista de figuras a la vista). */
   devolver: boolean;
 }

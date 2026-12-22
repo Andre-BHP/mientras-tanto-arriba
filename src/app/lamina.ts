@@ -23,6 +23,7 @@ export async function hacerLamina(base: Base, f: Firmamento, cultura: Cultura, e
   const camara = encuadrar(ANCHO, ALTO, rumbo, PIE, 118);
   pintar(ctx, { firmamento: f, catalogo: base.catalogo, via: base.via, cultura, estilo, camara, color, ocupado: [{ x: 0, y: ALTO - PIE + 20, w: ANCHO, h: PIE }] });
 
+  const pinta = estilo.pie ?? estilo;
   const letra = familia(cultura.ficha.id);
   let y = ALTO - PIE + 96;
   const linea = (texto: string, fuente: string, colorTexto: string, alto: number) => {
@@ -35,14 +36,14 @@ export async function hacerLamina(base: Base, f: Firmamento, cultura: Cultura, e
   };
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
-  linea('Mientras tanto, arriba', `700 50px ${letra}`, estilo.tinta, 62);
-  linea(pie.lugar, `500 28px ${letra}`, estilo.tinta, 36);
-  linea(pie.cuando, `28px ${letra}`, estilo.tintaSuave, 36);
-  linea(`Constelaciones ${cultura.ficha.nombre.toLowerCase().startsWith('occidental') ? 'occidentales' : `de la cultura ${cultura.ficha.nombre}`}`, `28px ${letra}`, estilo.tintaSuave, 48);
+  linea('Mientras tanto, arriba', `700 50px ${letra}`, pinta.tinta, 62);
+  linea(pie.lugar, `500 28px ${letra}`, pinta.tinta, 36);
+  linea(pie.cuando, `28px ${letra}`, pinta.tintaSuave, 36);
+  linea(`Constelaciones ${cultura.ficha.nombre.toLowerCase().startsWith('occidental') ? 'occidentales' : `de la cultura ${cultura.ficha.nombre}`}`, `28px ${letra}`, pinta.tintaSuave, 48);
   linea(
     `${pie.coordenadas}. Constelaciones: ${cultura.ficha.autores} (${cultura.ficha.licencia.nombre}). Estrellas: Hipparcos y d3-celestial. Hecha con Mientras tanto, arriba.`,
     `17px ${letra}`,
-    estilo.tintaSuave,
+    pinta.tintaSuave,
     23,
   );
   return new Promise((bien, mal) => canvas.toBlob((b) => (b ? bien(b) : mal(new Error('No se pudo crear la imagen.'))), 'image/png'));

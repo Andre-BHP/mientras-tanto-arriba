@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, PLATFORM_ID, signal, untracked, viewChild } from '@angular/core';
 import { isPlatformServer } from '@angular/common';
 import { sol } from '../motor/astros';
-import { alturaYAcimut, momento } from '../motor/coordenadas';
+import { alturaYAcimut, aplicar, momento } from '../motor/coordenadas';
 import { Estilo, FiguraVisible } from '../motor/dibujo/base';
 import { Cultura, Figura } from '../motor/cultura';
 import { colorCultura, ESTILOS } from '../motor/dibujo/estilos';
@@ -10,12 +10,12 @@ import { calcular } from '../motor/firmamento';
 import { listaReferencias } from '../motor/historia';
 import { textoCoordenadas } from '../motor/lugares';
 import { encuadrar } from '../motor/proyeccion';
-import { aUTC, desfaseMinutos, FechaLocal } from '../motor/tiempo';
+import { aUTC, desfaseMinutos, FechaLocal, sumarMinutos } from '../motor/tiempo';
 import { Creditos } from './creditos';
 import { CieloRemoto } from './cielo-remoto';
 import { FiguraLigera } from './cielo-mensajes';
 import { Base, Datos, EntradaIndice, INDICE_INICIAL } from './datos';
-import { aEnlace, ahora, deEnlace, fechaLarga, GUADALAJARA, guardarLugar, Lugar, lugarGuardado, nombreRumbo, textoDesfase, textoHora } from './estado';
+import { aEnlace, ahora, ANIO_MAX, deEnlace, fechaCorta, fechaLarga, GUADALAJARA, guardarLugar, Lugar, lugarGuardado, nombreRumbo, textoDesfase, textoHora } from './estado';
 import { PanelCulturas } from './panel-culturas';
 import { PanelLugar } from './panel-lugar';
 import { Ubicacion } from './ubicacion';
@@ -31,10 +31,13 @@ declare global {
   }
 }
 
-type Panel = 'lugar' | 'culturas' | 'comparar' | 'cultura' | 'creditos' | 'bienvenida';
+type Panel = 'lugar' | 'culturas' | 'comparar' | 'cultura' | 'creditos';
 
-/** El único momento animado: las líneas viejas se borran y las nuevas se trazan de estrella a estrella. */
+/** El momento animado, al abrir y al cambiar de cultura: las líneas viejas se borran y las nuevas se trazan de estrella a estrella. */
 const BORRAR = 350, TRAZAR = 1250;
+/** «Dejar correr la noche»: minutos de cielo por segundo. */
+const VELOCIDAD = 45;
+const dos = (n: number) => String(Math.floor(n)).padStart(2, '0');
 const suave = (t: number) => 1 - (1 - t) ** 3;
 
 /** Color del cielo según la altura del Sol, en grados: noche, crepúsculo astronómico, civil, horizonte cálido y día. */
@@ -51,6 +54,13 @@ function colorCielo(alt: number): string {
   return `rgb(${TONOS[TONOS.length - 1][1].join(' ')})`;
 }
 
+/** El rumbo con más figuras. Si empata con el de ahora, se queda. */
+function mejorRumbo(cuentas: (rumbo: number) => number, actual: number): { rumbo: number; cuantas: number } {
+  let mejor = { rumbo: actual, cuantas: cuentas(actual) };
+  for (let r = 0; r < 360; r += 45) if (cuentas(r) > mejor.cuantas) mejor = { rumbo: r, cuantas: cuentas(r) };
+  return mejor;
+}
+
 @Component({
   selector: 'app-root',
   templateUrl: './app.html',
@@ -60,8 +70,8 @@ function colorCielo(alt: number): string {
   host: {
     '(window:resize)': 'medir()',
     '(window:hashchange)': 'leerEnlace()',
-    '(window:pointerup)': 'soltar()',
-    '(window:pointercancel)': 'soltar()',
+    '(window:pointerup)': 'soltar($event)',
+    '(window:pointercancel)': 'soltar($event)',
     '(document:visibilitychange)': 'visibilidad()',
     '[attr.data-estilo]': 'estilo().id',
     '[style.--velo]': 'velo()',
@@ -88,6 +98,16 @@ export class App {
   protected readonly seleccion = signal<Figura | null>(null);
   protected readonly panel = signal<Panel | null>(null);
   protected readonly arrastrando = signal(false);
+  /** Mientras se arrastra el cielo, las tarjetas se desvanecen. */
+  protected readonly moviendoCielo = signal(false);
+  /** La noche corre sola, solo porque se pidió. */
+  protected readonly corriendo = signal(false);
+  /** Cuadros de paso: se pinta con menos detalle y sin nombres. */
+  private readonly depaso = computed(() => this.arrastrando() || (this.corriendo() && !this.reducir?.matches));
+  /** En el teléfono, la hoja de abajo desplegada. */
+  protected readonly abierta = signal(false);
+  /** Primera visita: una franja pregunta desde dónde se mira, sin tapar el cielo. */
+  protected readonly recibe = signal(this.alConstruir);
   protected readonly visibles = signal<Figura[]>([]);
   protected readonly error = signal('');
   protected readonly mensaje = signal('');
@@ -100,11 +120,13 @@ export class App {
   protected readonly comparada = signal<Cultura | null>(null);
   /** Dónde está la cortina, en porcentaje del ancho de la pantalla. */
   protected readonly corte = signal(50);
+  /** Dónde quedó al soltarla: ahí se vuelven a acomodar los nombres de cada lado. */
+  private readonly corteFijo = signal(50);
   protected readonly estilos = ESTILOS;
   protected readonly indiceEstilo = computed(() => ESTILOS.indexOf(this.estilo()));
   private readonly tamano = signal(this.alConstruir ? { ancho: 0, alto: 0 } : { ancho: innerWidth, alto: innerHeight });
 
-  private animacion: { previa: Cultura; inicio: number } | null = null;
+  private animacion: { previa: Cultura | null; inicio: number } | null = null;
   private dibujadas: FiguraVisible[] = [];
   private escala = 400;
   private pendiente = false;
@@ -112,6 +134,7 @@ export class App {
   private temporizador = 0;
   private medidas: { ocupado: Caja[]; pie: number } | null = null;
   private asa: number | null = null;
+  private turno = 0;
   /** Lo que tenía el segundo lienzo la última vez: durante el trazo animado de la izquierda no hace falta repintarlo. */
   private pintado2: unknown[] = [];
   /** El worker que pinta el cielo, si el navegador lo permite. Se pide desde el inicio para que esté listo cuando lleguen las estrellas. */
@@ -138,22 +161,33 @@ export class App {
     return `${f.anio}-${f.mes}-${f.dia}|${l.latitud}|${l.longitud}|${l.zona}`;
   });
   /** La pista de la hora pinta el cielo de ese día: noche, crepúsculo y día según la altura del Sol cada media hora. */
-  protected readonly pista = computed(() => {
+  protected readonly delDia = computed(() => {
     const b = this.base();
     this.dia();
     const f = untracked(this.fecha), l = untracked(this.lugar);
     if (!b) return null;
-    const paradas: string[] = [];
+    const paradas: string[] = [], marcas: { texto: string; minutos: number; hora: string }[] = [];
+    let antes = NaN;
     for (let i = 0; i <= 48; i++) {
       const min = Math.min(i * 30, 1439);
       const utc = aUTC({ ...f, hora: Math.floor(min / 60), minuto: min % 60 }, l.zona);
       const m = momento(utc, l.latitud, l.longitud);
-      paradas.push(`${colorCielo(alturaYAcimut(sol(b.series, m).v).altura)} ${((min / 1435) * 100).toFixed(1)}%`);
+      const alt = alturaYAcimut(sol(b.series, m).v).altura + 0.833;
+      // El centro del botón recorre la pista menos su propio ancho (22 px): los colores y las marcas van con él.
+      paradas.push(`${colorCielo(alt)} calc(11px + (100% - 22px) * ${(min / 1435).toFixed(3)})`);
+      // Sale o se pone cuando su orilla toca el horizonte (−0.833°). Entre media hora y media hora, en línea recta: falla menos de un minuto o dos.
+      if (antes * alt < 0) {
+        const x = Math.round(min - 30 + (30 * antes) / (antes - alt));
+        marcas.push({ texto: alt > 0 ? 'Amanece' : 'Anochece', minutos: x, hora: `${dos(x / 60)}:${dos(x % 60)}` });
+      }
+      antes = alt;
     }
-    return `linear-gradient(90deg, ${paradas.join(', ')})`;
+    return { pista: `linear-gradient(90deg, ${paradas.join(', ')})`, marcas };
   });
   protected readonly esAhora = computed(() => Math.abs(this.utc() - Date.now()) < 3600000);
   protected readonly cuando = computed(() => (this.alConstruir ? '\u00a0' : `${fechaLarga(this.fecha())}, ${textoHora(this.fecha())}`));
+  /** Para la barra del teléfono; ahí la hora se lee en la hoja de abajo. */
+  protected readonly cuandoCorto = computed(() => (this.alConstruir ? '\u00a0' : fechaCorta(this.fecha())));
   protected readonly desfase = computed(() => textoDesfase(desfaseMinutos(this.lugar().zona, this.utc())));
   protected readonly minutos = computed(() => this.fecha().hora * 60 + this.fecha().minuto);
   protected readonly textoHora = computed(() => (this.alConstruir ? '\u00a0' : textoHora(this.fecha())));
@@ -168,8 +202,15 @@ export class App {
   });
   protected readonly familia = computed(() => familia(this.cultura()?.ficha.id ?? ''));
   protected readonly tituloPanel = computed(() =>
-    ({ lugar: 'Lugar, fecha y hora', culturas: 'Elegir cultura', comparar: 'Comparar con otra cultura', cultura: 'Sobre esta cultura', creditos: 'Herramientas y créditos', bienvenida: '¿Desde dónde miras?' })[this.panel() ?? 'lugar'],
+    ({ lugar: 'Lugar, fecha y hora', culturas: 'Elegir cultura', comparar: 'Comparar con otra cultura', cultura: 'Sobre esta cultura', creditos: 'Herramientas y créditos' })[this.panel() ?? 'lugar'],
   );
+  /** Si aquí casi no hay figuras y en otra dirección sí, se ofrece girar. No se gira solo: marearía. */
+  protected readonly haciaDonde = computed(() => {
+    const c = this.cultura();
+    if (!c || this.depaso() || this.seleccion() || this.comparada() || this.recibe() || this.mensaje()) return null;
+    const cuentas = this.cuentas(c), aqui = cuentas(this.rumbo()), mejor = mejorRumbo(cuentas, this.rumbo());
+    return aqui <= 1 && mejor.cuantas >= aqui + 2 ? { ...mejor, nombre: nombreRumbo(mejor.rumbo) } : null;
+  });
   /** Lista numerada de la cultura: las citas [n] de sus textos apuntan aquí. */
   protected readonly referencias = computed(() => listaReferencias(this.cultura()?.ficha.referencias ?? ''));
   protected readonly parrafos = (t: string): string[] => t.split(/\n\s*\n/).map((p) => p.replace(/\n/g, ' ').trim()).filter(Boolean);
@@ -192,11 +233,13 @@ export class App {
     this.fecha.set(enlace.fecha ?? ahora(lugar.zona));
     this.rumbo.set(enlace.rumbo ?? (lugar.latitud < 0 ? 0 : 180));
     this.estilo.set(ESTILOS.find((e) => e.id === enlace.estilo) ?? ESTILOS[0]);
-    if (!enlace.lugar && !guardado) this.panel.set('bienvenida');
+    this.recibe.set(!enlace.lugar && !guardado);
     const toque = window.toqueTemprano;
     if (toque?.estilo) this.estilo.set(ESTILOS.find((e) => e.id === toque.estilo) ?? this.estilo());
-    if (toque?.panel === 'lugar' && !this.panel()) this.panel.set('lugar');
-    void this.iniciar(enlace.cultura ?? 'maya', enlace.otra);
+    if (toque?.panel === 'lugar') this.panel.set('lugar');
+    if (toque?.panel === 'cerrar') this.quedarseAqui();
+    if (toque?.panel === 'ubicar') void this.ubicarDesdeBienvenida();
+    void this.iniciar(enlace.cultura ?? 'maya', enlace.otra, enlace.rumbo === undefined);
     this.reducir!.addEventListener('change', () => {
       if (!this.reducir!.matches) return;
       this.animacion = null;
@@ -214,19 +257,23 @@ export class App {
       this.tamano();
       this.rumbo();
       this.seleccion();
-      this.arrastrando();
+      this.depaso();
+      this.corteFijo();
       this.pedirCuadro();
     });
     // Abrir o cerrar un panel no cambia el cielo, pero puede mover las tarjetas que los nombres esquivan. Se vuelve a medir
     // después de que el panel ya se vio: medir en el mismo cuadro obligaría a acomodar la página dos veces y el toque tardaría en responder.
     effect(() => {
       this.panel();
+      this.abierta();
+      this.recibe();
+      this.haciaDonde();
       untracked(() => setTimeout(() => this.pedirCuadro(), 0));
     });
     // El enlace se actualiza solo, sin llenar el historial.
     effect(() => {
       const c = this.cultura();
-      if (!c || this.arrastrando()) return;
+      if (!c || this.depaso()) return;
       const hash = '#' + aEnlace(this.vista(c));
       clearTimeout(this.temporizador);
       this.temporizador = window.setTimeout(() => {
@@ -286,7 +333,14 @@ export class App {
     this.lista.set(l);
   }
 
-  private async iniciar(cultura: string, otra?: string): Promise<void> {
+  /** Cuántas figuras de una cultura caben en el cuadro al mirar hacia cada rumbo. */
+  private cuentas(c: Cultura): (rumbo: number) => number {
+    const l = this.lugar(), m = momento(this.utc(), l.latitud, l.longitud).deJ2000, campo = this.tamano().ancho < 900 ? 32 : 62;
+    const donde = c.figuras.filter((f) => !f.orientacion).map((f) => alturaYAcimut(aplicar(m, f.centro))).filter((q) => q.altura > 8 && q.altura < 78);
+    return (rumbo) => donde.filter((q) => Math.abs(((q.acimut - rumbo + 540) % 360) - 180) < campo).length;
+  }
+
+  private async iniciar(cultura: string, otra: string | undefined, girar: boolean): Promise<void> {
     this.datos.indice().then(
       (l) => this.recibirIndice(l, cultura),
       () => undefined,
@@ -304,7 +358,7 @@ export class App {
       const traer = () => void Promise.all([import('./panel-lugar'), import('./panel-culturas'), import('./creditos')]).catch(() => undefined);
       if ('requestIdleCallback' in window) requestIdleCallback(traer, { timeout: 4000 });
       else setTimeout(traer, 2000);
-      await this.elegirCultura(b.indice.some((c) => c.id === cultura) ? cultura : 'maya');
+      await this.elegirCultura(b.indice.some((c) => c.id === cultura) ? cultura : 'maya', girar);
       if (otra && otra !== this.cultura()?.ficha.id && b.indice.some((c) => c.id === otra)) await this.compararCon(otra);
     } catch (e) {
       console.error(e);
@@ -320,14 +374,16 @@ export class App {
     return c;
   }
 
-  protected async elegirCultura(id: string): Promise<void> {
+  protected async elegirCultura(id: string, girar = false): Promise<void> {
     if (this.panel() === 'culturas') this.panel.set(null);
     if (id === this.cultura()?.ficha.id) return;
     try {
       const c = await this.abrir(id);
       if (id === this.comparada()?.ficha.id) this.comparada.set(null);
       const previa = this.cultura();
-      this.animacion = previa && !this.reducir!.matches ? { previa, inicio: performance.now() } : null;
+      // La primera vez no hay nada que borrar: se trazan directo. Sin worker se salta, para no trabar el arranque.
+      this.animacion = this.reducir!.matches || (!previa && !this.remoto) ? null : { previa, inicio: performance.now() - (previa ? 0 : BORRAR) };
+      if (girar) this.rumbo.set(mejorRumbo(this.cuentas(c), this.rumbo()).rumbo);
       this.seleccion.set(null);
       this.cultura.set(c);
       this.error.set('');
@@ -347,6 +403,7 @@ export class App {
       const c = await this.abrir(id);
       this.seleccion.set(null);
       this.corte.set(50);
+      this.corteFijo.set(50);
       this.comparada.set(c);
     } catch (e) {
       console.error(e);
@@ -376,19 +433,66 @@ export class App {
 
   protected soltarAsa(): void {
     this.asa = null;
+    this.corteFijo.set(this.corte());
+  }
+
+  protected fijarCorte(): void {
+    this.corteFijo.set(this.corte());
+  }
+
+  /**
+   * El cielo avanza solo hasta que amanece o se detiene. De día empieza al anochecer. Con «reducir movimiento» no se desliza: salta
+   * de media hora en media hora.
+   */
+  protected correr(): void {
+    if (this.corriendo()) return this.parar();
+    const noche = this.deDia() && this.delDia()?.marcas.find((m) => m.texto === 'Anochece');
+    if (noche) this.moverHora(noche.minutos);
+    this.seleccion.set(null);
+    this.corriendo.set(true);
+    const turno = ++this.turno, saltos = this.reducir!.matches;
+    let previo = performance.now(), resto = 0, total = 0;
+    const paso = () => {
+      if (!this.corriendo() || turno !== this.turno) return;
+      const t = performance.now();
+      resto += saltos ? 30 : (Math.min(100, t - previo) / 1000) * VELOCIDAD;
+      previo = t;
+      const n = Math.floor(resto);
+      resto -= n;
+      total += n;
+      const f = sumarMinutos(this.fecha(), n);
+      if (f.anio > ANIO_MAX) return this.parar();
+      if (n) this.fecha.set(f);
+      if (total >= 1440 || (total > 60 && this.alturaSol() > -0.833)) return this.parar();
+      siguiente();
+    };
+    const siguiente = () => (saltos ? setTimeout(paso, 1500) : requestAnimationFrame(paso));
+    siguiente();
+  }
+
+  private parar(): void {
+    this.corriendo.set(false);
+  }
+
+  protected volverAhora(): void {
+    this.parar();
+    this.fecha.set(ahora(this.lugar().zona));
   }
 
   protected cambiarLugar(l: Lugar): void {
+    this.recibe.set(false);
     // La hora del reloj se queda igual: las 21:00 en Tokio son otro instante que las 21:00 en Guadalajara.
     this.lugar.set(l);
     guardarLugar(l);
   }
 
   protected cambiarFecha(f: FechaLocal): void {
+    this.parar();
     this.fecha.set(f);
   }
 
   protected moverHora(minutos: number): void {
+    this.parar();
     this.fecha.update((f) => ({ ...f, hora: Math.floor(minutos / 60), minuto: minutos % 60 }));
   }
 
@@ -396,18 +500,18 @@ export class App {
     this.rumbo.update((r) => (((Math.round((r + grados) / 45) * 45) % 360) + 360) % 360);
   }
 
-  protected async ubicarDesdeBienvenida(tipo: 'exacta' | 'aproximada'): Promise<void> {
+  /** La ciudad más cercana. La ubicación exacta está en el panel del lugar, con su explicación. */
+  protected async ubicarDesdeBienvenida(): Promise<void> {
     this.ocupado.set(true);
     this.mensaje.set('Buscando tu ubicación…');
     try {
-      const l = await this.ubicacion.ubicar(tipo);
+      const l = await this.ubicacion.ubicar('aproximada');
       this.cambiarLugar(l);
       this.fecha.set(ahora(l.zona));
       this.rumbo.set(l.latitud < 0 ? 0 : 180);
       this.mensaje.set('');
-      this.panel.set(null);
     } catch (e) {
-      this.mensaje.set((e as Error).message);
+      this.avisar((e as Error).message);
     } finally {
       this.ocupado.set(false);
     }
@@ -415,11 +519,10 @@ export class App {
 
   protected quedarseAqui(): void {
     guardarLugar(this.lugar());
-    this.panel.set(null);
+    this.recibe.set(false);
   }
 
   protected cerrarDialogo(): void {
-    if (this.panel() === 'bienvenida') guardarLugar(this.lugar());
     this.panel.set(null);
   }
 
@@ -495,7 +598,10 @@ export class App {
     }
     const dx = ev.clientX - a.x;
     if (!a.movido && Math.abs(dx) < 6) return;
-    if (!a.movido) this.arrastrando.set(true);
+    if (!a.movido) {
+      this.arrastrando.set(true);
+      this.moviendoCielo.set(true);
+    }
     a.movido = true;
     // Cerca del centro, un pixel equivale a 1/escala radianes.
     this.rumbo.set((((a.rumbo - (dx / this.escala) * (180 / Math.PI)) % 360) + 360) % 360);
@@ -510,10 +616,15 @@ export class App {
       this.seleccion.set(f && f.id !== this.seleccion()?.id ? f : null);
     }
     this.arrastrando.set(false);
+    this.moviendoCielo.set(false);
   }
 
-  protected soltar(): void {
-    if (!this.arrastre) this.arrastrando.set(false);
+  protected soltar(ev: Event): void {
+    // Si el navegador se queda con el gesto (pointercancel), el arrastre termina ahí.
+    if (ev.type === 'pointercancel') this.arrastre = null;
+    if (this.arrastre) return;
+    this.arrastrando.set(false);
+    this.moviendoCielo.set(false);
   }
 
   protected tecla(ev: KeyboardEvent): void {
@@ -547,14 +658,15 @@ export class App {
     const inicio = performance.now();
     const d = Math.min(2, devicePixelRatio || 1), anchoPx = Math.round(ancho * d), altoPx = Math.round(alto * d);
     // Medir la interfaz obliga al navegador a acomodarla: mientras se arrastra se usan las medidas del cuadro anterior.
-    if (!this.arrastrando() || !this.medidas) {
+    if (!this.depaso() || !this.medidas) {
       this.medidas = {
         ocupado: Array.from(this.anfitrion.querySelectorAll('[data-ocupa]'), (x): Caja => {
           const r = x.getBoundingClientRect();
           return { x: r.x - 12, y: r.y - 12, w: r.width + 24, h: r.height + 24 };
         }).filter((x) => x.w > 24),
         // En el teléfono, todo lo de abajo: el horizonte queda justo encima.
-        pie: alto - Math.min(alto - 120, ...Array.from(this.anfitrion.querySelectorAll('[data-pie]'), (x) => x.getBoundingClientRect().top)),
+        // Al desplegar la hoja el horizonte no brinca: se queda donde estaba.
+        pie: this.abierta() && this.medidas ? this.medidas.pie : alto - Math.min(alto - 120, ...Array.from(this.anfitrion.querySelectorAll('[data-pie]'), (x) => x.getBoundingClientRect()).filter((r) => r.height > 0).map((r) => r.top)),
       };
       // El asa de la cortina va a media altura del cielo que queda libre entre las tarjetas de arriba y las de abajo.
       // Las marcadas data-pie van abajo en el teléfono; en escritorio la barra de herramientas sube, así que ahí cuenta dónde quedó.
@@ -564,6 +676,11 @@ export class App {
       const abajo = Math.min(alto, ...cajas.filter(deAbajo).map((c) => c.r.top));
       this.anfitrion.style.setProperty('--libre-medio', `${Math.round((arriba + abajo) / 2)}px`);
       this.anfitrion.style.setProperty('--pie', `${Math.round(this.medidas.pie)}px`);
+      // El asa y los dos letreros de la cortina también se apartan.
+      for (const x of Array.from(this.anfitrion.querySelectorAll('.linea-cortina .lado, .linea-cortina .asa'))) {
+        const r = x.getBoundingClientRect();
+        this.medidas.ocupado.push({ x: r.x - 8, y: r.y - 6, w: r.width + 16, h: r.height + 12 });
+      }
     }
     const { ocupado, pie } = this.medidas, angosto = ancho < 900;
     const camara = encuadrar(ancho, alto, this.rumbo(), angosto ? pie + 6 : 58, angosto ? 92 : 120);
@@ -574,20 +691,20 @@ export class App {
     if (a) {
       const t = performance.now() - a.inicio;
       if (t < BORRAR) {
-        mostrar = a.previa;
+        mostrar = a.previa ?? c;
         avance = 1 - suave(t / BORRAR);
       } else if (t < BORRAR + TRAZAR) avance = suave((t - BORRAR) / TRAZAR);
       else this.animacion = null;
     }
-    const sel = this.seleccion(), rapido = this.arrastrando();
+    const sel = this.seleccion(), rapido = this.depaso();
     // Con la cortina y mientras se arrastra el cielo, cada lienzo pinta solo su lado: son dos cielos por cuadro.
     // Al soltar se pintan completos, para que mover la cortina no tenga que repintar.
     const otra = this.comparada(), lienzo2 = this.lienzo2()?.nativeElement, linea = (this.corte() / 100) * ancho;
-    const mitad = !!otra && rapido;
+    const mitad = !!otra && rapido, fija = (this.corteFijo() / 100) * ancho;
     const color = colorCultura(mostrar.ficha.id, mostrar.ficha.continente), resaltada = mostrar === c ? (sel?.id ?? null) : null;
     // El segundo lienzo solo se repinta si cambió algo suyo (no durante el trazo de la izquierda). El elemento entra en la clave:
     // al volver a comparar con la misma cultura hay un lienzo nuevo, en blanco.
-    const clave2 = [b, this.utc(), this.lugar(), lienzo2, otra, estilo, anchoPx, altoPx, this.rumbo(), rapido, mitad && linea, ocupado.map((o) => `${o.x | 0},${o.y | 0},${o.w | 0},${o.h | 0}`).join(' ')];
+    const clave2 = [b, this.utc(), this.lugar(), lienzo2, otra, estilo, anchoPx, altoPx, this.rumbo(), rapido, mitad ? linea : fija, ocupado.map((o) => `${o.x | 0},${o.y | 0},${o.w | 0},${o.h | 0}`).join(' ')];
     const pintar2 = !!otra && !!lienzo2 && clave2.some((x, i) => x !== this.pintado2[i]);
     if (pintar2) this.pintado2 = clave2;
     if (!otra) this.pintado2 = [];
@@ -599,7 +716,7 @@ export class App {
       remoto.cultura(mostrar);
       remoto.pintar({
         ...comun, n: 0, cultura: mostrar.ficha.id, color, resaltada, avance,
-        recorte: mitad ? { x: 0, w: linea + 2 } : null,
+        recorte: mitad ? { x: 0, w: linea + 2 } : null, franja: otra ? { x0: 0, x1: fija } : null,
         devolver: mostrar === c && !this.animacion && !rapido,
       });
       if (otra && lienzo2) {
@@ -608,7 +725,7 @@ export class App {
         if (pintar2)
           remoto.pintar({
             ...comun, n: 1, cultura: otra.ficha.id, color: colorCultura(otra.ficha.id, otra.ficha.continente), resaltada: null, avance: 1,
-            recorte: mitad ? { x: linea - 2, w: ancho - linea + 2 } : null, devolver: false,
+            recorte: mitad ? { x: linea - 2, w: ancho - linea + 2 } : null, franja: { x0: fija, x1: ancho }, devolver: false,
           });
       } else remoto.soltar(1);
       performance.measure('cuadro', { start: inicio });
@@ -628,7 +745,7 @@ export class App {
       ctx.rect(0, 0, linea + 2, alto);
       ctx.clip();
     }
-    const dibujadas = pintar(ctx, { firmamento: f!, catalogo: b.catalogo, via: b.via, cultura: mostrar, estilo, camara, ocupado, avance, color, resaltada, rapido });
+    const dibujadas = pintar(ctx, { firmamento: f!, catalogo: b.catalogo, via: b.via, cultura: mostrar, estilo, camara, ocupado, avance, color, resaltada, rapido, franja: otra ? { x0: 0, x1: fija } : null });
     ctx.restore();
     if (mostrar === c) this.dibujadas = dibujadas;
     if (otra && lienzo2 && pintar2) {
@@ -646,7 +763,7 @@ export class App {
       }
       pintar(ctx2, {
         firmamento: f!, catalogo: b.catalogo, via: b.via, cultura: otra, estilo, camara, ocupado, avance: 1,
-        color: colorCultura(otra.ficha.id, otra.ficha.continente), resaltada: null, rapido,
+        color: colorCultura(otra.ficha.id, otra.ficha.continente), resaltada: null, rapido, franja: { x0: fija, x1: ancho },
       });
       ctx2.restore();
     }
@@ -668,7 +785,7 @@ export class App {
       const figura = porId.get(v.id);
       return figura ? [{ ...v, figura }] : [];
     });
-    if (!this.arrastrando() && !this.animacion) this.ponerVisibles(this.dibujadas);
+    if (!this.depaso() && !this.animacion) this.ponerVisibles(this.dibujadas);
   }
 
   /** Lista de las figuras a la vista, para el teclado y los lectores de pantalla. */

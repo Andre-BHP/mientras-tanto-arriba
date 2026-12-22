@@ -7,8 +7,8 @@ const HORAS: [number, RGB, RGB, RGB, RGB][] = [
   [-12, [13, 24, 48], [24, 41, 68], [52, 70, 92], [86, 82, 92]],
   [-6, [26, 46, 84], [58, 79, 113], [104, 111, 133], [206, 139, 98]],
   [0, [58, 92, 140], [116, 141, 172], [176, 172, 176], [240, 183, 122]],
-  [8, [70, 121, 178], [125, 167, 206], [186, 206, 217], [226, 222, 206]],
-  [30, [58, 115, 181], [112, 163, 210], [184, 208, 222], [202, 216, 222]],
+  [8, [78, 133, 194], [129, 174, 214], [186, 206, 217], [226, 222, 206]],
+  [30, [84, 143, 207], [128, 179, 222], [190, 214, 227], [206, 220, 226]],
 ];
 
 function paletaSol(altura: number): [RGB, RGB, RGB, RGB] {
@@ -66,8 +66,17 @@ function grano(ctx: Lienzo): CanvasPattern {
 }
 
 /** Tintas de los nombres: claras de noche; oscuras cuando el cielo de media altura ya es claro y la clara pierde contraste. */
-const CLARA: RGB = [243, 237, 224], OSCURA: RGB = [15, 53, 101];
-const TINTAS_DE_DIA = { tinta: '#0f3565', tintaSuave: '#284a74', halo: 'rgba(214,229,241,0.6)' };
+const CLARA: RGB = [243, 237, 224], OSCURA: RGB = [10, 35, 71];
+const TINTAS_DE_DIA = { tinta: '#0a2347', tintaSuave: '#0f2d55', halo: 'rgba(206,226,242,0.55)', haloFino: true };
+
+const deHex = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as unknown as RGB;
+/** Color de las líneas: el de la cultura mientras se distinga del cielo (3:1, lo que piden las WCAG); si no, casi blanco o azul muy oscuro, con un poco de ese color. */
+export function colorLinea(color: string, alturaSol: number): string {
+  const c = deHex(color), medio = paletaSol(alturaSol)[1];
+  if (contraste(c, medio) >= 3) return color;
+  const clara = mezclar(CLARA, c, 0.2), oscura = mezclar(OSCURA, c, 0.08);
+  return rgb(contraste(oscura, medio) > contraste(clara, medio) ? oscura : clara);
+}
 
 export const noche: Estilo = {
   id: 'noche',
@@ -123,9 +132,10 @@ export const noche: Estilo = {
     const { ctx } = e;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = e.color;
-    ctx.globalAlpha = v.figura.orientacion ? 0.18 : v.figura.debate ? 0.6 : 0.95;
-    ctx.lineWidth = 1.8;
+    const color = colorLinea(e.color, e.f.alturaSol), clara = color !== e.color;
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = v.figura.orientacion ? 0.18 : v.figura.debate ? (clara ? 0.9 : 0.6) : 0.95;
+    ctx.lineWidth = clara ? 2 : 1.8;
     ctx.setLineDash(v.figura.debate ? [1.5, 6] : []);
     for (const t of v.trazos) {
       seguir(ctx, recortarTrazo(t, 7));
@@ -170,19 +180,32 @@ export const noche: Estilo = {
     }
     const s = e.f.sol.v, q = s[2] > -0.005 && e.p.aPantalla(...s);
     if (q) {
-      const g = ctx.createRadialGradient(q[0], q[1], 8, q[0], q[1], 150);
-      g.addColorStop(0, 'rgba(255,246,220,1)');
-      g.addColorStop(0.08, 'rgba(255,240,205,0.6)');
-      g.addColorStop(1, 'rgba(255,235,190,0)');
+      // La luz se suma al cielo («screen»): mezclada encima, el amarillo sobre el azul daba gris.
+      const R = 210, g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], R);
+      g.addColorStop(0, 'rgb(255,253,246)');
+      g.addColorStop(0.062, 'rgb(255,252,240)');
+      g.addColorStop(0.085, 'rgb(236,214,160)');
+      g.addColorStop(0.2, 'rgb(150,122,74)');
+      g.addColorStop(0.5, 'rgb(58,42,22)');
+      g.addColorStop(1, 'rgb(0,0,0)');
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
       ctx.fillStyle = g;
-      ctx.fillRect(q[0] - 150, q[1] - 150, 300, 300);
+      ctx.fillRect(q[0] - R, q[1] - R, 2 * R, 2 * R);
+      ctx.restore();
     }
     dibujarLuna(e, 11, '#f4efe2', 'rgba(120,132,150,0.35)');
   },
 
   suelo(e, orilla) {
-    const { ctx } = e, luz = claridad(e.f.alturaSol);
-    ctx.fillStyle = rgb(mezclar([8, 13, 20], [30, 40, 44], luz));
+    // El suelo recibe algo de la luz del cielo: junto al horizonte toma su color y se oscurece hacia abajo.
+    const { ctx } = e, luz = claridad(e.f.alturaSol), [, medio, horizonte] = paletaSol(e.f.alturaSol);
+    const lejos = mezclar([14, 21, 30], horizonte, 0.1 + luz * 0.14), cerca = mezclar([8, 13, 20], medio, luz * 0.16);
+    const c = e.p.camara, frente = e.p.aPantalla(Math.sin((c.acimut * Math.PI) / 180), Math.cos((c.acimut * Math.PI) / 180), 0);
+    const y = frente ? frente[1] : e.alto - 58, g = ctx.createLinearGradient(0, y - 30, 0, Math.max(y + 60, e.alto));
+    g.addColorStop(0, rgb(lejos));
+    g.addColorStop(1, rgb(cerca));
+    ctx.fillStyle = g;
     ctx.fill(orilla);
   },
 };

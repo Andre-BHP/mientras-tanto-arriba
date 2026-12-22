@@ -44,10 +44,14 @@ export interface Estilo {
   nombre: string;
   tinta: string;
   tintaSuave: string;
+  /** Tintas del pie de la lámina, si el suelo de este estilo es claro. Sin esto, las de los nombres. */
+  pie?: { tinta: string; tintaSuave: string };
   /** Borde que separa el nombre de lo que tenga detrás. */
   halo: string;
   /** Si el cielo se aclara (de día), otras tintas para los nombres. Sin esto, se usan siempre las de arriba. */
-  tintasSegunCielo?(e: Escena): Pick<Estilo, 'tinta' | 'tintaSuave' | 'halo'> | null;
+  tintasSegunCielo?(e: Escena): Pick<Estilo, 'tinta' | 'tintaSuave' | 'halo' | 'haloFino'> | null;
+  /** Solo el borde fino, sin el resplandor ancho: sobre el cielo claro el resplandor hace ver borrosas las letras. */
+  haloFino?: boolean;
   /** Luz sobre las zonas sin líneas. Sin color, usa el de la cultura. */
   zona: { color?: string; fuerza: number };
   fondo(e: Escena): void;
@@ -189,18 +193,24 @@ export function seguir(ctx: Lienzo, t: readonly Pto[]): void {
 }
 
 /** Estrellas sin línea: un solo anillo para las que van juntas, como las Pléyades; uno chico si acompaña a una figura con trazos. */
-export function rodearSueltas(ctx: Lienzo, v: FiguraVisible): void {
+export function anillos(v: FiguraVisible): { x: number; y: number; r: number }[] {
   const grupos: Pto[][] = [];
   for (const q of v.sueltas) {
     const g = grupos.find((x) => x.some((o) => Math.hypot(o[0] - q[0], o[1] - q[1]) < 26));
     if (g) g.push(q);
     else grupos.push([q]);
   }
-  for (const g of grupos) {
+  return grupos.map((g) => {
     const x = g.reduce((s, q) => s + q[0], 0) / g.length, y = g.reduce((s, q) => s + q[1], 0) / g.length;
     const lejos = Math.max(...g.map((q) => Math.hypot(q[0] - x, q[1] - y)));
+    return { x, y, r: lejos + (v.trazos.length ? 4.5 : 8.5) };
+  });
+}
+
+export function rodearSueltas(ctx: Lienzo, v: FiguraVisible): void {
+  for (const { x, y, r } of anillos(v)) {
     ctx.beginPath();
-    ctx.arc(x, y, lejos + (v.trazos.length ? 4.5 : 8.5), 0, 2 * Math.PI);
+    ctx.arc(x, y, r, 0, 2 * Math.PI);
     ctx.stroke();
   }
 }

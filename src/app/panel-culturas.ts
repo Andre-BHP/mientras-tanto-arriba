@@ -22,8 +22,8 @@ const GRUPOS = ['América', 'Asia', 'Europa', 'Oceanía', 'África'];
       <p class="nota">Toca un territorio o un punto en el mapa, o elige en la lista. Las que no traen territorio llevan un punto en el lugar de donde viene el dato.</p>
       <div class="mapa-barra">
         <div class="alternar" role="group" aria-label="Zona del mapa">
-          <button type="button" [attr.aria-pressed]="!enMexico()" (click)="enMexico.set(false)">Mundo</button>
-          <button type="button" [attr.aria-pressed]="enMexico()" (click)="enMexico.set(true)">Acercar a México</button>
+          <button type="button" [attr.aria-pressed]="!enMexico()" (click)="acercar(false)">Mundo</button>
+          <button type="button" [attr.aria-pressed]="enMexico()" (click)="acercar(true)">Acercar a México</button>
         </div>
         <p class="pie-mapa" aria-live="polite">
           @if (marcada(); as m) {
@@ -81,7 +81,9 @@ export class PanelCulturas {
   readonly ayuda = input('');
   readonly elegir = output<string>();
 
-  protected readonly enMexico = signal(false);
+  /** Si la cultura es de México, el mapa abre acercado ahí. */
+  private readonly acercado = signal<boolean | null>(null);
+  protected readonly enMexico = computed(() => this.acercado() ?? !!this.indice().find((c) => c.id === this.elegida())?.mexico);
   protected readonly encima = signal<string | null>(null);
   protected readonly mapa = signal<DatosMapa | null>(null);
   private readonly tamano = signal(0);
@@ -124,6 +126,10 @@ export class PanelCulturas {
       if (this.cuantas() < this.indice().length) tanda();
     }));
     tanda();
+  }
+
+  protected acercar(si: boolean): void {
+    this.acercado.set(si);
   }
 
   protected medir(): void {

@@ -1,16 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
-import { ahora, aEnlace, deEnlace, fechaLarga, GUADALAJARA, Lugar, nombreRumbo, textoHora } from '../src/app/estado';
+import { ahora, aEnlace, deEnlace, fechaCorta, fechaLarga, GUADALAJARA, Lugar, nombreRumbo, textoHora } from '../src/app/estado';
 
 /** El script de index.html rellena la primera pantalla antes de que arranque Angular: tiene que decir lo mismo que la página. */
 const guion = /<script id="primera-pantalla">([\s\S]*?)<\/script>/.exec(readFileSync('src/index.html', 'utf8'))![1];
 const plantilla = readFileSync('src/app/app.html', 'utf8');
 const pantalla = `<app-root data-estilo="noche">
-  <button class="cuando" data-toque="lugar"><span class="sitio"><span class="nombre">x</span></span><span class="dia"></span></button>
+  <div class="capa recibe"><section class="bienvenida"><button data-toque="ubicar"></button></section></div>
+  <button class="cuando" data-toque="lugar"><span class="sitio"><span class="nombre">x</span></span><span class="dia"></span><span class="corta"></span></button>
   <fieldset class="estilos">${['noche', 'cianotipia', 'papel'].map((e, i) => `<label class="opcion${i ? '' : ' activa'}"><input type="radio" name="estilo" value="${e}"${i ? '' : ' checked'}></label>`).join('')}</fieldset>
   <section class="ficha"><h2>Maya</h2></section>
-  <label class="hora"><input type="range" min="0" max="1435" step="5"><output></output></label><div class="rumbo"><span></span></div>
+  <div class="tiempo"><label class="hora"><input type="range" min="0" max="1435" step="5"><output></output></label></div><div class="rumbo"><span></span></div>
 </app-root>`;
 
 function abrir(hash: string, guardado?: Lugar) {
@@ -18,11 +19,12 @@ function abrir(hash: string, guardado?: Lugar) {
   if (guardado) v.window.localStorage.setItem('arriba.lugar', JSON.stringify(guardado));
   v.window.eval(guion);
   const d = v.window.document, t = (s: string) => d.querySelector(s)?.textContent;
-  return { v, d, nombre: t('.sitio .nombre'), dia: t('.cuando .dia'), hora: t('.hora output'), rumbo: t('.rumbo span'), ficha: t('.ficha h2') };
+  return { v, d, nombre: t('.sitio .nombre'), dia: t('.cuando .dia'), corta: t('.cuando .corta'), hora: t('.hora output'), rumbo: t('.rumbo span'), ficha: t('.ficha h2'), saluda: !!d.querySelector('.bienvenida') };
 }
 const igual = (r: ReturnType<typeof abrir>, lugar: Lugar, f = ahora(lugar.zona)) => {
   expect(r.nombre).toBe(lugar.nombre);
   expect(r.dia).toBe(`${fechaLarga(f)}, ${textoHora(f)}`);
+  expect(r.corta).toBe(fechaCorta(f));
   expect(r.hora).toBe(textoHora(f));
 };
 
@@ -32,6 +34,7 @@ describe('Primera pantalla', () => {
     igual(r, GUADALAJARA);
     expect(r.rumbo).toBe('Mirando al sur');
     expect(r.ficha).toBe('Maya');
+    expect(r.saluda).toBe(true);
   });
 
   it('con lugar guardado en el hemisferio sur: su hora y mirando al norte', () => {
@@ -39,6 +42,7 @@ describe('Primera pantalla', () => {
     const r = abrir('', l);
     igual(r, l);
     expect(r.rumbo).toBe('Mirando al norte');
+    expect(r.saluda).toBe(false);
   });
 
   it('con enlace: lo mismo que lee la página', () => {
@@ -48,6 +52,7 @@ describe('Primera pantalla', () => {
     igual(r, e.lugar!, e.fecha!);
     expect(r.rumbo).toBe('Mirando al ' + nombreRumbo(e.rumbo!));
     expect(r.ficha).toBeUndefined();
+    expect(r.saluda).toBe(false);
     expect(r.d.querySelector('app-root')!.getAttribute('data-estilo')).toBe('papel');
     expect(r.d.querySelector('.opcion.activa input')!.getAttribute('value')).toBe('papel');
   });
@@ -64,6 +69,6 @@ describe('Primera pantalla', () => {
   });
 
   it('las piezas que rellena existen en la plantilla', () => {
-    for (const x of ['class="nombre"', 'class="dia"', 'class="hora"', 'class="rumbo"', 'class="estilos', 'class="ficha', 'data-toque="lugar"']) expect(plantilla).toContain(x);
+    for (const x of ['class="nombre"', 'class="dia"', 'class="hora"', 'class="tiempo"', 'class="bienvenida', 'class="capa"', 'class="rumbo"', 'class="estilos', 'class="ficha', 'data-toque="lugar"']) expect(plantilla).toContain(x);
   });
 });

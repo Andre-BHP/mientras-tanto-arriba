@@ -44,6 +44,7 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
 .mapa canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 .lista-culturas { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--e-2) var(--e-5); margin-top: var(--e-3); }
+.creditos h4 { margin: var(--e-4) 0 0; font-size: var(--letra-2); font-weight: 500; color: var(--suave); }
 .grupo h3 { display: flex; align-items: baseline; gap: var(--e-2); }
 .cuenta { color: var(--tenue); font-weight: 400; font-size: var(--letra-2); }
 .grupo ul { margin-top: var(--e-1); }

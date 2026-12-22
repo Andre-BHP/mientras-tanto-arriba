@@ -110,6 +110,9 @@ const completar = (h: Texto | null, nombre: string): Texto | null =>
 /** Apóstrofo tipográfico, y la ʻokina hawaiana que Stellarium escribe con acento grave. */
 const signos = (s: string): string => s.replace(/'/g, '’').replace(/`/g, 'ʻ');
 
+/** Comillas de máquina (") -> latinas en español, inglesas en inglés. */
+const comillas = (s: string, idioma: 'es' | 'en'): string => s.replace(/"([^"\n]+)"/g, idioma === 'es' ? '«$1»' : '“$1”');
+
 /**
  * `constelaciones` viene de la ficha o, si la licencia es CC BY-ND, del index.json intacto de Stellarium; en ese caso
  * `descripcion` es su description.md, también intacto, y de ahí salen las historias en su idioma original.
@@ -125,7 +128,7 @@ export function leerCultura(ficha: FichaCultura, constelaciones: ConstelacionCru
   }
   // Mismo apóstrofo (’) en nombres, historias e introducción: «Ch'oom» y «Ch’oom» venían mezclados.
   // Los textos CC BY-ND se dejan como vienen.
-  const tipografia = (t: Texto | null): Texto | null => (t && ficha.licencia.modificable ? { ...t, texto: signos(t.texto) } : t);
+  const tipografia = (t: Texto | null): Texto | null => (t && ficha.licencia.modificable ? { ...t, texto: comillas(signos(t.texto), t.idioma) } : t);
   if (ficha.introduccion) ficha = { ...ficha, introduccion: tipografia(ficha.introduccion)! };
   const faltantes: Punto[] = [];
   const figuras = constelaciones.map((k): Figura => {

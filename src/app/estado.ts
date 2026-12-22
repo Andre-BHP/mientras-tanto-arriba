@@ -130,6 +130,12 @@ export function fechaLarga(f: FechaLocal): string {
   return FECHA_LARGA.format(Date.UTC(f.anio, f.mes - 1, f.dia));
 }
 
+/** «sáb 14 feb 2026». */
+const FECHA_CORTA = new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+export function fechaCorta(f: FechaLocal): string {
+  return FECHA_CORTA.format(Date.UTC(f.anio, f.mes - 1, f.dia)).replace(/,/g, '');
+}
+
 /** «UTC−6». */
 export function textoDesfase(minutos: number): string {
   const s = minutos < 0 ? '−' : '+', m = Math.abs(minutos);

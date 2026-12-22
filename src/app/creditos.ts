@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { EntradaIndice } from './datos';
 
 const enlace = (fuente: string): string | null => /https?:\/\/\S+/.exec(fuente)?.[0] ?? null;
@@ -21,8 +21,10 @@ const enlace = (fuente: string): string | null => /https?:\/\/\S+/.exec(fuente)?
       </p>
 
       <h3>Culturas</h3>
+      @for (g of grupos(); track g.nombre) {
+      <h4>{{ g.nombre }}</h4>
       <ul class="lista-creditos">
-        @for (k of indice(); track k.id) {
+        @for (k of g.culturas; track k.id) {
           <li>
             <strong>{{ k.nombre }}</strong>. {{ k.autores }}.
             @if (enlace(k.fuente); as u) {
@@ -38,6 +40,7 @@ const enlace = (fuente: string): string | null => /https?:\/\/\S+/.exec(fuente)?
           </li>
         }
       </ul>
+      }
       <p class="nota">
         CC BY-ND (babilónica, árabe, zulú, xhosa, khoi y san): sus archivos se usan intactos y sus textos van en su idioma original.
         CC BY-NC-SA (maya) y potawatomi: uso no comercial; esta página no vende ni lleva anuncios.
@@ -84,6 +87,13 @@ const enlace = (fuente: string): string | null => /https?:\/\/\S+/.exec(fuente)?
 })
 export class Creditos {
   readonly indice = input.required<EntradaIndice[]>();
+  protected readonly grupos = computed(() => {
+    const i = this.indice();
+    return [
+      { nombre: 'México', culturas: i.filter((c) => c.mexico) },
+      ...['América', 'Asia', 'Europa', 'Oceanía', 'África'].map((g) => ({ nombre: g === 'América' ? 'Resto de América' : g, culturas: i.filter((c) => c.continente === g && !c.mexico) })),
+    ];
+  });
   protected readonly enlace = enlace;
-  protected sinEnlace = (f: string, u: string): string => f.replace(u, '').replace(/[.\s]+$/, '');
+  protected sinEnlace = (f: string, u: string): string => f.replace(u, '').replace(/, commit [0-9a-f]+/, '').replace(/[.\s]+$/, '');
 }

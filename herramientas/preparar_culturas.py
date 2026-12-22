@@ -97,6 +97,10 @@ AVISOS = {
     "aztec": "La interpretación de algunas de estas figuras sigue en discusión.",
     "potawatomi": "Saber tradicional del pueblo potawatomi, con etiquetas TK: de temporada, no comercial, creativa y voz de la comunidad. Se comparte con respeto y sin fines de lucro.",
 }
+# Notas propias, con su fuente: van aparte del texto de Stellarium.
+NOTAS = {
+    "maya": "Nota de este proyecto: en 2018 el INAH confirmó que el códice Grolier es auténtico. Hoy se llama Códice Maya de México (comunicado del INAH, en el semanario Zeta, 31 de agosto de 2018).",
+}
 # Las cuatro que sus fuentes ubican por estrellas concretas. Las demás van punteadas.
 MAYA_FIRMES = {"Aak", "Oxib' Xk'ub'", "kitamob", "Siina'an"}
 
@@ -206,6 +210,8 @@ def main(ent, sal):
             ficha["cuando"] = CUANDO[id_]
         if id_ in AVISOS:
             ficha["aviso"] = AVISOS[id_]
+        if id_ in NOTAS:
+            ficha["nota"] = NOTAS[id_]
         if id_ in PUNTOS:
             ficha["punto"] = {"lugar": PUNTOS[id_][0], "fuente": PUNTOS[id_][1]}
 

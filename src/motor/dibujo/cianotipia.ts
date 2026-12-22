@@ -78,6 +78,7 @@ export const cianotipia: Estilo = {
   nombre: 'Cianotipia',
   tinta: '#f4f8f6',
   tintaSuave: '#c3d5e2',
+  pie: { tinta: '#0f3565', tintaSuave: '#1f4370' },
   halo: 'rgba(14,49,94,0.78)',
   zona: { color: `rgb(${PAPEL.join()})`, fuerza: 0.17 },
 
