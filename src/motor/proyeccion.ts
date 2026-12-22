@@ -51,3 +51,17 @@ export function proyector(c: Camara): Proyector {
     },
   };
 }
+
+/** Cámara que pone una dirección (acimut y altura, en grados) en el punto (x, y) de la pantalla, con la escala dada. */
+export function centrar(ancho: number, alto: number, donde: { acimut: number; altura: number }, x: number, y: number, escala: number): Camara {
+  const c: Camara = { acimut: donde.acimut, altura: donde.altura, escala, ancho, alto };
+  const a = donde.acimut * RAD, h = donde.altura * RAD, v: Vector = [Math.sin(a) * Math.cos(h), Math.cos(a) * Math.cos(h), Math.sin(h)];
+  // Se corrige la mira hasta que caiga ahí: converge en pocos pasos.
+  for (let i = 0; i < 8; i++) {
+    const q = proyector(c).aPantalla(...v);
+    if (!q) break;
+    c.acimut += (q[0] - x) / escala / RAD / Math.max(0.3, Math.cos(c.altura * RAD));
+    c.altura = Math.max(-20, Math.min(85, c.altura - (q[1] - y) / escala / RAD));
+  }
+  return c;
+}

@@ -36,7 +36,7 @@ const GRUPOS = ['América', 'Asia', 'Europa', 'Oceanía', 'África'];
           }
         </p>
       </div>
-      <div class="mapa" #caja>
+      <div class="mapa" [class.cerca]="enMexico()" #caja>
         <canvas #lienzo aria-hidden="true" (pointermove)="mover($event)" (pointerleave)="encima.set(null)" (click)="tocarMapa($event)"></canvas>
       </div>
       <p class="nota">Mapa: Natural Earth, dominio público. Territorios: Stellarium y fuentes de cada cultura.</p>
@@ -130,6 +130,8 @@ export class PanelCulturas {
 
   protected acercar(si: boolean): void {
     this.acercado.set(si);
+    // La caja cambia de forma: se vuelve a medir ya acomodada.
+    setTimeout(() => this.medir());
   }
 
   protected medir(): void {

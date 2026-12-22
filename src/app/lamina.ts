@@ -39,7 +39,7 @@ export async function hacerLamina(base: Base, f: Firmamento, cultura: Cultura, e
   linea('Mientras tanto, arriba', `700 50px ${letra}`, pinta.tinta, 62);
   linea(pie.lugar, `500 28px ${letra}`, pinta.tinta, 36);
   linea(pie.cuando, `28px ${letra}`, pinta.tintaSuave, 36);
-  linea(`Constelaciones ${cultura.ficha.nombre.toLowerCase().startsWith('occidental') ? 'occidentales' : `de la cultura ${cultura.ficha.nombre}`}`, `28px ${letra}`, pinta.tintaSuave, 48);
+  linea(`Constelaciones ${cultura.ficha.nombre.toLowerCase().startsWith('occidental') ? 'occidentales' : `de la cultura ${cultura.ficha.nombre.charAt(0).toLowerCase() + cultura.ficha.nombre.slice(1)}`}`, `28px ${letra}`, pinta.tintaSuave, 48);
   linea(
     `${pie.coordenadas}. Constelaciones: ${cultura.ficha.autores} (${cultura.ficha.licencia.nombre}). Estrellas: Hipparcos y d3-celestial. Hecha con Mientras tanto, arriba.`,
     `17px ${letra}`,

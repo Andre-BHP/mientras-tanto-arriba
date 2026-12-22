@@ -101,6 +101,10 @@ AVISOS = {
 NOTAS = {
     "maya": "Nota de este proyecto: en 2018 el INAH confirmó que el códice Grolier es auténtico. Hoy se llama Códice Maya de México (comunicado del INAH, en el semanario Zeta, 31 de agosto de 2018).",
 }
+# Introducciones reescritas en español más claro, con lo mismo que dice la fuente.
+INTRODUCCIONES = {
+    "maya": "Los mayas formaron una de las civilizaciones más avanzadas de América antes de la llegada de los europeos. Su escritura les permitió guardar y usar lo que sabían: cómo hacer un ritual, qué hechos políticos y sagrados de los gobernantes contar a la gente. Lo esculpieron en monumentos y estelas.\n\nGracias a esos registros y al trabajo de muchos investigadores podemos asomarnos a su cosmovisión y a cómo pensaban que nació el cosmos.\n\nTambién lo escribieron en libros, los códices. El de Dresde da las fechas de cada fase de Venus y una tabla de eclipses de Luna y de Sol. Se cree que el de París describe algunas de sus constelaciones. El de Madrid relaciona la astronomía con la agricultura. Del códice Grolier se pensaba que era una versión abreviada del de Dresde, y algunos estudiosos no lo aceptaban como original.",
+}
 # Las cuatro que sus fuentes ubican por estrellas concretas. Las demás van punteadas.
 MAYA_FIRMES = {"Aak", "Oxib' Xk'ub'", "kitamob", "Siina'an"}
 
@@ -263,7 +267,10 @@ def main(ent, sal):
                 ficha["referencias"] = html.unescape(seccion(md, "References"))
                 intro = seccion(md, "Introduction")
                 es = por_texto.get(junto(intro)) if intro else None
-                if intro and not es and "introduccion" in traducciones.get(id_, {}):
+                if id_ in INTRODUCCIONES:
+                    ficha["introduccion"] = {"texto": INTRODUCCIONES[id_], "idioma": "es"}
+                    ficha["cambios"] += " La introducción se reescribió en español más claro."
+                elif intro and not es and "introduccion" in traducciones.get(id_, {}):
                     ficha["introduccion"] = {"texto": traducciones[id_]["introduccion"], "idioma": "es", "traduccion": "propia"}
                 elif intro:
                     ficha["introduccion"] = {"texto": texto_plano(es or intro), "idioma": "es" if es else "en"}

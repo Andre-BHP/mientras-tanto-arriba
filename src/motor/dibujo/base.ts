@@ -232,8 +232,19 @@ export function iluminarZona(e: Escena, zona: Pto[], color: string, fuerza: numb
   e.ctx.restore();
 }
 
-/** Luna con su fase real. La parte encendida mira al Sol. */
-export function dibujarLuna(e: Escena, radio: number, clara: string, oscura: string): void {
+/**
+ * Mares de la Luna: longitud este, latitud norte y diámetro en km, de la tabla «List of maria on the Moon» de Wikipedia
+ * (https://en.wikipedia.org/wiki/List_of_maria_on_the_Moon). Se dibujan como círculos vistos en perspectiva: es un croquis, no una foto.
+ * El océano de las Tormentas (56.68° O, 20.67° N, 2592 km) no es redondo: aquí va aproximado con tres manchas.
+ */
+export const MARES: [number, number, number][] = [
+  [-14.91, 34.72, 1146], [18.36, 27.29, 674], [30.83, 8.35, 876], [59.1, 16.18, 556], [53.67, -7.83, 840], [34.6, -15.19, 339], [-17.29, -20.59, 715],
+  [-38.57, -24.48, 420], [4.09, 13.2, 242], [-22.31, -10.53, 350], [-50, 28, 700], [-56, 12, 800], [-48, -3, 560],
+];
+const DIAMETRO_LUNA = 3474.8;
+
+/** Luna con su fase real. La parte encendida mira al Sol y los mares se inclinan como se ven desde el lugar (sin la libración, de unos 7°). */
+export function dibujarLuna(e: Escena, radio: number, clara: string, oscura: string, mar: string): void {
   const { luna, sol } = e.f;
   if (luna.v[2] < -0.005) return;
   const q = e.p.aPantalla(...luna.v);
@@ -243,6 +254,7 @@ export function dibujarLuna(e: Escena, radio: number, clara: string, oscura: str
   const { ctx } = e;
   ctx.save();
   ctx.translate(q[0], q[1]);
+  ctx.save();
   ctx.rotate(Math.atan2(paso[1] - q[1], paso[0] - q[0]));
   ctx.fillStyle = oscura;
   ctx.beginPath();
@@ -254,6 +266,22 @@ export function dibujarLuna(e: Escena, radio: number, clara: string, oscura: str
   const k = 1 - 2 * luna.iluminada; // 1 nueva, 0 media, -1 llena
   ctx.ellipse(0, 0, Math.abs(k) * radio, radio, 0, Math.PI / 2, -Math.PI / 2, k > 0);
   ctx.fill();
+  ctx.clip();
+  // Arriba en la Luna es hacia el polo norte celeste.
+  const m = e.f.momento.deJ2000, polo: Vector = [m[2], m[5], m[8]], v = luna.v;
+  const n = e.p.aPantalla(...(v.map((x, i) => x + (polo[i] - x) * 0.02) as unknown as [number, number, number])) ?? [q[0], q[1] - 1];
+  ctx.rotate(-Math.atan2(paso[1] - q[1], paso[0] - q[0]) + Math.atan2(n[1] - q[1], n[0] - q[0]) + Math.PI / 2);
+  ctx.fillStyle = mar;
+  ctx.beginPath();
+  for (const [lon, lat, km] of MARES) {
+    const l = lon * RAD, b = lat * RAD, r = (km / DIAMETRO_LUNA) * radio * 0.92;
+    // El este de la Luna queda hacia el oeste del cielo: a la derecha con el norte arriba. Hacia la orilla el círculo se ve angosto.
+    const x = Math.sin(l) * Math.cos(b), y = -Math.sin(b), z = Math.sqrt(Math.max(0, 1 - x * x - y * y)), giro = Math.atan2(y, x);
+    ctx.moveTo(x * radio + r * z * Math.cos(giro), y * radio + r * z * Math.sin(giro));
+    ctx.ellipse(x * radio, y * radio, r * z, r, giro, 0, 2 * Math.PI);
+  }
+  ctx.fill();
+  ctx.restore();
   ctx.restore();
 }
 

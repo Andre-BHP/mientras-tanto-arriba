@@ -116,7 +116,7 @@ export const cianotipia: Estilo = {
   estrellas(e) {
     const { ctx } = e, escala = e.p.camara.escala;
     ctx.fillStyle = '#f7faf8';
-    cadaEstrella(e, e.rapido ? 5 : 6.5, (x, y, mag) => {
+    cadaEstrella(e, 6.5, (x, y, mag) => {
       ctx.globalAlpha = Math.min(1, 1.25 - mag * 0.125);
       if (e.rapido && mag > 3.5) {
         // Mientras se arrastra, las tenues son un cuadrito: un arco por estrella cuesta mucho más.
@@ -149,7 +149,7 @@ export const cianotipia: Estilo = {
       ctx.arc(q[0], q[1], 13, 0, 2 * Math.PI);
       ctx.fill();
     }
-    dibujarLuna(e, 11, '#f7faf8', 'rgba(150,185,212,0.4)');
+    dibujarLuna(e, 13, '#f7faf8', 'rgba(150,185,212,0.4)', 'rgba(74,116,160,0.5)');
   },
 
   suelo(e, orilla) {

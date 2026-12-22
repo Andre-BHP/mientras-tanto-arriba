@@ -130,10 +130,10 @@ export function fechaLarga(f: FechaLocal): string {
   return FECHA_LARGA.format(Date.UTC(f.anio, f.mes - 1, f.dia));
 }
 
-/** «sáb 14 feb 2026». */
-const FECHA_CORTA = new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+/** «sábado 14 feb 2026». El día va completo: «mar» se lee como marzo. */
+const FECHA_CORTA = new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 export function fechaCorta(f: FechaLocal): string {
-  return FECHA_CORTA.format(Date.UTC(f.anio, f.mes - 1, f.dia)).replace(/,/g, '');
+  return FECHA_CORTA.format(Date.UTC(f.anio, f.mes - 1, f.dia)).replace(/,| de(?= )/g, '');
 }
 
 /** «UTC−6». */

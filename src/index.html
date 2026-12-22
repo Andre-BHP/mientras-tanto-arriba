@@ -78,7 +78,7 @@
         if (!con) h = new Intl.DateTimeFormat('en-GB', { timeZone: z, hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).format(d);
         pon('.sitio .nombre', g.nombre);
         pon('.cuando .dia', new Intl.DateTimeFormat('es-MX', { dateStyle: 'full', timeZone: z }).format(d) + ', ' + h);
-        pon('.cuando .corta', new Intl.DateTimeFormat('es-MX', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: z }).format(d).replace(/,/g, ''));
+        pon('.cuando .corta', new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric', timeZone: z }).format(d).replace(/,| de(?= )/g, ''));
         pon('.hora output', h);
         var n = +h.slice(0, 2) * 60 + +h.slice(3);
         r.querySelector('.hora input').value = n;

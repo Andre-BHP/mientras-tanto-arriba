@@ -31,7 +31,7 @@ canvas.otra { pointer-events: none; clip-path: inset(0 0 0 calc(var(--corte) * 1
 .linea-cortina .izquierda { right: 12px; }
 .linea-cortina .derecha { left: 12px; }
 .linea-cortina .asa { position: absolute; top: var(--libre-medio, 50%); left: 50%; display: grid; place-items: center; width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 50%; background: rgb(var(--vidrio) / 0.85); backdrop-filter: blur(10px); border: 1px solid var(--vidrio-borde); color: var(--texto); pointer-events: auto; cursor: ew-resize; touch-action: none; }
-.comparar { display: flex; align-items: center; gap: var(--e-4); margin-top: var(--e-2); }
+.comparar { display: flex; align-items: flex-end; gap: var(--e-4); margin-top: var(--e-2); }
 .cortina { display: flex; flex: 1; flex-direction: column; gap: 2px; font-size: var(--letra-1); color: var(--texto-suave); }
 
 .vidrio {
@@ -104,6 +104,8 @@ h2 { margin-top: 4px; font-size: 30px; line-height: 1.05; font-weight: 700; }
 .aviso { margin-top: var(--e-2); font-size: var(--letra-2); line-height: 1.35; text-wrap: pretty; }
 .acciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--e-4); margin-top: var(--e-3); }
 .ficha { width: 100%; }
+/* La tarjeta deja ver el cielo: el aviso está completo en «Sobre esta cultura» y en cada figura. */
+.ficha .aviso { display: none; }
 .ficha .acciones .boton { flex: 1 0 100%; }
 .error { color: var(--aviso); }
 :host([data-estilo='cianotipia']) .error { color: #7a3b00; }
@@ -238,6 +240,8 @@ dialog:focus-visible { outline: none; }
 
   /* Hoja cerrada: la cultura, «Cambiar de cultura», «Más» y la hora. */
   .ficha { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 8px; justify-self: stretch; padding: 8px 8px 0 14px; }
+  .abierta .ficha { padding-right: 14px; }
+  .abierta .ficha .mas { margin-right: -8px; }
   .ficha .eyebrow { display: none; }
   .ficha h2 { grid-column: 1; grid-row: 1; justify-self: start; margin: 0; font-size: 21px; }
   .pie:not(.abierta) .resto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre; }
@@ -246,7 +250,7 @@ dialog:focus-visible { outline: none; }
   .ficha .mas { grid-column: 3; grid-row: 1; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 8px; background: none; border: 0; color: var(--texto-suave); cursor: pointer; }
   .ficha .lugar, .ficha .aviso, .ficha .comparar { grid-column: 1 / -1; }
   .ficha .lugar { grid-row: 2; }
-  .ficha .aviso { grid-row: 3; margin-top: 2px; }
+  .abierta .ficha .aviso { display: block; grid-row: 3; margin-top: 2px; }
   .ficha .comparar { grid-row: 5; margin-top: 0; }
   .largo { display: none; }
   .mas svg { transition: transform var(--medio) var(--curva); }
@@ -273,7 +277,7 @@ dialog:focus-visible { outline: none; }
   .rumbo button { width: 44px; height: 44px; }
   .ahora { min-height: 44px; }
 
-  .estilos { flex: none; width: calc(100% - 20px); margin: 0 10px; border: 1px solid var(--vidrio-borde) !important; border-radius: 12px !important; background: var(--toque) !important; }
+  .estilos { flex: none; width: calc(100% - 28px); margin: 0 14px; border: 1px solid var(--vidrio-borde) !important; border-radius: 12px !important; background: var(--toque) !important; }
   .opcion { min-height: 40px; padding: 0 4px; gap: 6px; font-size: var(--letra-2); }
   .herramientas { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; padding: 6px 8px 8px; }
   .herramientas button { flex-direction: column; justify-content: center; gap: 3px; min-height: 52px; padding: 4px 2px; font-size: 13px; white-space: normal; text-align: center; line-height: 1.15; }
@@ -281,7 +285,7 @@ dialog:focus-visible { outline: none; }
 
   .linea-cortina { bottom: var(--pie, 0); }
   .linea-cortina .lado { top: calc(var(--libre-medio, 50%) - 56px); font-size: var(--letra-1); }
-  .figura { position: fixed; inset: auto 0 0 0; top: auto; width: auto; max-height: 62vh; z-index: 3; border-radius: 20px 20px 0 0; border-width: 1px 0 0; padding-bottom: var(--e-6); --vidrio-a: 0.92; }
+  .figura { position: fixed; inset: auto 0 0 0; top: auto; width: auto; max-height: 52vh; z-index: 3; border-radius: 20px 20px 0 0; border-width: 1px 0 0; padding-bottom: var(--e-6); --vidrio-a: 0.92; }
   dialog, dialog.ancho { width: 100%; border-left: 0; }
   .hoja { padding: var(--e-5) var(--e-4) var(--e-7); }
   .olvidadas { columns: 1; }

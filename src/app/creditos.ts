@@ -26,16 +26,16 @@ const enlace = (fuente: string): string | null => /https?:\/\/\S+/.exec(fuente)?
       <ul class="lista-creditos">
         @for (k of g.culturas; track k.id) {
           <li>
-            <strong>{{ k.nombre }}</strong>. {{ k.autores }}.
+            <strong>{{ k.nombre }}</strong>. @if (!k.fuente.startsWith(k.autores)) {{{ k.autores }}. }
             @if (enlace(k.fuente); as u) {
               <a [href]="u" target="_blank" rel="noopener noreferrer">{{ sinEnlace(k.fuente, u) }}</a>.
             } @else {
-              {{ k.fuente }}
+              {{ sinPunto(k.fuente) }}.
             }
             @if (k.licencia.url) {
               <a [href]="k.licencia.url" target="_blank" rel="noopener noreferrer">{{ k.licencia.nombre }}</a>.
             } @else {
-              {{ k.licencia.nombre }}.
+              {{ sinPunto(k.licencia.nombre) }}.
             }
           </li>
         }
@@ -95,5 +95,6 @@ export class Creditos {
     ];
   });
   protected readonly enlace = enlace;
+  protected sinPunto = (t: string): string => t.replace(/[.\s]+$/, '');
   protected sinEnlace = (f: string, u: string): string => f.replace(u, '').replace(/, commit [0-9a-f]+/, '').replace(/[.\s]+$/, '');
 }

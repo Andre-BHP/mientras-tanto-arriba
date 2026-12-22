@@ -45,13 +45,21 @@ function destello(bv: number): Superficie {
   return d;
 }
 
-const puntos = new Map<number, string>();
-/** Color sólido de una estrella tenue, por grupos de B-V. */
-function puntoColor(bv: number): string {
+const puntos = new Map<number, Superficie>();
+/** Punto redondo de orilla suave para una estrella tenue en movimiento, por grupos de B-V. */
+function punto(bv: number): Superficie {
   const clave = Math.round(bv * 4);
-  let c = puntos.get(clave);
-  if (!c) puntos.set(clave, (c = rgb(mezclar([255, 255, 255], colorEstrella(clave / 4), 0.45))));
-  return c;
+  let p = puntos.get(clave);
+  if (!p) {
+    const c = crearLienzo(8, 8), color = mezclar([255, 255, 255], colorEstrella(clave / 4), 0.45), g = c.createRadialGradient(4, 4, 0, 4, 4, 4);
+    g.addColorStop(0, rgb(color));
+    g.addColorStop(0.45, rgb(color, 0.85));
+    g.addColorStop(1, rgb(color, 0));
+    c.fillStyle = g;
+    c.fillRect(0, 0, 8, 8);
+    puntos.set(clave, (p = c.canvas));
+  }
+  return p;
 }
 
 /** Grano muy fino para que los degradados no hagan escalones. */
@@ -74,9 +82,11 @@ const deHex = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2
 export function colorLinea(color: string, alturaSol: number): string {
   const c = deHex(color), medio = paletaSol(alturaSol)[1];
   if (contraste(c, medio) >= 3) return color;
-  const clara = mezclar(CLARA, c, 0.2), oscura = mezclar(OSCURA, c, 0.08);
-  return rgb(contraste(oscura, medio) > contraste(clara, medio) ? oscura : clara);
+  return rgb(cieloClaro(alturaSol) ? mezclar(OSCURA, c, 0.08) : mezclar(CLARA, c, 0.2));
 }
+/** ¿Ya hay luz para tinta oscura? Solo si se lee bien hasta en el cenit, lo más oscuro del cielo. En el crepúsculo sigue la clara, con sombra. */
+export const cieloClaro = (alturaSol: number): boolean => contraste(OSCURA, paletaSol(alturaSol)[0]) >= 3.6;
+const TINTAS_DE_CREPUSCULO = { tinta: '#fffaf0', tintaSuave: '#eef2f7', halo: 'rgba(20,34,62,0.62)' };
 
 export const noche: Estilo = {
   id: 'noche',
@@ -86,10 +96,8 @@ export const noche: Estilo = {
   halo: 'rgba(10,17,30,0.72)',
   zona: { fuerza: 0.15 },
 
-  // Se compara con el color del cielo a media altura, que es donde caen casi todos los nombres: dos cuentas por cuadro.
   tintasSegunCielo(e) {
-    const medio = paletaSol(e.f.alturaSol)[1];
-    return contraste(OSCURA, medio) > contraste(CLARA, medio) ? TINTAS_DE_DIA : null;
+    return cieloClaro(e.f.alturaSol) ? TINTAS_DE_DIA : e.f.alturaSol > -9 ? TINTAS_DE_CREPUSCULO : null;
   },
 
   fondo(e) {
@@ -110,10 +118,11 @@ export const noche: Estilo = {
           b0 = medio[0] + (cenit[0] - medio[0]) * t; b1 = medio[1] + (cenit[1] - medio[1]) * t; b2 = medio[2] + (cenit[2] - medio[2]) * t;
         }
         // La Vía Láctea solo aparece si está oscuro, y el aire del horizonte la apaga.
-        const luz = oscuridad > 0 ? via() ** 0.85 * oscuridad * Math.min(1, 0.25 + alto * 2) : 0;
-        d[i] = b0 + luz * 112;
-        d[i + 1] = b1 + luz * 110;
-        d[i + 2] = b2 + luz * 104;
+        const luz = oscuridad > 0 ? via() ** 1.25 * oscuridad * Math.min(1, 0.25 + alto * 2) : 0;
+        // El centro brilla más y tira a cálido; las orillas se funden con el cielo.
+        d[i] = b0 + luz * 168;
+        d[i + 1] = b1 + luz * 152;
+        d[i + 2] = b2 + luz * 128;
         d[i + 3] = 255;
       }),
     );
@@ -121,11 +130,8 @@ export const noche: Estilo = {
     ctx.imageSmoothingQuality = e.rapido ? 'low' : 'high';
     const k = e.rapido ? pasoRapido(e) : 5;
     ctx.drawImage(img, -k / 2, -k / 2, img.width * k, img.height * k);
-    // El grano solo evita escalones en el cuadro quieto; mientras se arrastra no se nota.
-    if (!e.rapido) {
-      ctx.fillStyle = tramado('', () => grano(ctx));
-      ctx.fillRect(0, 0, e.ancho, e.alto);
-    }
+    ctx.fillStyle = tramado('', () => grano(ctx));
+    ctx.fillRect(0, 0, e.ancho, e.alto);
   },
 
   figura(e, v) {
@@ -149,13 +155,12 @@ export const noche: Estilo = {
 
   estrellas(e) {
     const { ctx } = e, luz = claridad(e.f.alturaSol), escala = e.p.camara.escala;
-    // Mientras se arrastra: hasta magnitud 5, y las tenues como puntos sin destello.
-    cadaEstrella(e, Math.min(e.rapido ? 5 : 6.5, 6.5 - luz * 2), (x, y, mag, bv) => {
+    // En movimiento están todas: las tenues, como puntos ya dibujados, sin destello.
+    cadaEstrella(e, 6.5 - luz * 2, (x, y, mag, bv) => {
       const r = radioEstrella(mag, escala), alfa = Math.min(1, 1.18 - mag * 0.12) * (1 - luz * 0.45);
       if (e.rapido && mag > 3.5) {
         ctx.globalAlpha = alfa;
-        ctx.fillStyle = puntoColor(bv);
-        ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+        ctx.drawImage(punto(bv), x - r * 1.6, y - r * 1.6, 3.2 * r, 3.2 * r);
         return;
       }
       const lado = r * 8.4;
@@ -194,7 +199,7 @@ export const noche: Estilo = {
       ctx.fillRect(q[0] - R, q[1] - R, 2 * R, 2 * R);
       ctx.restore();
     }
-    dibujarLuna(e, 11, '#f4efe2', 'rgba(120,132,150,0.35)');
+    dibujarLuna(e, 13, '#f6f1e4', 'rgba(120,132,150,0.35)', 'rgba(108,104,104,0.5)');
   },
 
   suelo(e, orilla) {
@@ -207,5 +212,15 @@ export const noche: Estilo = {
     g.addColorStop(1, rgb(cerca));
     ctx.fillStyle = g;
     ctx.fill(orilla);
+    // Resplandor que sigue la curva: la bruma del horizonte alumbra la orilla del suelo.
+    ctx.save();
+    ctx.clip(orilla);
+    ctx.strokeStyle = rgb(horizonte, 0.012 + luz * 0.012);
+    // Muchas pasadas tenues: con pocas se notan los escalones.
+    for (let w = 168; w > 4; w -= 8) {
+      ctx.lineWidth = w;
+      ctx.stroke(orilla);
+    }
+    ctx.restore();
   },
 };

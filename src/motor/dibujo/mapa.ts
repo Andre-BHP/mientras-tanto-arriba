@@ -16,7 +16,8 @@ export interface Vista {
 }
 
 export const MUNDO: Vista = { caja: [-180, -58, 180, 84] };
-export const MEXICO: Vista = { caja: [-119, 13.5, -85, 33.5] };
+export const MEXICO: Vista = { caja: [-118, 13.8, -86.5, 33] };
+const GRADOS = Math.PI / 180;
 /** Meridiano del centro. 150° E deja el corte en medio del Atlántico (30° O): así Oceanía no se parte en dos. */
 const CENTRO = 150;
 
@@ -312,25 +313,48 @@ export function pintarMapa(
     ctx.font = `500 14px ${letra}`;
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
-    const puestos: [number, number, number, number][] = [];
-    for (const m of marcas) {
-      const nombre = nombres[m.id];
-      if (!nombre || !m.centro || m.centro[0] < 0 || m.centro[0] > ancho || m.centro[1] < 0 || m.centro[1] > alto || (m.area > ancho * alto * 0.5 && !m.punto)) continue;
-      const w = ctx.measureText(nombre).width, [cx, cy] = m.centro;
-      // A la derecha del punto; si choca con otro nombre, a la izquierda, abajo o arriba.
-      const opciones: [number, number][] = m.punto
-        ? [[cx + 11, cy], [cx - w - 11, cy], [cx + 11, cy + 17], [cx + 11, cy - 17]]
-        : [[cx - w / 2, cy], [cx - w / 2, cy + 17], [cx - w / 2, cy - 17]];
-      const libre = opciones
-        .map(([x, y]): [number, number] => [Math.min(ancho - w - 6, Math.max(6, x)), y])
-        .find(([x, y]) => !puestos.some(([a, b, c, d]) => x < a + c && a < x + w && y - 8 < b + d && b < y + 8));
-      if (!libre) continue;
-      puestos.push([libre[0], libre[1] - 8, w, 16]);
+    const puntos = marcas.flatMap((m) => (m.punto ? [m.punto] : [])), puestos: [number, number, number, number][] = [];
+    const visibles = marcas.filter((m) => nombres[m.id] && m.centro && m.centro[0] >= 0 && m.centro[0] <= ancho && m.centro[1] >= 0 && m.centro[1] <= alto && (m.area <= ancho * alto * 0.5 || m.punto));
+    // Primero los territorios, que llevan el nombre encima; luego los puntos, de arriba abajo.
+    visibles.sort((a, b) => Number(!!a.punto) - Number(!!b.punto) || a.centro![1] - b.centro![1]);
+    const ajena = (id: string, x: number, y: number) => marcas.some((o) => o.id !== id && o.zona && o.area < ancho * alto * 0.5 && ctx.isPointInPath(o.zona, x * d, y * d, 'evenodd'));
+    for (const m of visibles) {
+      const nombre = nombres[m.id], w = ctx.measureText(nombre).width, [cx, cy] = m.centro!;
+      // Junto a su marca si cabe. Si ahí choca con otro nombre, otro punto o el territorio de otra cultura, más lejos y con una línea guía.
+      const opciones: [number, number, number][] = m.punto
+        ? [[cx + 11, cy, 0], [cx - w - 11, cy, 0], [cx - w / 2, cy + 18, 0], [cx - w / 2, cy - 18, 0]]
+        : [[cx - w / 2, cy, 0], [cx - w / 2, cy + 17, 0], [cx - w / 2, cy - 17, 0]];
+      for (const r of [30, 46, 64, 84]) for (const g of [90, 135, 45, 180, 0, 225, 315, 270]) {
+        const a = g * GRADOS, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+        opciones.push([Math.cos(a) > 0.3 ? x : Math.cos(a) < -0.3 ? x - w : x - w / 2, y, r]);
+      }
+      let mejor: [number, number, number] | null = null, menor = Infinity;
+      for (const [x, y, r] of opciones) {
+        if (x < 6 || x + w > ancho - 6 || y < 10 || y > alto - 10) continue;
+        if (puestos.some(([a, b, c, e]) => x - 4 < a + c && a < x + w + 4 && y - 10 < b + e && b < y + 10)) continue;
+        if (puntos.some(([a, b]) => a > x - 8 && a < x + w + 8 && b > y - 15 && b < y + 15)) continue;
+        const costo = r + 60 * [x, x + w / 2, x + w].filter((q) => ajena(m.id, q, y)).length;
+        if (costo < menor) {
+          menor = costo;
+          mejor = [x, y, r];
+        }
+      }
+      if (!mejor) continue;
+      const [x, y, r] = mejor;
+      puestos.push([x, y - 8, w, 16]);
+      if (r) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(Math.min(x + w, Math.max(x, cx)), y + (Math.abs(y - cy) < 9 ? 0 : y > cy ? -8 : 8));
+        ctx.strokeStyle = m.color;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
       ctx.strokeStyle = paleta.halo;
       ctx.lineWidth = 4;
-      ctx.strokeText(nombre, libre[0], libre[1]);
+      ctx.strokeText(nombre, x, y);
       ctx.fillStyle = paleta.texto;
-      ctx.fillText(nombre, libre[0], libre[1]);
+      ctx.fillText(nombre, x, y);
     }
   }
   ctx.strokeStyle = paleta.orilla;

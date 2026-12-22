@@ -149,7 +149,7 @@ export const papel: Estilo = {
 
   estrellas(e) {
     const { ctx } = e, escala = e.p.camara.escala, brillo = resplandor();
-    cadaEstrella(e, e.rapido ? 5 : 6.3, (x, y, mag, bv) => {
+    cadaEstrella(e, 6.3, (x, y, mag, bv) => {
       const r = radioEstrella(mag, escala) * 1.5;
       if (e.rapido && mag > 3.5) {
         // Mientras se arrastra, las tenues son solo un punto de luz.
@@ -179,7 +179,7 @@ export const papel: Estilo = {
       ctx.drawImage(brillo, q[0] - 120, q[1] - 120, 240, 240);
       agujero(e, q[0], q[1], 14, [255, 240, 200]);
     }
-    dibujarLuna(e, 12, '#ffefc9', 'rgba(60,18,10,0.35)');
+    dibujarLuna(e, 13, '#ffefc9', 'rgba(60,18,10,0.35)', 'rgba(190,120,66,0.42)');
   },
 
   suelo(e, orilla) {

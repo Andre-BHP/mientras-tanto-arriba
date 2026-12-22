@@ -65,7 +65,7 @@
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 10l5-5 5 5" stroke="currentColor" stroke-width="1.6" fill="none" /></svg>
           </button>
           <p class="eyebrow"><span class="punto" [style.background]="color()" aria-hidden="true"></span>Constelaciones de la cultura</p>
-          <h2>{{ c.nombre }}</h2>
+          <h2>{{ c.nombre }}@if (comparada(); as o) { y {{ o.ficha.nombre }}}</h2>
           <p class="lugar">{{ c.lugar !== c.nombre ? c.lugar : c.continente }}</p>
           @if (c.aviso) {
             <p class="aviso">{{ c.aviso }}</p>
@@ -284,22 +284,6 @@
               @if (c.ficha.cuando) {
                 <p>{{ c.ficha.cuando }}</p>
               }
-              @if (c.ficha.introduccion; as i) {
-                <div class="historia" [attr.lang]="i.idioma">
-                  @for (p of parrafos(i.texto); track $index) {
-                    <p>{{ p }}</p>
-                  }
-                </div>
-                @if (i.idioma === 'en') {
-                  <p class="nota">{{ c.ficha.licencia.modificable ? 'Texto en inglés: la fuente no trae traducción.' : 'Texto original en inglés: su licencia (CC BY-ND) no permite traducirlo ni cambiarlo, así que va tal como lo publicaron sus autores.' }}</p>
-                } @else if (i.traduccion === 'propia') {
-                  <p class="nota">Traducción de este proyecto; la fuente lo trae en inglés.</p>
-                }
-              }
-              @if (c.ficha.nota) {
-                <p>{{ c.ficha.nota }}</p>
-              }
-
               <h3>A la vista ahora, mirando al {{ mirando() }}</h3>
               @if (visibles().length) {
                 <ul class="figuras">
@@ -316,6 +300,23 @@
                 </ul>
               } @else {
                 <p class="nota">Ninguna de sus figuras queda a la vista en esta dirección. Gira el cielo o cambia la hora.</p>
+              }
+
+              <h3>Su cielo</h3>
+              @if (c.ficha.introduccion; as i) {
+                <div class="historia" [attr.lang]="i.idioma">
+                  @for (p of parrafos(i.texto); track $index) {
+                    <p>{{ p }}</p>
+                  }
+                </div>
+                @if (i.idioma === 'en') {
+                  <p class="nota">{{ c.ficha.licencia.modificable ? 'Texto en inglés: la fuente no trae traducción.' : 'Texto original en inglés: su licencia (CC BY-ND) no permite traducirlo ni cambiarlo, así que va tal como lo publicaron sus autores.' }}</p>
+                } @else if (i.traduccion === 'propia') {
+                  <p class="nota">Traducción de este proyecto; la fuente lo trae en inglés.</p>
+                }
+              }
+              @if (c.ficha.nota) {
+                <p>{{ c.ficha.nota }}</p>
               }
 
               @if (c.ficha.sin_lugar; as s) {

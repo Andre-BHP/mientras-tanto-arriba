@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, PLATFORM_ID, signal, untracked, viewChild } from '@angular/core';
 import { isPlatformServer } from '@angular/common';
 import { sol } from '../motor/astros';
-import { alturaYAcimut, aplicar, momento } from '../motor/coordenadas';
+import { alturaYAcimut, aplicar, momento, RAD, separacion, type Vector } from '../motor/coordenadas';
 import { Estilo, FiguraVisible } from '../motor/dibujo/base';
 import { Cultura, Figura } from '../motor/cultura';
 import { colorCultura, ESTILOS } from '../motor/dibujo/estilos';
@@ -9,7 +9,7 @@ import { Caja, familia, pintar, tocarFigura } from '../motor/dibujo/pintor';
 import { calcular } from '../motor/firmamento';
 import { listaReferencias } from '../motor/historia';
 import { textoCoordenadas } from '../motor/lugares';
-import { encuadrar } from '../motor/proyeccion';
+import { Camara, centrar, encuadrar } from '../motor/proyeccion';
 import { aUTC, desfaseMinutos, FechaLocal, sumarMinutos } from '../motor/tiempo';
 import { Creditos } from './creditos';
 import { CieloRemoto } from './cielo-remoto';
@@ -35,6 +35,8 @@ type Panel = 'lugar' | 'culturas' | 'comparar' | 'cultura' | 'creditos';
 
 /** El momento animado, al abrir y al cambiar de cultura: las líneas viejas se borran y las nuevas se trazan de estrella a estrella. */
 const BORRAR = 350, TRAZAR = 1250;
+/** Lo que tarda el cielo en girar hasta la figura elegida. */
+const VIAJE = 650;
 /** «Dejar correr la noche»: minutos de cielo por segundo. */
 const VELOCIDAD = 45;
 const dos = (n: number) => String(Math.floor(n)).padStart(2, '0');
@@ -103,7 +105,11 @@ export class App {
   /** La noche corre sola, solo porque se pidió. */
   protected readonly corriendo = signal(false);
   /** Cuadros de paso: se pinta con menos detalle y sin nombres. */
-  private readonly depaso = computed(() => this.arrastrando() || (this.corriendo() && !this.reducir?.matches));
+  private readonly depaso = computed(() => this.arrastrando() || (this.corriendo() && !this.reducir?.matches) || this.viajando());
+  /** El cielo gira hacia la figura elegida, o de regreso. */
+  private readonly viajando = signal(false);
+  private viaje: { desde: Camara; inicio: number } | null = null;
+  private camara: Camara | null = null;
   /** En el teléfono, la hoja de abajo desplegada. */
   protected readonly abierta = signal(false);
   /** Primera visita: una franja pregunta desde dónde se mira, sin tapar el cielo. */
@@ -134,6 +140,8 @@ export class App {
   private temporizador = 0;
   private medidas: { ocupado: Caja[]; pie: number } | null = null;
   private asa: number | null = null;
+  /** Alto de las tarjetas de abajo en escritorio. */
+  private pieAbajo = 0;
   private turno = 0;
   /** Lo que tenía el segundo lienzo la última vez: durante el trazo animado de la izquierda no hace falta repintarlo. */
   private pintado2: unknown[] = [];
@@ -261,6 +269,20 @@ export class App {
       this.corteFijo();
       this.pedirCuadro();
     });
+    // Al elegir una figura el cielo gira hasta centrarla; al cerrar su ficha, regresa.
+    let antes: Figura | null = null;
+    effect(() => {
+      const f = this.seleccion();
+      untracked(() => {
+        if (f === antes) return;
+        antes = f;
+        this.medidas = null;
+        if (this.camara && !this.reducir!.matches && !document.hidden) {
+          this.viaje = { desde: this.camara, inicio: performance.now() };
+          this.viajando.set(true);
+        }
+      });
+    });
     // Abrir o cerrar un panel no cambia el cielo, pero puede mover las tarjetas que los nombres esquivan. Se vuelve a medir
     // después de que el panel ya se vio: medir en el mismo cuadro obligaría a acomodar la página dos veces y el toque tardaría en responder.
     effect(() => {
@@ -338,6 +360,22 @@ export class App {
     const l = this.lugar(), m = momento(this.utc(), l.latitud, l.longitud).deJ2000, campo = this.tamano().ancho < 900 ? 32 : 62;
     const donde = c.figuras.filter((f) => !f.orientacion).map((f) => alturaYAcimut(aplicar(m, f.centro))).filter((q) => q.altura > 8 && q.altura < 78);
     return (rumbo) => donde.filter((q) => Math.abs(((q.acimut - rumbo + 540) % 360) - 180) < campo).length;
+  }
+
+  /** Cámara que deja la figura elegida en medio del cielo libre, más cerca si es chica. */
+  private camaraFigura(f: Figura, normal: Camara): Camara {
+    const l = this.lugar(), m = momento(this.utc(), l.latitud, l.longitud).deJ2000, { ancho, alto } = normal;
+    // Solo cuenta lo que está sobre el horizonte: hay figuras largas con el centro ya puesto.
+    const puntos = [...f.trazos.flat(), ...f.sueltas, ...f.zona, f.centro].map((p) => aplicar(m, p)).filter((p) => p[2] > 0.02);
+    if (!puntos.length) return normal;
+    const suma = puntos.reduce<Vector>((s, p) => [s[0] + p[0], s[1] + p[1], s[2] + p[2]], [0, 0, 0]), largo = Math.hypot(...suma) || 1;
+    const centro: Vector = [suma[0] / largo, suma[1] / largo, suma[2] / largo], donde = alturaYAcimut(centro);
+    const r = this.anfitrion.querySelector('aside.figura')?.getBoundingClientRect(), angosto = ancho < 900;
+    const arriba = angosto ? (this.anfitrion.querySelector('.cabeza')?.getBoundingClientRect().bottom ?? 0) : 0;
+    const abajo = angosto ? (r?.top ?? alto) : alto - this.pieAbajo, derecha = angosto ? ancho : (r?.left ?? ancho), izquierda = angosto ? 0 : 60;
+    const radio = Math.max(2, ...puntos.map((p) => separacion(p, centro))) * RAD;
+    const lado = Math.min(derecha - izquierda, abajo - arriba), escala = (0.3 * lado) / (2 * Math.tan(Math.min(1, radio) / 2));
+    return centrar(ancho, alto, donde, (izquierda + derecha) / 2, (arriba + abajo) / 2, Math.min(normal.escala * 2.4, Math.max(normal.escala * 0.7, escala)));
   }
 
   private async iniciar(cultura: string, otra: string | undefined, girar: boolean): Promise<void> {
@@ -497,6 +535,7 @@ export class App {
   }
 
   protected girar(grados: number): void {
+    this.seleccion.set(null);
     this.rumbo.update((r) => (((Math.round((r + grados) / 45) * 45) % 360) + 360) % 360);
   }
 
@@ -599,6 +638,11 @@ export class App {
     const dx = ev.clientX - a.x;
     if (!a.movido && Math.abs(dx) < 6) return;
     if (!a.movido) {
+      // Si había una figura al centro, se suelta y el cielo se arrastra desde donde se estaba viendo.
+      if (this.seleccion() && this.camara) {
+        a.rumbo = this.camara.acimut;
+        this.seleccion.set(null);
+      }
       this.arrastrando.set(true);
       this.moviendoCielo.set(true);
     }
@@ -631,6 +675,7 @@ export class App {
     const pasos: Record<string, number> = { ArrowLeft: -15, ArrowRight: 15 };
     if (ev.key in pasos) {
       ev.preventDefault();
+      this.seleccion.set(null);
       this.rumbo.update((r) => (((r + pasos[ev.key]) % 360) + 360) % 360);
     } else if (ev.key === 'Escape') this.seleccion.set(null);
   }
@@ -674,6 +719,7 @@ export class App {
       const deAbajo = (c: (typeof cajas)[number]) => c.pie && (ancho < 900 || c.r.top >= alto / 2);
       const arriba = Math.max(0, ...cajas.filter((c) => !deAbajo(c)).map((c) => c.r.bottom));
       const abajo = Math.min(alto, ...cajas.filter(deAbajo).map((c) => c.r.top));
+      this.pieAbajo = alto - abajo;
       this.anfitrion.style.setProperty('--libre-medio', `${Math.round((arriba + abajo) / 2)}px`);
       this.anfitrion.style.setProperty('--pie', `${Math.round(this.medidas.pie)}px`);
       // El asa y los dos letreros de la cortina también se apartan.
@@ -683,7 +729,22 @@ export class App {
       }
     }
     const { ocupado, pie } = this.medidas, angosto = ancho < 900;
-    const camara = encuadrar(ancho, alto, this.rumbo(), angosto ? pie + 6 : 58, angosto ? 92 : 120);
+    const normal = encuadrar(ancho, alto, this.rumbo(), angosto ? pie + 6 : 58, angosto ? 92 : 120), elegida = this.seleccion();
+    let camara = elegida ? this.camaraFigura(elegida, normal) : normal;
+    const v = this.viaje;
+    if (v) {
+      const t = (performance.now() - v.inicio) / VIAJE;
+      if (t < 1) {
+        const k = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2, de = v.desde, a = (x: number, y: number) => x + (y - x) * k;
+        camara = { ancho, alto, acimut: de.acimut + ((((camara.acimut - de.acimut) % 360) + 540) % 360 - 180) * k, altura: a(de.altura, camara.altura), escala: a(de.escala, camara.escala) };
+        this.pedirCuadro();
+      } else {
+        this.viaje = null;
+        // El cuadro completo, con nombres, es el que sigue.
+        this.viajando.set(false);
+      }
+    }
+    this.camara = camara;
     this.escala = camara.escala;
 
     let mostrar = c, avance = 1;

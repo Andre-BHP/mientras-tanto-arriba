@@ -118,6 +118,8 @@ function parcial(v: FiguraVisible, avance: number): FiguraVisible {
   return { ...v, trazos, sueltas: avance >= 0.999 ? v.sueltas : [], zona: v.zona };
 }
 
+let tenue: Lienzo | null = null;
+
 /** Las figuras del centro de la pantalla se trazan primero y las de afuera después: el cambio sale en onda. */
 function enOnda(figuras: FiguraVisible[], avance: number, c: Camara): FiguraVisible[] {
   const ESPERA = 0.45, radio = Math.hypot(c.ancho, c.alto) / 2;
@@ -140,7 +142,25 @@ export function pintar(ctx: Lienzo, pedido: Pedido): FiguraVisible[] {
   const elegida = e.figuras.find((v) => v.figura.id === pedido.resaltada);
   for (const v of e.figuras) iluminarZona(e, v.zona, estilo.zona.color ?? e.color, estilo.zona.fuerza * Math.min(1, avance) * (v === elegida ? 2.2 : 1));
   // Primero las dudosas, para que las firmes queden encima.
-  for (const v of [...e.figuras].sort((a, b) => Number(b.figura.debate) - Number(a.figura.debate))) estilo.figura(e, v);
+  const pintarFiguras = (en: Escena) => {
+    for (const v of [...e.figuras].sort((a, b) => Number(b.figura.debate) - Number(a.figura.debate))) if (v !== elegida) estilo.figura(en, v);
+  };
+  if (elegida) {
+    // Con una figura elegida las demás se atenúan: se pintan en una capa aparte y se copian tenues.
+    const { width, height } = ctx.canvas, t = tenue?.canvas.width === width && tenue.canvas.height === height ? tenue : (tenue = crearLienzo(width, height));
+    t.setTransform(1, 0, 0, 1, 0, 0);
+    t.clearRect(0, 0, width, height);
+    t.setTransform(ctx.getTransform());
+    pintarFiguras({ ...e, ctx: t });
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 0.38;
+    ctx.drawImage(t.canvas, 0, 0);
+    ctx.restore();
+  } else {
+    tenue = null;
+    pintarFiguras(e);
+  }
   if (elegida) {
     // La elegida lleva un halo de su color debajo del trazo de siempre.
     ctx.strokeStyle = e.color;
@@ -285,7 +305,7 @@ function escribirNombres(e: Escena, base: Estilo, letra: string, ocupado: Caja[]
     const lineas = [{ texto: v.figura.nombre, letra: `500 ${(d ? 16 : 20) * k}px ${letra}`, alto: (d ? 18 : 22) * k, color: estilo.tinta }];
     if (v.figura.traduccion) lineas.push({ texto: v.figura.traduccion, letra: `${(d ? 14 : 15.5) * k}px ${letra}`, alto: (d ? 16 : 18) * k, color: estilo.tintaSuave });
     if (d) lineas.push({ texto: 'ubicación en debate', letra: `italic ${13 * k}px ${letra}`, alto: 15 * k, color: estilo.tintaSuave });
-    if (colocar(e, estilo, { lineas, puntos: dentro, alfa: d && !estilo.haloFino ? 0.88 : 1 }, puestos, tinta, franja)) quedan--;
+    if (colocar(e, estilo, { lineas, puntos: dentro, alfa: resaltada && v.figura.id !== resaltada ? 0.5 : d && !estilo.haloFino ? 0.88 : 1 }, puestos, tinta, franja)) quedan--;
   }
 }
 

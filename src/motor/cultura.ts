@@ -110,6 +110,10 @@ const completar = (h: Texto | null, nombre: string): Texto | null =>
 /** Apóstrofo tipográfico, y la ʻokina hawaiana que Stellarium escribe con acento grave. */
 const signos = (s: string): string => s.replace(/'/g, '’').replace(/`/g, 'ʻ');
 
+/** Los nombres van como títulos: unas fuentes los traen en minúscula y otras no. */
+const mayuscula = (s: string): string => s.replace(/^\p{Ll}/u, (x) => x.toUpperCase());
+const liso = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
 /** Comillas de máquina (") -> latinas en español, inglesas en inglés. */
 const comillas = (s: string, idioma: 'es' | 'en'): string => s.replace(/"([^"\n]+)"/g, idioma === 'es' ? '«$1»' : '“$1”');
 
@@ -155,12 +159,14 @@ export function leerCultura(ficha: FichaCultura, constelaciones: ConstelacionCru
     const suma = todos.reduce<[number, number, number]>((s, v) => [s[0] + v[0], s[1] + v[1], s[2] + v[2]], [0, 0, 0]);
     // Si Stellarium puso el nombre inglés en el lugar del nativo, se muestra solo el español.
     const { native = '', english = '' } = k.common_name, repetido = k.es && k.es !== native && native === english;
-    const nativo = repetido ? '' : signos(native.trim());
-    const otro = signos(k.es ?? english);
+    // La occidental es la de aquí: su nombre en español va primero y el latino después, si es distinto.
+    const occidental = ficha.nombre.startsWith('Occidental') && !!k.es;
+    const nativo = repetido ? '' : mayuscula(signos((occidental ? k.es! : native).trim()));
+    const otro = mayuscula(signos(occidental ? native : (k.es ?? english)));
     return {
       id: k.id,
       nombre: nativo || otro,
-      traduccion: nativo && otro.toLowerCase() !== nativo.toLowerCase() ? otro : '',
+      traduccion: nativo && liso(otro) !== liso(nativo) ? otro : '',
       trazos,
       sueltas,
       zona,

@@ -16,8 +16,8 @@ import { lugarDeCiudad, Ubicacion } from './ubicacion';
       <p class="actual">{{ lugar().nombre }}</p>
 
       <div class="ubicar">
-        <button type="button" class="boton" (click)="ubicar('aproximada')" [disabled]="ocupado()">Usar mi ubicación aproximada</button>
-        <button type="button" class="boton" (click)="ubicar('exacta')" [disabled]="ocupado()">Usar mi ubicación exacta</button>
+        <button type="button" class="boton" (click)="ubicar('aproximada')" [disabled]="ocupado()">Ubicación aproximada</button>
+        <button type="button" class="boton" (click)="ubicar('exacta')" [disabled]="ocupado()">Ubicación exacta</button>
       </div>
       <p class="nota">Aproximada toma la ciudad más cercana; exacta, tus coordenadas, que irán en el enlace si lo compartes. La página no envía tu ubicación a ningún lado.</p>
 
