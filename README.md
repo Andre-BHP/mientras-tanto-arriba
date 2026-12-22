@@ -65,7 +65,7 @@ Con la página abierta no se llama a ningún otro servidor: estrellas, culturas 
 | `public/datos/` | Estrellas, Vía Láctea, planetas y un archivo por cultura, cada uno con sus autores, fuente y licencia adentro. |
 | `datos/propias/` | Las cinco culturas hechas para este proyecto: huave, kumiai, rarámuri, tepehuana y mixteca. |
 | `herramientas/` | Los programas de Python que prepararon los datos, las letras y la referencia de Skyfield. |
-| `capturas/` | Los tres estilos en computadora y teléfono, los paneles, una vista de día y una lámina. En `rondas/`, el antes y después de cada ronda de corrección: `e1-*` de la etapa 1 y `e2-*` de la etapa 2. |
+| `capturas/` | Los tres estilos en computadora y teléfono, los paneles, una vista de día y una lámina. `antes-y-despues-1440.png` y `antes-y-despues-390.png` comparan la publicada con la local. En `rondas/`, el antes y después de cada ronda de corrección: `e1-*` de la etapa 1 y `e2-*` de la etapa 2. |
 
 ## Comprobación
 

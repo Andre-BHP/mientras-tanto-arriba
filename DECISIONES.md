@@ -7,7 +7,7 @@ Tomadas sin André entre el 20 y el 22 de diciembre de 2026. Cada una dice por q
 | La primera pantalla va escrita en el HTML (prerender de una ruta) y la página arranca después de mostrarla | En la publicada, el texto tardaba 2.7 s en Lighthouse móvil; la meta es menos de 2.5 s | `git revert 2a83630` |
 | La lista de culturas entra de 5 en 5 | El panel tardaba más de lo que se nota al tocar | `POR_TANDA` en `panel-culturas.ts` |
 | El programa se baja después de mostrar la primera pantalla | Competía por la red con ella: el texto principal tardaba casi el doble en Lighthouse móvil | `git revert 23ccde9` |
-| Lo de adentro del panel aparece un cuadro después de abrirlo, y el mapa se prepara en trozos | Todo junto trababa el toque más de 50 ms en un celular lento | `git revert 23ccde9` |
+| Lo de adentro del panel aparece dos cuadros después de abrirlo, y el mapa se prepara en trozos | Todo junto trababa el toque más de 50 ms en un celular lento y en PC | `git revert 67efcfc 23ccde9` |
 | El mapa guarda mar, tierra y fronteras en una capa | Al pasar el puntero se repintaba todo | `git revert 79cd72e` |
 | Franja de bienvenida en vez de diálogo | El diálogo tapaba el cielo, y el encargo dice «el cielo manda» | Sale de `5413840`: bloque `.bienvenida` en `app.html` y `recibe` en `app.ts` |
 | En el teléfono, los controles en una hoja plegable | Ocupaban más de la mitad de la pantalla | `.pie` y `abierta` en `app.html`, `app.css` y `app.ts` |
