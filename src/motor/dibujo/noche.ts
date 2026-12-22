@@ -142,8 +142,11 @@ export const noche: Estilo = {
     ctx.imageSmoothingQuality = e.rapido ? 'low' : 'high';
     const k = e.rapido ? pasoRapido(e) : 5;
     ctx.drawImage(img, -k / 2, -k / 2, img.width * k, img.height * k);
-    ctx.fillStyle = tramado('', () => grano(ctx));
-    ctx.fillRect(0, 0, e.ancho, e.alto);
+    // El grano solo evita escalones en el cuadro quieto; en movimiento costaba cuadros.
+    if (!e.rapido) {
+      ctx.fillStyle = tramado('', () => grano(ctx));
+      ctx.fillRect(0, 0, e.ancho, e.alto);
+    }
   },
 
   figura(e, v) {
@@ -167,8 +170,8 @@ export const noche: Estilo = {
 
   estrellas(e) {
     const { ctx } = e, luz = claridad(e.f.alturaSol), escala = e.p.camara.escala;
-    // En movimiento están todas: las tenues, como puntos ya dibujados, sin destello.
-    cadaEstrella(e, 6.5 - luz * 2, (x, y, mag, bv) => {
+    // En movimiento, hasta magnitud 5.6; las tenues, como puntos ya dibujados, sin destello.
+    cadaEstrella(e, Math.min(e.rapido ? 5.6 : 6.5, 6.5 - luz * 2), (x, y, mag, bv) => {
       const r = radioEstrella(mag, escala), alfa = Math.min(1, 1.18 - mag * 0.12) * (1 - luz * 0.45);
       if (e.rapido && mag > 3.5) {
         ctx.globalAlpha = alfa;

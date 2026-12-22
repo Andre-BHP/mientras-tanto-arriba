@@ -10,7 +10,7 @@ Tomadas sin André entre el 20 y el 22 de diciembre de 2026. Cada una dice por q
 | Franja de bienvenida en vez de diálogo | El diálogo tapaba el cielo, y el encargo dice «el cielo manda» | Sale de `5413840`: bloque `.bienvenida` en `app.html` y `recibe` en `app.ts` |
 | En el teléfono, los controles en una hoja plegable | Ocupaban más de la mitad de la pantalla | `.pie` y `abierta` en `app.html`, `app.css` y `app.ts` |
 | «Dejar correr la noche» y «Ahora» | Mostrar que el cielo se mueve sin tener que arrastrar. El encargo pide un solo momento animado, el cambio de cultura: esto solo se mueve si se pide, y se detiene al amanecer | Quitar `correr()` y su botón |
-| Las líneas se trazan una vez al entrar | Se entiende la idea sin tocar nada. No corre sin worker ni con «reducir movimiento» | `cambiar()` en `app.ts`, donde dice «La primera vez no hay nada que borrar» |
+| Las líneas se trazan una vez al entrar | Se entiende la idea sin tocar nada. No corre sin worker ni con «reducir movimiento» | `elegirCultura()` en `app.ts`, donde dice «La primera vez no hay nada que borrar» |
 | El cielo gira hacia la figura elegida (0.65 s) | Se leía la historia de una figura que no se veía | `camaraFigura()` y `viaje` en `app.ts` |
 | Rumbo inicial: hacia donde hay más figuras, si el enlace no trae uno | Mirando al sur, algunas culturas abrían casi vacías | `mejorRumbo()` en `app.ts` |
 | El mapa rellena solo la cultura elegida y abre en México si la cultura es mexicana | Los territorios encimados eran una maraña | `mapa.ts` y `panel-culturas.ts` |
