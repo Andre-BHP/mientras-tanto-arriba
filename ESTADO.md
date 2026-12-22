@@ -10,4 +10,4 @@ Al 22 de diciembre de 2026.
 - Tres rondas de calificación de diseño, con sus correcciones. Ver `CALIFICACION.md`.
 - Lo que se decidió sin preguntar está en `DECISIONES.md`.
 
-**Siguiente paso:** medir a solas `node fluidez.mjs escritorio` en `.pruebas` (arrastrar bajó de 60 a unos 41 fps; ver `CALIFICACION.md`). Si sigue abajo de 55, buscar la causa en lo que cambió desde `79cd72e`. Repetir `barrido`, `a11y` y los recorridos. Luego, el sí de André para subir a `main`. Después: push normal, esperar el despliegue de Pages, medir la publicada y llenar la columna «Publicada nueva» de `CALIFICACION.md`.
+**Siguiente paso:** repetir `barrido`, `a11y`, los recorridos y Lighthouse sobre el último commit (servidor: `node servidor.mjs 4330 ../dist/arriba/browser` en `.pruebas`). Luego, el sí de André para subir a `main`. Después: push normal, esperar el despliegue de Pages, medir la publicada y llenar la columna «Publicada nueva» de `CALIFICACION.md`.

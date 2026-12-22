@@ -16,7 +16,7 @@ Queda pendiente: Vía Láctea con más textura, tarjetas de PC más ligeras, tí
 
 ## Nota A: medible
 
-**Sin nota final**: falta repetir la fluidez de PC con el equipo libre. Medido el 22 de diciembre, con el equipo a menos de 35 % antes de cada corrida:
+**Sin nota final**: falta repetir Lighthouse y los recorridos después del último arreglo. Medido el 22 de diciembre, con el equipo a menos de 35 % antes de cada corrida:
 
 | Medida | Publicada (`86e62d5`) | Local (`b050341`) | Meta |
 |---|---|---|---|
@@ -26,11 +26,11 @@ Queda pendiente: Vía Láctea con más textura, tarjetas de PC más ligeras, tí
 | Lighthouse escritorio | 100 (medida anterior) | 100 | 95 |
 | Panel de culturas, CPU 4x, celular: mediana / peor | 80 / 120 ms | 56 / 168 ms | menos de 200 |
 | Arrastrar el cielo, celular | 60 fps | 54 fps | 30 |
-| Arrastrar el cielo, PC | 60 fps | **39 a 43 fps** | 55 |
-| Mover la hora, PC | 57 fps | **39 a 46 fps** | 55 |
+| Arrastrar el cielo, PC | 60 fps | 39 a 43 fps; **60 con el arreglo** | 55 |
+| Mover la hora, PC | 57 fps | 39 a 46 fps; **más de 55 con el arreglo** | 55 |
 
 La publicada se midió por internet y la local en esta computadora: la carga no es comparable del todo.
 
-**Regresión abierta:** en PC, arrastrar y mover la hora empeoraron. Se quitaron el grano y las estrellas más tenues durante el movimiento, pero falta confirmar a solas que eso lo arregla. No conviene publicar antes.
+**Regresión corregida:** en PC, arrastrar y mover la hora habían empeorado. Se quitaron el grano y las estrellas más tenues durante el movimiento y volvieron a pasar de 55 fps. Es una sola corrida. Quedan tareas de 62 y 70 ms al cambiar de cultura y al abrir la cortina (meta: ninguna de más de 50); la publicada llegaba a 101.
 
 Pruebas: 228 de 228; axe 0 fallas en 16 estados; nada encimado en 11 tamaños; recorridos completos con worker y sin él. Las 42 culturas abrieron sin errores antes de los últimos arreglos.
