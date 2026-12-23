@@ -2,6 +2,8 @@
 
 Pones un momento y un lugar, y sale el cielo exacto de entonces, contado por 42 culturas. Las mismas estrellas, otra historia.
 
+**Ábrela aquí:** https://andre-bhp.github.io/mientras-tanto-arriba/
+
 Son 42, no todas: faltan, entre otras, la purépecha, la wixárika, la zapoteca y la inca, porque no se hallaron fuentes con estrellas identificadas. De la mixteca solo se halló una figura: las Pléyades. Dónde se buscó, en «Culturas que no entraron», abajo.
 
 **Estado:** etapa 2 de 2. Sirve en computadora y en teléfono.
