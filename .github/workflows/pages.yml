@@ -26,7 +26,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx vitest run
-      - run: npx ng build --base-href /mientras-tanto-arriba/
+      - run: npx ng build --base-href /argos/
       # Sin rutas de Angular (todo va después del #), pero por si alguien entra a una dirección que no existe.
       - run: cp dist/arriba/browser/index.html dist/arriba/browser/404.html
       - uses: actions/upload-pages-artifact@v5

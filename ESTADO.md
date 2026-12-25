@@ -2,7 +2,7 @@
 
 Al 22 de diciembre de 2026.
 
-**Publicado:** `86e62d5`, en https://andre-bhp.github.io/mientras-tanto-arriba/
+**Publicado:** `86e62d5`, en https://andre-bhp.github.io/argos/
 
 **Listo en local, sin publicar:** 14 commits hasta `67efcfc`, más el de estos documentos. La lista sale con `git log --oneline origin/main..HEAD`.
 

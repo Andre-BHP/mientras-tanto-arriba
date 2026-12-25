@@ -2,7 +2,7 @@
 
 Pones un momento y un lugar, y sale el cielo exacto de entonces, contado por 42 culturas. Las mismas estrellas, otra historia.
 
-**Ábrela aquí:** https://andre-bhp.github.io/mientras-tanto-arriba/
+**Ábrela aquí:** https://andre-bhp.github.io/argos/
 
 Son 42, no todas: faltan, entre otras, la purépecha, la wixárika, la zapoteca y la inca, porque no se hallaron fuentes con estrellas identificadas. De la mixteca solo se halló una figura: las Pléyades. Dónde se buscó, en «Culturas que no entraron», abajo.
 
@@ -53,7 +53,7 @@ Se abre en `http://localhost:4200`. Para ir directo a una vista:
 
 Los estilos son `noche`, `cianotipia` y `papel`. Las culturas son los nombres de archivo de `public/datos/culturas/`. `mira` es el rumbo en grados: 0 es el norte y 180 el sur.
 
-Para publicarla en una subcarpeta, como GitHub Pages, se compila con `npx ng build --base-href /mientras-tanto-arriba/`. El flujo `.github/workflows/pages.yml` lo hace solo en cada push a `main`. Todas las rutas a datos y letras son relativas, así que funcionan en cualquier subcarpeta.
+Para publicarla en una subcarpeta, como GitHub Pages, se compila con `npx ng build --base-href /argos/`. El flujo `.github/workflows/pages.yml` lo hace solo en cada push a `main`. Todas las rutas a datos y letras son relativas, así que funcionan en cualquier subcarpeta.
 
 Con la página abierta no se llama a ningún otro servidor: estrellas, culturas y letras van incluidas.
 
